@@ -85,6 +85,10 @@ Clicar neste alerta abre a caixa de diálogo de anomalias:
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+Um ícone intermitente <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> aparece ao lado do comprimento total usado quando o avanço se descontrola: foi avançada mais manta na janela de observação do que o seu limite permite. É o alarme da integração `redsea` (**Avanço descontrolado**), pelo que também se junta ao [alarme comum](alarms-parameters.pt.md) do recife. Um clique abre a vigilância: o que a janela mediu, o seu limite e a sua duração, ambos editáveis. O mesmo diálogo é alcançado a partir da configuração da manta quando nenhum alarme está ativo.
+
+A primeira coisa a verificar não é a manta mas o que retém a água sob o rolo — um saco de carvão ativado colmatado, uma meia, um retorno obstruído: o aparelho só vê a água subir acima da manta, e continua a avançar.
+
 ## Avanço Manual/Automático
 
 <img src="../img/rsmat/zone_4.png"/>

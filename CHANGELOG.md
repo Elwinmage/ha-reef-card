@@ -2,6 +2,18 @@
 
 ## MODIFICATIONS
 
+### ReefMat: the alarm of a roller running away
+
+- A blinking ⏩ shows up next to the total length used as soon as the roller
+  winds more mat than it should: it is the new **Runaway Consumption** sensor
+  of the redsea integration (hidden when the integration does not have it
+  yet). Being a problem sensor, it also joins the common alarm of the reef.
+- A click opens the watch — what the window measured, its threshold and its
+  length, both editable — and says what to look at first: not the mat, but
+  what holds the water back under the roll (a clogged carbon bag, a sock, a
+  blocked return). The same dialog is reached from the settings of the mat
+  while no alarm is on.
+
 ### ReefRun: the deviations of the day stay on the speed schedule
 
 - The speed chart no longer shows only the gap of the moment: the real speed is

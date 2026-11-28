@@ -57,6 +57,7 @@ DEFAULT_ICONS = (
     "flash-triangle",
     "hand-back-left-outline",
     "web",
+    "fast-forward-outline",
 )
 
 # Red of the card's own icons (COLOR_ERROR_HEX in src/utils/colors.ts)

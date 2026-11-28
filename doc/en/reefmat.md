@@ -85,6 +85,10 @@ Clicking this alert opens the anomaly dialog box:
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+A <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> blinking icon appears next to the total length used while the roller is running away: more mat has been wound over the watch window than its threshold allows. It is the alarm of the `redsea` integration (**Runaway Consumption**), so it also joins the [common alarm](alarms-parameters.md) of the reef. Clicking it opens the watch: what the window measured, its threshold and its length, both editable. The same dialog is reached from the settings of the mat while no alarm is on.
+
+The first thing to check is not the mat but what holds the water back under the roll — a clogged activated carbon bag, a sock, a blocked return: the device only sees the water rising above the mat, and keeps advancing.
+
 ## Manual/Automatic Advance
 
 <img src="../img/rsmat/zone_4.png"/>

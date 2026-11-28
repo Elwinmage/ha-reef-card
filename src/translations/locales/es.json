@@ -239,6 +239,8 @@
   "unit_weeks": "semanas",
   "unpair_control": "Desemparejar hub de control",
   "usage": "Consumo",
+  "usage_alert": "Avance desbocado",
+  "usage_alert_info": "El rodillo ha avanzado más manta que el umbral en la ventana. Comprueba qué retiene el agua bajo el rollo — carbón activo, una media, un retorno obstruido — antes de culpar a la manta.",
   "volume": "Volumen (mL)",
   "vote_next_device": "Votar por el próximo dispositivo compatible",
   "wave_add_slot": "+ Añadir una franja",

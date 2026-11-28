@@ -239,6 +239,8 @@
   "unit_weeks": "semanas",
   "unpair_control": "Desemparelhar hub de controlo",
   "usage": "Consumo",
+  "usage_alert": "Avanço descontrolado",
+  "usage_alert_info": "O rolo avançou mais manta do que o limite na janela. Verifique o que retém a água sob o rolo — carvão ativado, uma meia, um retorno obstruído — antes de culpar a manta.",
   "volume": "Volume (mL)",
   "vote_next_device": "Votar no próximo dispositivo suportado",
   "wave_add_slot": "+ Adicionar um intervalo",

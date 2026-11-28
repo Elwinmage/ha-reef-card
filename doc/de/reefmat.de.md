@@ -85,6 +85,10 @@ Ein Klick auf diesen Alarm öffnet den Anomalie-Dialog:
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+Ein blinkendes <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> Symbol erscheint neben der verbrauchten Gesamtlänge, wenn der Vorschub außer Kontrolle gerät: über das Beobachtungsfenster wurde mehr Matte abgewickelt, als die Schwelle erlaubt. Es ist der Alarm der `redsea`-Integration (**Vorschub außer Kontrolle**) und schließt sich daher auch dem [gemeinsamen Alarm](alarms-parameters.de.md) des Riffs an. Ein Klick öffnet die Überwachung: was das Fenster gemessen hat, seine Schwelle und seine Länge, beide änderbar. Derselbe Dialog ist über die Konfiguration der Matte erreichbar, solange kein Alarm ansteht.
+
+Zuerst ist nicht die Matte zu prüfen, sondern was das Wasser unter der Rolle zurückhält — ein verstopfter Aktivkohlebeutel, eine Socke, ein blockierter Rücklauf: das Gerät sieht nur das Wasser über der Matte steigen und schiebt weiter vor.
+
 ## Manueller/Automatischer Vorschub
 
 <img src="../img/rsmat/zone_4.png"/>

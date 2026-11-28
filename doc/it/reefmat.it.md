@@ -85,6 +85,10 @@ Facendo clic su questo avviso si apre la finestra di dialogo delle anomalie:
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+Un'icona lampeggiante <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> appare accanto alla lunghezza totale usata quando l'avanzamento impazzisce: nella finestra di osservazione è stato svolto più tappeto di quanto la soglia consenta. È l'allarme dell'integrazione `redsea` (**Avanzamento impazzito**), quindi si unisce anche all'[allarme comune](alarms-parameters.it.md) della barriera. Un clic apre la sorveglianza: ciò che la finestra ha misurato, la sua soglia e la sua durata, entrambe modificabili. Lo stesso dialogo si raggiunge dalla configurazione del tappeto quando non c'è nessun allarme attivo.
+
+La prima cosa da controllare non è il tappeto ma ciò che trattiene l'acqua sotto il rotolo — un sacchetto di carbone attivo intasato, una calza, un ritorno ostruito: l'apparecchio vede solo l'acqua salire sopra il tappeto, e continua ad avanzare.
+
 ## Avanzamento Manuale/Automatico
 
 <img src="../img/rsmat/zone_4.png"/>

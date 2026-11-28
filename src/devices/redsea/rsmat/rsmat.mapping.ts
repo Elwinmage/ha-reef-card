@@ -100,6 +100,32 @@ export const config = {
       },
     },
 
+    // Runaway consumption: the roller chasing water it cannot drain (a
+    // clogged carbon bag under the roll, a blocked return) winds far more
+    // mat than usual. Stays hidden when the integration does not expose the
+    // sensor (older versions).
+    usage_runaway: {
+      name: "usage_runaway",
+      type: "click-image",
+      icon: "mdi:fast-forward-outline",
+      icon_color: COLOR_ERROR_HEX,
+      class: "blink-icon",
+      disabled_if: "entity.usage_runaway?.state !== 'on'",
+      no_br_if_disabled: true,
+      css: {
+        flex: "0 0 auto",
+        position: "absolute",
+        transform: "skewY(8deg) scale(1.5)",
+        top: "12.5%",
+        left: "44%",
+      },
+      tap_action: {
+        domain: "redsea_ui",
+        action: "dialog",
+        data: { type: "usage_alert" },
+      },
+    },
+
     position: {
       //hidden , force render when position changes
       name: "position",

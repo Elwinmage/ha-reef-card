@@ -239,6 +239,8 @@
   "unit_weeks": "Wochen",
   "unpair_control": "Hub entkoppeln",
   "usage": "Verbrauch",
+  "usage_alert": "Vorschub außer Kontrolle",
+  "usage_alert_info": "Die Rolle hat über das Fenster mehr Matte abgewickelt als die Schwelle. Prüfen Sie, was das Wasser unter der Rolle zurückhält — Aktivkohle, eine Socke, ein blockierter Rücklauf —, bevor Sie die Matte verdächtigen.",
   "volume": "Volumen (mL)",
   "vote_next_device": "Für das nächste unterstützte Gerät abstimmen",
   "wave_add_slot": "+ Zeitraum hinzufügen",

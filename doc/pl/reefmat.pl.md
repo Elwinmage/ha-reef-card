@@ -85,6 +85,10 @@ Kliknięcie tego alertu otwiera okno dialogowe anomalii:
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+Migająca ikona <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> pojawia się obok całkowitej zużytej długości, gdy przewijanie wymyka się z kontroli: w oknie obserwacji przewinięto więcej maty, niż pozwala próg. To alarm integracji `redsea` (**Niekontrolowane przewijanie**), dołącza więc także do [wspólnego alarmu](alarms-parameters.pl.md) rafy. Kliknięcie otwiera nadzór: wynik pomiaru okna, jego próg i jego długość, oba edytowalne. Ten sam dialog jest dostępny z konfiguracji maty, gdy żaden alarm nie jest aktywny.
+
+Najpierw należy sprawdzić nie matę, ale to, co zatrzymuje wodę pod rolką — zatkany worek z węglem aktywnym, skarpetę, zablokowany powrót: urządzenie widzi tylko wodę podnoszącą się nad matą i przewija dalej.
+
 ## Ręczne/Automatyczne posuwanie
 
 <img src="../img/rsmat/zone_4.png"/>

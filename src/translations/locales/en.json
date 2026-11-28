@@ -239,6 +239,8 @@
   "unit_weeks": "weeks",
   "unpair_control": "Unpair control hub",
   "usage": "Consumption",
+  "usage_alert": "Runaway consumption",
+  "usage_alert_info": "The roller wound more mat than the threshold over the window. Check what holds the water back under the roll — activated carbon, a sock, a blocked return — before blaming the mat.",
   "volume": "Volume (mL)",
   "vote_next_device": "Vote for next supported device",
   "wave_add_slot": "+ Add a slot",

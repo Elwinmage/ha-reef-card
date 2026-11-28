@@ -239,6 +239,8 @@
   "unit_weeks": "semaines",
   "unpair_control": "Désappairer le hub de contrôle",
   "usage": "Consommation",
+  "usage_alert": "Déroulage emballé",
+  "usage_alert_info": "Le rouleau a déroulé plus de tapis que le seuil sur la fenêtre. Vérifiez ce qui retient l'eau sous le rouleau — charbon actif, chaussette, retour bouché — avant d'accuser le tapis.",
   "volume": "Volume (mL)",
   "vote_next_device": "Votez pour le prochain périphérique à être supporté",
   "wave_add_slot": "+ Ajouter un créneau",

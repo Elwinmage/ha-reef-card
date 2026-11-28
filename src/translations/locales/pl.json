@@ -239,6 +239,8 @@
   "unit_weeks": "tygodnie",
   "unpair_control": "Rozparuj hub kontrolny",
   "usage": "Zużycie",
+  "usage_alert": "Niekontrolowane przewijanie",
+  "usage_alert_info": "Rolka przewinęła więcej maty niż próg w oknie. Sprawdź, co zatrzymuje wodę pod rolką — węgiel aktywny, skarpeta, zablokowany powrót — zanim obwinisz matę.",
   "volume": "Objętość (mL)",
   "vote_next_device": "Zagłosuj na następne obsługiwane urządzenie",
   "wave_add_slot": "+ Dodaj przedział",

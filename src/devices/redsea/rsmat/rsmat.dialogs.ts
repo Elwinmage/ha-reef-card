@@ -22,8 +22,59 @@ export const dialogs_rsmat = {
           ],
         },
       },
+      // The runaway watch, while no alarm shows its own blinking button
+      {
+        view: "common-button",
+        conf: {
+          type: "common-button",
+          stateObj: null,
+          icon: "mdi:fast-forward-outline",
+          tap_action: {
+            domain: "redsea_ui",
+            action: "dialog",
+            data: {
+              type: "usage_alert",
+              overload_quit: "config",
+            },
+          },
+          label: "${i18n._('usage_alert')}",
+          class: "dialog_button",
+          css: {
+            "margin-top": "5px",
+            "text-align": "center",
+          },
+          "elt.css": {
+            "background-color": "rgba(0,0,0,0)",
+          },
+        },
+      },
       // The history, even while no banner shows a message
       messages_history_button,
+    ],
+  },
+  // Reached from the blinking alarm of the roller, and from the settings of
+  // the mat: the numbers of the watch are only useful together.
+  usage_alert: {
+    name: "usage_alert",
+    title_key: "${i18n._('usage_alert')}",
+    close_cross: true,
+    content: [
+      {
+        view: "text",
+        value: "${i18n._('usage_alert_info')}",
+      },
+      {
+        view: "hui-entities-card",
+        conf: {
+          type: "entities",
+          entities: [
+            { entity: "usage_runaway", name: { type: "entity" } },
+            { entity: "recent_usage", name: { type: "entity" } },
+            { entity: "usage_alert_threshold", name: { type: "entity" } },
+            { entity: "usage_alert_window", name: { type: "entity" } },
+          ],
+        },
+      },
     ],
   },
   custom_advance: {

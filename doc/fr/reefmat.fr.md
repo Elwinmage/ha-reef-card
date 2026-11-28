@@ -85,6 +85,10 @@ Un clic sur cette alerte ouvre la boîte de dialogue des anomalies :
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+Une icône clignotante <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> apparaît à côté de la longueur totale utilisée quand le déroulage s'emballe : plus de tapis a été déroulé sur la fenêtre de surveillance que son seuil ne l'autorise. C'est l'alarme de l'intégration `redsea` (**Déroulage emballé**), elle rejoint donc aussi l'[alarme commune](alarms-parameters.fr.md) du récifal. Un clic ouvre la surveillance : ce que la fenêtre a mesuré, son seuil et sa durée, tous deux modifiables. Le même dialogue s'atteint depuis la configuration du tapis quand aucune alarme n'est active.
+
+La première chose à vérifier n'est pas le tapis mais ce qui retient l'eau sous le rouleau — un sac de charbon actif colmaté, une chaussette, un retour bouché : l'appareil ne voit que l'eau qui monte au-dessus du tapis, et continue d'avancer.
+
 ## Avance Manuelle/Automatique
 
 <img src="../img/rsmat/zone_4.png"/>

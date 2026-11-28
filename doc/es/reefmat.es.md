@@ -85,6 +85,10 @@ Hacer clic en esta alerta abre el cuadro de diálogo de anomalías:
 <img src="../img/rsmat/alert.png"/>
 <img src="../img/rsmat/zone_3_dialog_alert.png" />
 
+Un icono intermitente <img src="../img/mdi/mdi_fast-forward-outline.png" width="20"/> aparece junto a la longitud total usada cuando el avance se desboca: se ha avanzado más manta en la ventana de vigilancia de lo que permite su umbral. Es la alarma de la integración `redsea` (**Avance desbocado**), por lo que también se une a la [alarma común](alarms-parameters.es.md) del arrecife. Un clic abre la vigilancia: lo que la ventana ha medido, su umbral y su duración, ambos editables. Al mismo diálogo se llega desde la configuración de la manta cuando no hay ninguna alarma activa.
+
+Lo primero que hay que comprobar no es la manta sino qué retiene el agua bajo el rollo — una bolsa de carbón activo colmatada, una media, un retorno obstruido: el aparato sólo ve el agua subir por encima de la manta, y sigue avanzando.
+
 ## Avance Manual/Automático
 
 <img src="../img/rsmat/zone_4.png"/>
