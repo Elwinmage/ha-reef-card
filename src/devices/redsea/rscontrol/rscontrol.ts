@@ -10,6 +10,7 @@ import {
   level_color,
   PRIMARY_KEYS,
   ProbeLevel,
+  probe_switched_off,
 } from "./control_probe";
 import { port_aliases } from "./control_port";
 import { dialogs_device } from "../../device.dialogs";
@@ -34,6 +35,9 @@ const EMPTY_STATES: readonly string[] = ["", "unknown", "unavailable"];
 
 /** Port states meaning the 12V output is powered. */
 const PORT_ON_STATES: readonly string[] = ["on", "fallback_on"];
+
+/** Colour of the readings of a switched-off probe in the summary bar. */
+export const SWITCHED_OFF_COLOR = "#9e9e9e";
 
 /** Model drawn when the paired power strip cannot be resolved. */
 const DEFAULT_POWER_MODEL = "RSPOWER6";
@@ -306,7 +310,7 @@ export class RSControl extends RSDevice {
     const temp = this.summary_temperature();
     const entries = [
       ...this.summary_items()
-        .filter((i) => i.chart && i.level !== "error")
+        .filter((i) => i.chart && i.level !== "error" && !i.switched_off)
         .map((i) => ({ type: i.type, entity_id: i.entity_id })),
       ...(temp ? [{ type: "temperature", entity_id: temp.entity_id }] : []),
     ];
@@ -366,10 +370,11 @@ export class RSControl extends RSDevice {
     if (!this.config.summary) return sockets;
     const temp = this.summary_temperature();
     const items = this.summary_items()
-      .map((i) => i.text + i.title + i.level)
+      .map((i) => i.text + i.title + i.level + (i.switched_off ? "~" : ""))
       .join(",");
     return [
       sockets,
+      this.probes_switch_state(),
       this.summary_alarm(),
       temp ? this._format(temp) : "",
       this.temperature_anomaly(),
@@ -871,6 +876,75 @@ export class RSControl extends RSDevice {
     return unit ? `${st.state} ${unit}` : String(st.state);
   }
 
+  // ── Switching the probes off (cleaning) ─────────────────────────────
+
+  /**
+   * Whether a probe is switched off (its `probe_enabled` switch is off).
+   * @param probe: the probe
+   */
+  probe_is_switched_off(probe: ProbeEntity): boolean {
+    return probe_switched_off(this._probe_state(probe, "probe_enabled"));
+  }
+
+  /**
+   * The `probe_enabled` switches of every probe of the hub, drawn or not.
+   * @return their entity ids
+   */
+  probe_switches(): string[] {
+    return this._all_probes
+      .map((probe) => probe.entities["probe_enabled"]?.entity_id)
+      .filter((entity_id): entity_id is string => !!entity_id);
+  }
+
+  /**
+   * State of the probes as a whole, for the cleaning button.
+   * @return "none" without any switch, "off" when every probe is switched
+   *         off, "on" when every one is on, "mixed" otherwise
+   */
+  probes_switch_state(): "none" | "on" | "off" | "mixed" {
+    const states = this.probe_switches().map(
+      (entity_id) => this._hass?.states?.[entity_id]?.state,
+    );
+    if (!states.length) return "none";
+    if (states.every((state) => state === "off")) return "off";
+    if (states.every((state) => state !== "off")) return "on";
+    return "mixed";
+  }
+
+  /**
+   * Switch every probe off at once (to clean them), or back on when they
+   * all are off already.
+   */
+  toggle_all_probes(): void {
+    const entity_id = this.probe_switches();
+    if (!entity_id.length || !this._hass) return;
+    const service =
+      this.probes_switch_state() === "off" ? "turn_on" : "turn_off";
+    this._hass.callService("switch", service, { entity_id });
+  }
+
+  /**
+   * Button switching every probe off and on, on the ReefSense box. Lit and
+   * blinking while every probe is off, so a cleaning is not forgotten.
+   */
+  _render_probes_toggle(): TemplateResult | typeof nothing {
+    const conf = this.config.probes_toggle;
+    const state = this.probes_switch_state();
+    if (!conf || state === "none") return nothing;
+    const off = state === "off";
+    return html`<div
+      class="probes_toggle ${off ? "all_off blink-slow" : ""}"
+      style="${this.get_style(conf)}"
+      title="${i18n._(off ? "probes_switch_on" : "probes_switch_off")}"
+      @click="${(e: Event) => {
+        e.stopPropagation();
+        this.toggle_all_probes();
+      }}"
+    >
+      <ha-icon icon="${conf.icon ?? "mdi:spray-bottle"}"></ha-icon>
+    </div>`;
+  }
+
   /**
    * Readings of the summary bar, in its order: pH, ORP, salinity, leak,
    * ATO water level; every probe of a type is listed. A fault of the ATO
@@ -885,6 +959,7 @@ export class RSControl extends RSDevice {
     icon: string;
     level: ProbeLevel;
     chart: boolean;
+    switched_off?: boolean;
   }[] {
     const items: {
       type: string;
@@ -894,6 +969,7 @@ export class RSControl extends RSDevice {
       icon: string;
       level: ProbeLevel;
       chart: boolean;
+      switched_off?: boolean;
     }[] = [];
     for (const type of ["ph", "orp", "ec", "leak", "ato"]) {
       for (const probe of this._probes.filter((p) => p.type === type)) {
@@ -904,6 +980,7 @@ export class RSControl extends RSDevice {
           primary,
         );
         const entity_id = probe.entities[PRIMARY_KEYS[type]].entity_id;
+        const first = items.length;
         if (type === "leak") {
           const wet = primary.state === "on";
           items.push({
@@ -951,6 +1028,10 @@ export class RSControl extends RSDevice {
             chart: true,
           });
         }
+        // A switched-off probe is not read: shown greyed, never alarming
+        if (this.probe_is_switched_off(probe)) {
+          for (const item of items.slice(first)) item.switched_off = true;
+        }
       }
     }
     // The ATO module's fault, which stops it until resumed
@@ -977,8 +1058,11 @@ export class RSControl extends RSDevice {
    * @return "danger", "acceptable", or null when everything is fine
    */
   summary_alarm(): ProbeLevel | null {
-    const levels: ProbeLevel[] = this.summary_items().map((i) => i.level);
+    const levels: ProbeLevel[] = this.summary_items()
+      .filter((i) => !i.switched_off)
+      .map((i) => i.level);
     for (const probe of this._probes) {
+      if (this.probe_is_switched_off(probe)) continue;
       const disconnected = probe_disconnected(
         this._probe_state(probe, "probe_status"),
         this._probe_state(probe, PRIMARY_KEYS[probe.type]),
@@ -1011,6 +1095,7 @@ export class RSControl extends RSDevice {
       ...this._probes.filter((p) => p.type !== "temperature"),
     ];
     for (const probe of probes) {
+      if (this.probe_is_switched_off(probe)) continue;
       const st = this._probe_state(probe, "probe_temperature");
       if (st && !EMPTY_STATES.includes(st.state)) return st;
     }
@@ -1064,9 +1149,13 @@ export class RSControl extends RSDevice {
         ? html`<ha-icon icon="${item.icon}"></ha-icon>`
         : nothing;
       return html`<span
-        class="summary_item summary_${item.type}"
+        class="summary_item summary_${item.type}${
+          item.switched_off ? " switched_off" : ""
+        }"
         title="${item.title}"
-        style="color:${level_color(item.level)}"
+        style="color:${
+          item.switched_off ? SWITCHED_OFF_COLOR : level_color(item.level)
+        }"
         @click="${() =>
           item.chart
             ? this._open_history(item.entity_id)
@@ -1105,7 +1194,7 @@ export class RSControl extends RSDevice {
                 { length: Number(this.config.ports?.nb ?? 0) },
                 (_, i) => i + 1,
               ).map((port) => this._render_port(port))}
-              ${this._render_summary()}`
+              ${this._render_summary()} ${this._render_probes_toggle()}`
             : nothing
         }
       </div>

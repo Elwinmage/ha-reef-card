@@ -8,11 +8,14 @@ Aqua Medic z ha-reef-card w akcji:
 
 Widoki pomp z [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component):
 
-| Urządzenie                               | Widok karty            |
-| ---------------------------------------- | ---------------------- |
-| EcoDrift / SmartDrift (pompa cyrkulacji) | `aquamedic-smartdrift` |
-| DC Runner (pompa powrotna)               | `aquamedic-dcrunner`   |
-| DC Runner (pompa odpieniacza)            | `aquamedic-dcskimmer`  |
+| Urządzenie                               | Widok karty               |
+| ---------------------------------------- | ------------------------- |
+| EcoDrift / SmartDrift (pompa cyrkulacji) | `aquamedic-smartdrift`    |
+| DC Runner (pompa powrotna)               | `aquamedic-dcrunner`      |
+| DC Runner (pompa odpieniacza)            | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (pompa dozująca)         | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (pompa dozująca)         | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (pompa dozująca)         | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -115,6 +118,54 @@ trwa od 1 do 60 minut, a pompa mieści 48 przedziałów.
 > [!NOTE]
 > DC Runner ze starym firmware (prędkość nazwana `flow`, brak timera) używa
 > tych samych widoków: elementy, których jej brakuje, są ukryte.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+Reefdoser EVO z ha-reef-card w akcji:
+
+[![Obejrzyj wideo](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+Pompy dozujące są rysowane jak [ReefDose](reefdose.pl.md): jedna butelka na
+głowicę, połączona wężykiem w kolorze głowicy z jej króćcami, a po prawej
+dawki, które zostały jeszcze na dziś.
+
+> [!IMPORTANT]
+> Pompa nie wie, co dozuje, i nie liczy dawek. Suplement, butelkę i zapas
+> każdej głowicy prowadzi ha-aquamedic-component (wersja z katalogiem
+> suplementów): co minutę odejmuje od każdej butelki to, co przewidziała
+> tabela dawek. Suplementy pochodzą z tego samego katalogu co dla ReefDose,
+> więc butelki pojawiają się bez integracji redsea.
+
+- **Koło na każdym wirniku**: objętość dozowana dziś z objętości dnia oraz
+  podane dawki z dawek dnia (planowane, nie mierzone). Szare, gdy program
+  kanału lub pompa jest wyłączona. Kliknięcie: konfiguracja głowicy; długie
+  naciśnięcie: program kanału wł./wył.
+- **Dłoń obok koła**: ręczne dozowanie kanału. Kliknięcie: okno z
+  przełącznikiem; długie naciśnięcie: bezpośrednie przełączenie. Miga, dopóki
+  pompa pracuje; wyłącz go po zakończeniu.
+- **Butelka**: kliknij pustą butelkę, aby wybrać suplement z katalogu, a
+  potem jego pojemność; kliknij butelkę, aby ustawić poziom lub usunąć
+  suplement. Pasek wzdłuż butelki to poziom z pozostałymi dniami; butelka
+  ostrzega, gdy spadną poniżej **Alertu zapasu** pompy (koło zębate).
+- **Kolejka**: nadchodzące dawki dnia, w kolorach głowic.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+Konfiguracja głowicy zawiera przełącznik programu i interwał kanału (dni
+pomijane między dwoma dniami dozowania), ręczne dozowanie, kalibrację (EVO
+kalibruje jeden kanał naraz: kanał, ilość, przełącznik kalibracji, zmierzony
+czas) oraz **tabelę dawek**: do 24 dawek, każda z godziną i całkowitą liczbą
+mL. **Zapisz** przepisuje tabelę kanału przez `aquamedic.set_doser_schedule`.
+
+> [!NOTE]
+> Przy interwale pompa dozuje jeden dzień na interwał + 1, w wybrane przez
+> siebie dni: objętość pobrana z butelki jest rozkładana na wszystkie dni.
 
 ## Układ
 

@@ -53,6 +53,13 @@ import { AMCapRing, AMFaults, AMFlow, AMSchedule } from "./aquamedic/common";
 import { AMSmartDrift } from "./aquamedic/smartdrift";
 import { AMDCRunner } from "./aquamedic/dcrunner";
 import { AMDCSkimmer } from "./aquamedic/dcskimmer";
+import {
+  AMEvoDoser1,
+  AMEvoDoser3,
+  AMEvoDoser5,
+  AMEvoHead,
+  AMDosingQueue,
+} from "./aquamedic/evodoser";
 import { EnergyBackup } from "./reefbeat/energybackup";
 import { VSONFeeder } from "./esphome/vsonfeeder";
 import { VSONCloudFeeder } from "./vson";
@@ -164,6 +171,17 @@ if (!customElements.get("aquamedic-dcrunner"))
   customElements.define("aquamedic-dcrunner", AMDCRunner);
 if (!customElements.get("aquamedic-dcskimmer"))
   customElements.define("aquamedic-dcskimmer", AMDCSkimmer);
+// Reefdoser EVO: the model reported by ha-aquamedic-component names the view
+if (!customElements.get("aquamedic-reefdoserevo5"))
+  customElements.define("aquamedic-reefdoserevo5", AMEvoDoser5);
+if (!customElements.get("aquamedic-reefdoserevo3"))
+  customElements.define("aquamedic-reefdoserevo3", AMEvoDoser3);
+if (!customElements.get("aquamedic-reefdoserevo1"))
+  customElements.define("aquamedic-reefdoserevo1", AMEvoDoser1);
+if (!customElements.get("aquamedic-evo-head"))
+  customElements.define("aquamedic-evo-head", AMEvoHead);
+if (!customElements.get("aquamedic-dosing-queue"))
+  customElements.define("aquamedic-dosing-queue", AMDosingQueue);
 if (!customElements.get("reefbeat-energybackup"))
   customElements.define("reefbeat-energybackup", EnergyBackup);
 if (!customElements.get("esphome-vsonfeeder"))
@@ -222,6 +240,14 @@ export { AMCapRing, AMFaults, AMFlow, AMSchedule } from "./aquamedic/common";
 export { AMSmartDrift } from "./aquamedic/smartdrift";
 export { AMDCRunner } from "./aquamedic/dcrunner";
 export { AMDCSkimmer } from "./aquamedic/dcskimmer";
+export {
+  AMEvoDoser,
+  AMEvoDoser1,
+  AMEvoDoser3,
+  AMEvoDoser5,
+  AMEvoHead,
+  AMDosingQueue,
+} from "./aquamedic/evodoser";
 export { EnergyBackup } from "./reefbeat/energybackup";
 export { VSONFeeder } from "./esphome/vsonfeeder";
 export { VSONCloudFeeder } from "./vson";

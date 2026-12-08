@@ -144,6 +144,14 @@ wymienia. Każda pokazuje:
 Odłączona sonda miga pod lekkim czerwonym odcieniem i nie podaje żadnego
 odczytu.
 
+Wyłączona sonda (jej przełącznik **włączona** w ustawieniach) jest wyszarzona,
+obraz i odczyty: hub już jej nie odczytuje. Jej odczyty są w podsumowaniu
+szare i przekreślone i nigdy nie wywołują alarmu.
+
+<span>Przycisk ze spryskiwaczem na skrzynce ReefSense **wyłącza wszystkie sondy
+naraz**, aby je wyczyścić; staje się wtedy pomarańczowy i miga, by nie zostawić
+ich wyłączonych. Kliknięcie włącza je z powrotem.</span>
+
 ### Ustawienia sondy
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

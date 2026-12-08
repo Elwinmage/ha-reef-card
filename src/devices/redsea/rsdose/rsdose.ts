@@ -24,6 +24,8 @@ export class RSDose extends RSDevice {
   dosing_queue: DosingQueue | null = null;
   bundle: boolean = false;
   _config: any;
+  // Element drawing a head (the Reefdoser EVO draws its own)
+  head_tag: string = "redsea-dose-head";
 
   static get properties() {
     return {
@@ -44,7 +46,7 @@ export class RSDose extends RSDevice {
     for (const head of this._heads) {
       if ("dose_head" in head) {
         head.dose_head.stock_alert = Number(
-          this.get_entity("stock_alert_days").state,
+          this.get_entity("stock_alert_days")?.state,
         );
         head.dose_head.hass = obj;
       }
@@ -128,16 +130,16 @@ export class RSDose extends RSDevice {
       dose_head.hass = this._hass;
       dose_head.bundle = this.bundle;
       dose_head.masterOn = masterOn;
-      dose_head.stock_alert = this.get_entity("stock_alert_days").state;
+      dose_head.stock_alert = this.get_entity("stock_alert_days")?.state;
     } else {
       dose_head = RSDevice.create_device(
-        "redsea-dose-head",
+        this.head_tag,
         this._hass,
         new_conf,
         this as any,
       );
       dose_head.entities = this._heads[head_id].entities;
-      dose_head.stock_alert = this.get_entity("stock_alert_days").state;
+      dose_head.stock_alert = this.get_entity("stock_alert_days")?.state;
       dose_head.state_on = schedule_state;
       dose_head.update_state(this.is_on());
       this._heads[head_id]["dose_head"] = dose_head;

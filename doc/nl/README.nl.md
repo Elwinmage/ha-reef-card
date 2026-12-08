@@ -65,9 +65,10 @@ Een tweede kaart brengt uw bak tot leven met [ha-reeftank-component](https://git
 </tr>
 <tr>
 <td><a href="https://www.youtube.com/watch?v=9Gh4YE6Ck9g"><img src="https://img.youtube.com/vi/9Gh4YE6Ck9g/0.jpg" alt="Aqua Medic-demo" width="300"/></a><br/><em>Aqua Medic-demo</em></td>
-<td><a href="https://www.youtube.com/watch?v=ZtYobmQZf9k"><img src="https://img.youtube.com/vi/ZtYobmQZf9k/0.jpg" alt="Demo van de aquariumweergave" width="300"/></a><br/><em>Demo van de aquariumweergave</em></td>
+<td><a href="https://www.youtube.com/watch?v=NVk8CmkF0Xc"><img src="https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg" alt="Reefdoser EVO-demo" width="300"/></a><br/><em>Reefdoser EVO-demo</em></td>
 </tr>
 <tr>
+<td><a href="https://www.youtube.com/watch?v=ZtYobmQZf9k"><img src="https://img.youtube.com/vi/ZtYobmQZf9k/0.jpg" alt="Demo van de aquariumweergave" width="300"/></a><br/><em>Demo van de aquariumweergave</em></td>
 <td><a href="https://www.youtube.com/watch?v=MyXz5AVbtJI"><img src="https://img.youtube.com/vi/MyXz5AVbtJI/0.jpg" alt="House View-demo (3D-weergave van het huis)" width="300"/></a><br/><em>House View-demo (3D-weergave van het huis)</em></td>
 </tr>
 </table>
@@ -98,7 +99,7 @@ De ReefTech-projecten grijpen in elkaar: de integraties brengen uw apparatuur in
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/icon.png" width="64" alt="ha-aquamedic-component" /></td>
     <td>🌊<br /><a href="https://github.com/Elwinmage/ha-aquamedic-component"><b>ha-aquamedic-component</b></a></td>
-    <td>Aqua Medic-pompen via de Gizwits-cloud-API: EcoDrift- en SmartDrift-stromingspompen, DC Runner opvoer- en afschuimerpompen.</td>
+    <td>Aqua Medic-pompen via de Gizwits-cloud-API: EcoDrift- en SmartDrift-stromingspompen, DC Runner opvoer- en afschuimerpompen, Reefdoser EVO 1, EVO 3 en EVO 5 doseerpompen.</td>
     <td>ha-reef-card</td>
   </tr>
   <tr>
@@ -270,10 +271,10 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td colspan="5"><b>Aqua Medic</b> — via <a href="https://github.com/Elwinmage/ha-aquamedic-component">ha-aquamedic-component</a></td>
   </tr>
   <tr>
-    <td rowspan="3"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/aquamedic.md#aqua-medic">Aqua Medic</a></td>
+    <td rowspan="6"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/aquamedic.md#aqua-medic">Aqua Medic</a></td>
     <td>EcoDrift / SmartDrift x.1 / x.3<br />(stromingspomp)</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/drift.png" width="120"/></td>
-    <td rowspan="3">
+    <td rowspan="6">
       <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:aquamedic,all label:enhancement" style="text-decoration:none">📆</a>
       <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:aquamedic,all label:bug" style="text-decoration:none">🐛</a>
     </td>
@@ -285,6 +286,18 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
   <tr>
     <td>DC Runner<br />(skimmerpomp)</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/skimmer.png" width="120"/></td>
+  </tr>
+  <tr>
+    <td>Reefdoser EVO 1<br />(doseerpomp)</td><td>✅</td>
+    <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/src/img/aquamedic/am-reefdoser-evo1.png" width="90"/></td>
+  </tr>
+  <tr>
+    <td>Reefdoser EVO 3<br />(doseerpomp)</td><td>✅</td>
+    <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/reefdoser_evo3.png" width="120"/></td>
+  </tr>
+  <tr>
+    <td>Reefdoser EVO 5<br />(doseerpomp)</td><td>✅</td>
+    <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/reefdoser_evo5.png" width="120"/></td>
   </tr>
   <tr>
     <td colspan="5"><b>reefbeatEnergyBackup</b> — via <a href="https://github.com/Elwinmage/reefbeatEnergyBackup">reefbeatEnergyBackup</a></td>

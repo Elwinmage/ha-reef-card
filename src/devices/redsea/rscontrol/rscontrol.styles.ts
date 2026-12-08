@@ -19,8 +19,40 @@ export default css`
 
   .probe_slot,
   .port_slot,
-  .summary {
+  .summary,
+  .probes_toggle {
     pointer-events: auto;
+  }
+
+  /* Switches every probe off and on, on the ReefSense box. A size
+     container: the icon follows the width of the button. */
+  .probes_toggle {
+    position: absolute;
+    container-type: inline-size;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.55);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+  }
+
+  .probes_toggle ha-icon {
+    --mdc-icon-size: 70cqw;
+    display: flex;
+  }
+
+  /* Every probe off: hard to miss, so the cleaning is not left on */
+  .probes_toggle.all_off {
+    background-color: rgba(240, 143, 55, 0.9);
+    color: white;
+  }
+
+  .summary_item.switched_off {
+    text-decoration: line-through;
   }
 
   /* A powered socket of the paired strip */

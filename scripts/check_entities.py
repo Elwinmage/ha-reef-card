@@ -546,7 +546,13 @@ AQUAMEDIC_PRODUCT_KEYS: dict[str, str] = {
     "DC_RUNNER_PRODUCT_KEY":        "runner_legacy",
 }
 
-AQUAMEDIC_VARIANTS: frozenset[str] = frozenset(AQUAMEDIC_PRODUCT_KEYS.values())
+# Dosing pumps (Reefdoser EVO 3 / EVO 5) are told by their channel count
+# (doser.channel_count), not by one product key comparison.
+AQUAMEDIC_DOSER_VARIANT = "reefdoser"
+
+AQUAMEDIC_VARIANTS: frozenset[str] = frozenset(
+    {*AQUAMEDIC_PRODUCT_KEYS.values(), AQUAMEDIC_DOSER_VARIANT}
+)
 
 # Firmware variant → card devices showing it. Both DC Runner firmwares serve
 # the return pump and the skimmer: the role comes from the user (pump_role
@@ -555,6 +561,7 @@ AQUAMEDIC_VARIANT_DEVICES: dict[str, list[str]] = {
     "smartdrift":    ["smartdrift"],
     "runner_series": ["dcrunner", "dcskimmer"],
     "runner_legacy": ["dcrunner", "dcskimmer"],
+    AQUAMEDIC_DOSER_VARIANT: ["reefdoser"],
 }
 
 # Helper predicates of the component, called with a product key, and the
@@ -564,9 +571,11 @@ AQUAMEDIC_GUARD_FUNCTIONS: dict[str, frozenset[str]] = {
     "role_is_user_defined": frozenset({"runner_series", "runner_legacy"}),
     # schedule.py: products having a time-slot scheduler
     "layout_for":           frozenset({"smartdrift", "runner_series"}),
+    # doser.py: number of channels, 0 for anything but a dosing pump
+    "channel_count":        frozenset({AQUAMEDIC_DOSER_VARIANT}),
 }
 
-AQUAMEDIC_DEVICES: list[str] = ["smartdrift", "dcrunner", "dcskimmer"]
+AQUAMEDIC_DEVICES: list[str] = ["smartdrift", "dcrunner", "dcskimmer", "reefdoser"]
 
 
 class AquaMedicEntityExtractor:
@@ -613,6 +622,21 @@ class AquaMedicEntityExtractor:
                 for target in targets:
                     if keys and isinstance(target, ast.Name):
                         self.static_descs[target.id] = keys
+            elif isinstance(stmt, ast.FunctionDef) and stmt.name.endswith("_descriptions"):
+                # reefdoser_switch_descriptions(channels): descriptions built
+                # per channel, their translation keys are literals all the same
+                keys: list[str] = []
+                for node in ast.walk(stmt):
+                    if isinstance(node, ast.Call):
+                        for kw in node.keywords:
+                            if (
+                                kw.arg == "translation_key"
+                                and isinstance(kw.value, ast.Constant)
+                                and kw.value.value not in keys
+                            ):
+                                keys.append(kw.value.value)
+                if keys:
+                    self.static_descs[stmt.name] = keys
             elif isinstance(stmt, ast.ClassDef):
                 for item in stmt.body:
                     if (
@@ -665,6 +689,9 @@ class AquaMedicEntityExtractor:
             for part in known:
                 result |= part
             return result
+        # `elif channels := channel_count(...)`
+        if isinstance(test, ast.NamedExpr):
+            return self._eval(test.value, active)
         if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
             inner = self._eval(test.operand, active)
             return None if inner is None else active - inner
@@ -757,6 +784,9 @@ class AquaMedicEntityExtractor:
             return self.static_descs.get(node.id)
         if isinstance(node, (ast.Tuple, ast.List)):
             return extract_translation_keys_from_collection(node)
+        # descs = reefdoser_switch_descriptions(channels)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            return self.static_descs.get(node.func.id)
         return None
 
     def _walk_for(self, node: ast.For, active: set[str]) -> None:
@@ -790,9 +820,18 @@ class AquaMedicEntityExtractor:
         active: set[str],
         loop_keys: list[tuple[list[str], set[str]]] | None,
     ) -> None:
-        if not (isinstance(call.func, ast.Attribute) and call.func.attr == "append" and call.args):
+        if not (
+            isinstance(call.func, ast.Attribute)
+            and call.func.attr in ("append", "extend")
+            and call.args
+        ):
             return
         ctor = call.args[0]
+        # entities.extend(Entity(...) for channel in channels_of(...))
+        if call.func.attr == "extend":
+            if not isinstance(ctor, ast.GeneratorExp):
+                return
+            ctor = ctor.elt
         if not isinstance(ctor, ast.Call):
             return
         # Entity class carrying its own translation key
@@ -962,6 +1001,7 @@ CARD_DEVICE_FOLDERS: dict[str, str] = {
     "smartdrift":   "aquamedic/smartdrift",
     "dcrunner":     "aquamedic/dcrunner",
     "dcskimmer":    "aquamedic/dcskimmer",
+    "reefdoser":    "aquamedic/evodoser",
 }
 
 # Extra folders scanned for a device, on top of its own: the base class, the

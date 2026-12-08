@@ -808,5 +808,15 @@
   "parameters_editor_every_aquarium": "Every aquarium",
   "parameters_editor_none": "No compatible entity",
   "parameters_target": "target",
-  "parameters_editor_bounds_auto": "Bounds from the integration"
+  "parameters_editor_bounds_auto": "Bounds from the integration",
+  "evo_dose_table": "Dose table",
+  "evo_too_many_doses": "A channel holds 24 doses at most.",
+  "evo_bad_amount": "A dose is a whole number of mL, from 1 to 65535.",
+  "evo_same_time": "Two doses cannot be at the same time.",
+  "evo_manual_run": "Manual run",
+  "evo_manual_run_text": "The pump runs this channel as long as the switch is on: turn it off once done. Holding the hand button of the head switches it too.",
+  "evo_calibration_text": "The EVO calibrates one channel at a time: pick the channel and the amount, switch the calibration on, then off once the pump has dosed into the graduated cylinder. The time it took is shown below.",
+  "evo_interval_text": "Interval: number of days skipped between two dosing days (0: every day). The volume taken from the bottle is spread over every day.",
+  "probes_switch_off": "Switch every probe off (cleaning)",
+  "probes_switch_on": "Switch every probe back on"
 }

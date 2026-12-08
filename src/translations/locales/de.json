@@ -808,5 +808,15 @@
   "parameters_editor_every_aquarium": "Alle Aquarien",
   "parameters_editor_none": "Keine kompatible Entität",
   "parameters_target": "Ziel",
-  "parameters_editor_bounds_auto": "Grenzen von der Integration"
+  "parameters_editor_bounds_auto": "Grenzen von der Integration",
+  "evo_dose_table": "Dosiertabelle",
+  "evo_too_many_doses": "Ein Kanal fasst höchstens 24 Dosen.",
+  "evo_bad_amount": "Eine Dosis ist eine ganze Zahl mL, von 1 bis 65535.",
+  "evo_same_time": "Zwei Dosen können nicht zur gleichen Zeit sein.",
+  "evo_manual_run": "Manueller Lauf",
+  "evo_manual_run_text": "Die Pumpe läuft auf diesem Kanal, solange der Schalter an ist: danach ausschalten. Langes Drücken der Hand-Taste des Kopfes schaltet ihn ebenfalls.",
+  "evo_calibration_text": "Die EVO kalibriert einen Kanal nach dem anderen: Kanal und Menge wählen, Kalibrierung einschalten, dann ausschalten, sobald die Pumpe in den Messzylinder dosiert hat. Die gemessene Zeit steht darunter.",
+  "evo_interval_text": "Intervall: Anzahl der übersprungenen Tage zwischen zwei Dosiertagen (0: täglich). Die der Flasche entnommene Menge wird auf alle Tage verteilt.",
+  "probes_switch_off": "Alle Sonden ausschalten (Reinigung)",
+  "probes_switch_on": "Alle Sonden wieder einschalten"
 }

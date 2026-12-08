@@ -808,5 +808,15 @@
   "parameters_editor_every_aquarium": "Todos los acuarios",
   "parameters_editor_none": "Sin entidad compatible",
   "parameters_target": "objetivo",
-  "parameters_editor_bounds_auto": "Límites de la integración"
+  "parameters_editor_bounds_auto": "Límites de la integración",
+  "evo_dose_table": "Tabla de dosis",
+  "evo_too_many_doses": "Un canal contiene 24 dosis como máximo.",
+  "evo_bad_amount": "Una dosis es un número entero de mL, de 1 a 65535.",
+  "evo_same_time": "Dos dosis no pueden estar a la misma hora.",
+  "evo_manual_run": "Dosificación manual",
+  "evo_manual_run_text": "La bomba hace funcionar este canal mientras el interruptor esté encendido: apáguelo al terminar. Una pulsación larga en el botón de la mano del cabezal también lo cambia.",
+  "evo_calibration_text": "La EVO se calibra un canal a la vez: elija el canal y la cantidad, encienda la calibración y apáguela cuando la bomba haya dosificado en la probeta graduada. El tiempo medido aparece debajo.",
+  "evo_interval_text": "Intervalo: número de días omitidos entre dos días de dosificación (0: todos los días). El volumen retirado de la botella se reparte sobre todos los días.",
+  "probes_switch_off": "Desactivar todas las sondas (limpieza)",
+  "probes_switch_on": "Reactivar todas las sondas"
 }

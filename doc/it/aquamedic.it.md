@@ -8,11 +8,14 @@ Aqua Medic con ha-reef-card in azione:
 
 Viste per le pompe di [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component):
 
-| Dispositivo                                | Vista della card       |
-| ------------------------------------------ | ---------------------- |
-| EcoDrift / SmartDrift (pompa di movimento) | `aquamedic-smartdrift` |
-| DC Runner (pompa di risalita)              | `aquamedic-dcrunner`   |
-| DC Runner (pompa dello schiumatoio)        | `aquamedic-dcskimmer`  |
+| Dispositivo                                | Vista della card          |
+| ------------------------------------------ | ------------------------- |
+| EcoDrift / SmartDrift (pompa di movimento) | `aquamedic-smartdrift`    |
+| DC Runner (pompa di risalita)              | `aquamedic-dcrunner`      |
+| DC Runner (pompa dello schiumatoio)        | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (pompa dosatrice)          | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (pompa dosatrice)          | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (pompa dosatrice)          | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -121,6 +124,57 @@ da 1 a 60 minuti, e una pompa contiene 48 fasce.
 > [!NOTE]
 > Una DC Runner con il vecchio firmware (velocità chiamata `flow`, nessun
 > timer) usa le stesse viste: gli elementi che le mancano sono nascosti.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+I Reefdoser EVO con ha-reef-card in azione:
+
+[![Guarda il video](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+Le pompe dosatrici sono disegnate come una [ReefDose](reefdose.it.md): un
+flacone per testa, collegato da un tubo del colore della testa ai suoi
+raccordi, e a destra le dosi ancora da dare oggi.
+
+> [!IMPORTANT]
+> La pompa non sa cosa dosa e non conta alcuna dose. Integratore, flacone e
+> scorte di ogni testa sono tenuti da ha-aquamedic-component (versione con il
+> catalogo degli integratori): ogni minuto toglie da ogni flacone quanto
+> previsto dalla tabella delle dosi. Gli integratori vengono dallo stesso
+> catalogo della ReefDose, quindi i flaconi appaiono senza l'integrazione
+> redsea.
+
+- **Cerchio su ogni rotore**: volume dosato oggi sul volume del giorno, e
+  dosi date sulle dosi del giorno (previsto, non misurato). Grigio quando il
+  programma del canale o la pompa è spento. Clic: configurazione della testa;
+  pressione lunga: programma del canale acceso/spento.
+- **Mano accanto al cerchio**: dosaggio manuale del canale. Clic: una
+  finestra con l'interruttore; pressione lunga: commutazione diretta.
+  Lampeggia finché la pompa gira; spegnerlo a fine operazione.
+- **Flacone**: clic sul flacone vuoto per scegliere l'integratore nel catalogo
+  e poi la dimensione; clic su un flacone per impostarne il livello o togliere
+  l'integratore. La barra lungo il flacone è il livello, con i giorni
+  rimanenti; il flacone avvisa quando scendono sotto l'**Avviso scorte** della
+  pompa (ingranaggio).
+- **Coda**: le dosi del giorno ancora da dare, nei colori delle teste.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+La configurazione della testa raccoglie l'interruttore del programma e
+l'intervallo del canale (giorni saltati tra due giorni di dosaggio), il
+dosaggio manuale, la calibrazione (l'EVO si calibra un canale alla volta:
+canale, quantità, interruttore di calibrazione, tempo misurato) e la **tabella
+delle dosi**: fino a 24 dosi, ognuna con un'ora e un numero intero di mL.
+**Salva** riscrive la tabella del canale con `aquamedic.set_doser_schedule`.
+
+> [!NOTE]
+> Con un intervallo, la pompa dosa un giorno su intervallo + 1, nei giorni che
+> sceglie: il volume tolto dal flacone è ripartito su tutti i giorni.
 
 ## Disposizione
 

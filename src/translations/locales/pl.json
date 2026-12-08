@@ -808,5 +808,15 @@
   "parameters_editor_every_aquarium": "Wszystkie akwaria",
   "parameters_editor_none": "Brak zgodnej encji",
   "parameters_target": "cel",
-  "parameters_editor_bounds_auto": "Zakresy z integracji"
+  "parameters_editor_bounds_auto": "Zakresy z integracji",
+  "evo_dose_table": "Tabela dawek",
+  "evo_too_many_doses": "Kanał mieści najwyżej 24 dawki.",
+  "evo_bad_amount": "Dawka to całkowita liczba mL, od 1 do 65535.",
+  "evo_same_time": "Dwie dawki nie mogą być o tej samej godzinie.",
+  "evo_manual_run": "Ręczne dozowanie",
+  "evo_manual_run_text": "Pompa pracuje na tym kanale, dopóki przełącznik jest włączony: wyłącz go po zakończeniu. Długie naciśnięcie przycisku z dłonią głowicy również go przełącza.",
+  "evo_calibration_text": "EVO kalibruje jeden kanał naraz: wybierz kanał i ilość, włącz kalibrację, a potem wyłącz ją, gdy pompa nadozuje do cylindra miarowego. Zmierzony czas jest pokazany poniżej.",
+  "evo_interval_text": "Interwał: liczba dni pomijanych między dwoma dniami dozowania (0: codziennie). Objętość pobrana z butelki jest rozkładana na wszystkie dni.",
+  "probes_switch_off": "Wyłącz wszystkie sondy (czyszczenie)",
+  "probes_switch_on": "Włącz ponownie wszystkie sondy"
 }

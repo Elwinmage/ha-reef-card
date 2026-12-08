@@ -33,6 +33,13 @@ export default css`
     filter: grayscale(90%);
   }
 
+  /* Probe switched off: picture, readings and bars greyed. The cog stays
+     usable (a filter does not stop the clicks), to switch it back on. */
+  .probe.switched_off .probe_box {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+
   .bars {
     position: absolute;
     top: 0;

@@ -8,11 +8,14 @@ Aqua Medic with ha-reef-card in action:
 
 Views for the pumps of [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component):
 
-| Device                            | Card view              |
-| --------------------------------- | ---------------------- |
-| EcoDrift / SmartDrift (wavemaker) | `aquamedic-smartdrift` |
-| DC Runner (return pump)           | `aquamedic-dcrunner`   |
-| DC Runner (skimmer pump)          | `aquamedic-dcskimmer`  |
+| Device                            | Card view                 |
+| --------------------------------- | ------------------------- |
+| EcoDrift / SmartDrift (wavemaker) | `aquamedic-smartdrift`    |
+| DC Runner (return pump)           | `aquamedic-dcrunner`      |
+| DC Runner (skimmer pump)          | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (dosing pump)     | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (dosing pump)     | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (dosing pump)     | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -113,6 +116,56 @@ or more, a feeding pause lasts 1 to 60 minutes, and a pump holds 48 slots.
 > [!NOTE]
 > A DC Runner with the legacy firmware (speed named `flow`, no timer) uses
 > the same views: the elements it lacks are hidden.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+The Reefdoser EVO with ha-reef-card in action:
+
+[![Watch the video](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+The dosing pumps are drawn like a [ReefDose](reefdose.md): one bottle per
+head, linked by a tube of the head colour to the pins of its head, and the
+doses still to come today on the right.
+
+> [!IMPORTANT]
+> The pump knows nothing of what it doses and counts no dose. The
+> supplement, the bottle and the stock of each head are kept by
+> ha-aquamedic-component (needs a version with the supplements catalog):
+> every minute it takes from each bottle what the dose table planned. The
+> supplements come from the same catalog as the ReefDose, so the bottles show
+> without the redsea integration.
+
+- **Circle on each rotor**: volume dosed today out of the daily volume, and
+  the doses given out of the doses of the day (planned, not measured). Grey
+  while the schedule of the channel or the pump is off. Click: head
+  configuration; hold: schedule of the channel on/off.
+- **Hand next to the circle**: manual run of the channel. Click: a dialog
+  with the switch; hold: switch it at once. It blinks while the pump runs; turn
+  it off once done.
+- **Bottle**: click the empty bottle to pick the supplement in the catalog,
+  then its size; click a bottle to set its level or remove the supplement. The
+  bar along the bottle is the level, with the days left; the bottle warns when
+  the days left fall under the **Stock alert** of the pump (cog).
+- **Queue**: the doses of the day still to come, in the head colours.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+The head configuration holds the schedule switch and the interval of the
+channel (days skipped between two dosing days), the manual run, the
+calibration (the EVO calibrates one channel at a time: channel, amount,
+calibration switch, measured time) and the **dose table**: up to 24 doses, a
+time and a whole number of mL each. **Save schedule** rewrites the table of
+the channel through `aquamedic.set_doser_schedule`.
+
+> [!NOTE]
+> With an interval, the pump doses one day out of interval + 1, on days it
+> chooses: the volume taken from the bottle is spread over every day.
 
 ## Layout
 

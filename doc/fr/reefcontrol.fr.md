@@ -149,6 +149,14 @@ liste. Chacune affiche :
 Une sonde débranchée clignote sous une légère teinte rouge et ne donne aucune
 mesure.
 
+Une sonde désactivée (son interrupteur **activée**, dans ses réglages) est
+grisée, image et mesures : le hub ne la lit plus. Ses mesures sont grisées et
+barrées dans le résumé, et ne déclenchent jamais son alarme.
+
+Un <span>bouton vaporisateur sur le boîtier ReefSense **désactive toutes les
+sondes d'un coup**, pour les nettoyer ; il passe alors orange et clignote, pour
+ne pas les oublier éteintes. Un clic les réactive toutes.</span>
+
 ### Réglages de la sonde
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

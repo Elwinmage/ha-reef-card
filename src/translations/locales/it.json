@@ -808,5 +808,15 @@
   "parameters_editor_every_aquarium": "Tutti gli acquari",
   "parameters_editor_none": "Nessuna entità compatibile",
   "parameters_target": "target",
-  "parameters_editor_bounds_auto": "Limiti dall'integrazione"
+  "parameters_editor_bounds_auto": "Limiti dall'integrazione",
+  "evo_dose_table": "Tabella delle dosi",
+  "evo_too_many_doses": "Un canale contiene al massimo 24 dosi.",
+  "evo_bad_amount": "Una dose è un numero intero di mL, da 1 a 65535.",
+  "evo_same_time": "Due dosi non possono essere alla stessa ora.",
+  "evo_manual_run": "Dosaggio manuale",
+  "evo_manual_run_text": "La pompa fa girare questo canale finché l'interruttore è acceso: spegnerlo a fine operazione. Una pressione lunga sul pulsante mano della testa lo commuta anche.",
+  "evo_calibration_text": "L'EVO si calibra un canale alla volta: scegliere il canale e la quantità, accendere la calibrazione, poi spegnerla quando la pompa ha dosato nel cilindro graduato. Il tempo misurato appare sotto.",
+  "evo_interval_text": "Intervallo: numero di giorni saltati tra due giorni di dosaggio (0: ogni giorno). Il volume tolto dal flacone è ripartito su tutti i giorni.",
+  "probes_switch_off": "Disattiva tutte le sonde (pulizia)",
+  "probes_switch_on": "Riattiva tutte le sonde"
 }

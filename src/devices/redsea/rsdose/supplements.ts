@@ -1,17 +1,20 @@
-// Supplements of the ReefDose, read from the redsea integration.
+// Supplements of the dosing pumps, read from their integration.
 //
 // The list used to be bundled in the card (supplements_list.ts). It now comes
 // from the supplements catalog the integration keeps up to date
 // (reeftech-catalog), through its websocket: a new supplement no longer needs
 // a release of the card. The card itself never accesses the network.
+//
+// Both the redsea integration (ReefDose) and ha-aquamedic-component
+// (Reefdoser EVO) serve the same catalog: the first one loaded is read.
 import { Supplement } from "../../../types/supplement";
 import { GENERIC_CONTAINER_IMG } from "../../../base/ui_images";
 
 // Bottle shown when a supplement has no visual of its own
 export const GENERIC_CONTAINER = GENERIC_CONTAINER_IMG;
 
-const CATALOG_COMMAND = "redsea/catalog";
-const SUBSCRIBE_COMMAND = "redsea/catalog/subscribe";
+// Integrations serving the supplements catalog, in the order they are tried
+export const CATALOG_DOMAINS = ["redsea", "aquamedic"];
 
 // A supplement as the catalog describes it (`data.items` of redsea/catalog)
 interface CatalogSupplement {
@@ -85,6 +88,8 @@ export class Supplements {
   _version: string | null;
   _unsubscribe: (() => void) | null;
   _listeners: Set<() => void>;
+  // Integration the catalog is read from
+  _domain: string;
 
   constructor() {
     this._list = [];
@@ -93,6 +98,7 @@ export class Supplements {
     this._version = null;
     this._unsubscribe = null;
     this._listeners = new Set();
+    this._domain = CATALOG_DOMAINS[0];
   } //end of constructor
 
   // The catalog has been read at least once (until then, a supplement
@@ -122,7 +128,7 @@ export class Supplements {
     }
     this._loading = true;
     try {
-      await this._fetch(hass);
+      await this._fetch_first(hass);
       if (!this._unsubscribe && hass.connection?.subscribeMessage) {
         this._unsubscribe = await hass.connection.subscribeMessage(
           (event: { version: string | null; updating: boolean }) => {
@@ -130,19 +136,34 @@ export class Supplements {
               this._fetch(hass).catch(() => undefined);
             }
           },
-          { type: SUBSCRIBE_COMMAND },
+          { type: this._domain + "/catalog/subscribe" },
         );
       }
     } catch (err) {
-      // redsea not loaded yet (or without a ReefDose): try again later
+      // No integration serving it loaded yet: try again later
       console.debug("Supplements catalog not available", err);
     } finally {
       this._loading = false;
     }
   }
 
+  // Read the catalog from the first integration that serves it
+  async _fetch_first(hass: any): Promise<void> {
+    let error: unknown = null;
+    for (const domain of CATALOG_DOMAINS) {
+      try {
+        this._domain = domain;
+        await this._fetch(hass);
+        return;
+      } catch (err) {
+        error = err;
+      }
+    }
+    throw error;
+  }
+
   async _fetch(hass: any): Promise<void> {
-    const result = await hass.callWS({ type: CATALOG_COMMAND });
+    const result = await hass.callWS({ type: this._domain + "/catalog" });
     this._version = result?.version ?? null;
     this.set_catalog(result?.data?.items ?? {});
     this._loaded = true;

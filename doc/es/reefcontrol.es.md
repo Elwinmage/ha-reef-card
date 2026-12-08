@@ -146,6 +146,14 @@ lista. Cada una muestra:
 
 Una sonda desconectada parpadea bajo un ligero tono rojo y no da ninguna lectura.
 
+Una sonda desactivada (su interruptor **activada**, en sus ajustes) aparece en
+gris, imagen y medidas: el hub ya no la lee. Sus medidas aparecen en gris y
+tachadas en el resumen, y nunca disparan su alarma.
+
+Un <span>botón de pulverizador en la caja ReefSense **desactiva todas las sondas
+a la vez**, para limpiarlas; entonces se pone naranja y parpadea, para no
+olvidarlas apagadas. Un clic las reactiva todas.</span>
+
 ### Ajustes de la sonda
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

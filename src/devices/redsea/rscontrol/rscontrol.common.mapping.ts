@@ -532,6 +532,19 @@ export const power_sockets = {
 };
 
 /** Recap of the readings, between the power strip and the probes. */
+/**
+ * Button switching every probe off and on (cleaning), centred on the right
+ * part of the first ReefSense box, the same on both models.
+ */
+export const probes_toggle = {
+  icon: "mdi:spray-bottle",
+  css: {
+    left: "68.5%",
+    top: "35.7%",
+    width: "4%",
+  },
+};
+
 export const summary = {
   css: {
     top: "29%",

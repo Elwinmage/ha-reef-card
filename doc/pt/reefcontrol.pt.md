@@ -147,6 +147,14 @@ lista. Cada uma mostra:
 
 Uma sonda desligada pisca sob um ligeiro tom vermelho e não dá nenhuma leitura.
 
+Uma sonda desativada (o seu interruptor **ativada**, nas definições) fica a
+cinzento, imagem e medidas: o hub deixa de a ler. As suas medidas ficam a
+cinzento e riscadas no resumo, e nunca disparam o seu alarme.
+
+Um <span>botão de pulverizador na caixa ReefSense **desativa todas as sondas de
+uma vez**, para as limpar; fica então laranja e pisca, para não as esquecer
+desligadas. Um clique reativa-as todas.</span>
+
 ### Definições da sonda
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

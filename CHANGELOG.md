@@ -2,6 +2,32 @@
 
 ## MODIFICATIONS
 
+### ReefControl: probes switched off, and all of them at once for a cleaning
+
+- A probe whose **enabled** switch is off is greyed out, picture and readings
+  (it no longer blinks as unplugged); its readings are greyed and struck
+  through in the summary bar and no longer count in its alarm, its trend or
+  the temperature it shows.
+- A spray bottle button on the ReefSense box switches every probe off at once
+  (to clean them), then back on. It turns orange and blinks while every probe
+  is off.
+
+### Aqua Medic Reefdoser EVO 1, EVO 3 and EVO 5
+
+- New views for the Aqua Medic dosing pumps of ha-aquamedic-component, drawn
+  like a ReefDose: a circle on each rotor (dosed today out of the daily dose,
+  doses given out of the doses of the day), one bottle per head linked to its
+  pins by a tube of the head colour, its level and days left along the bottle,
+  the stock alert, and the queue of the doses still to come today.
+- Supplement and bottle are picked as on the ReefDose (catalog, then size);
+  the head configuration sets the schedule and the interval of the channel,
+  the manual run, the calibration, and edits the dose table (up to 24 doses,
+  saved with `aquamedic.set_doser_schedule`).
+- Needs a version of ha-aquamedic-component that keeps the supplements and the
+  stock of the heads (the pump knows neither) and serves the supplements
+  catalog: the bottles show without the redsea integration, the card now
+  reads the catalog of whichever of the two is loaded.
+
 ### ReefMat: the alarm of a roller running away
 
 - A blinking ⏩ shows up next to the total length used as soon as the roller

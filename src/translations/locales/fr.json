@@ -808,5 +808,15 @@
   "parameters_editor_every_aquarium": "Tous les aquariums",
   "parameters_editor_none": "Aucune entité compatible",
   "parameters_target": "cible",
-  "parameters_editor_bounds_auto": "Bornes fournies par l'intégration"
+  "parameters_editor_bounds_auto": "Bornes fournies par l'intégration",
+  "evo_dose_table": "Table des doses",
+  "evo_too_many_doses": "Un canal contient 24 doses au plus.",
+  "evo_bad_amount": "Une dose est un nombre entier de mL, de 1 à 65535.",
+  "evo_same_time": "Deux doses ne peuvent pas être à la même heure.",
+  "evo_manual_run": "Dosage manuel",
+  "evo_manual_run_text": "La pompe fait tourner ce canal tant que l'interrupteur est allumé : éteignez-le une fois terminé. Un appui long sur le bouton main de la tête le bascule aussi.",
+  "evo_calibration_text": "L'EVO se calibre un canal à la fois : choisissez le canal et la quantité, allumez la calibration, puis éteignez-la une fois que la pompe a dosé dans l'éprouvette graduée. La durée mesurée s'affiche en dessous.",
+  "evo_interval_text": "Intervalle : nombre de jours sautés entre deux jours de dosage (0 : tous les jours). Le volume retiré du flacon est réparti sur tous les jours.",
+  "probes_switch_off": "Désactiver toutes les sondes (nettoyage)",
+  "probes_switch_on": "Réactiver toutes les sondes"
 }

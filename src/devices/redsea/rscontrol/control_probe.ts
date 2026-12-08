@@ -74,6 +74,17 @@ export const SECONDARY_TYPES: readonly string[] = ["ph", "ec", "ato"];
 /** Probe types whose main reading is not a number to print. */
 export const HIDDEN_PRIMARY_TYPES: readonly string[] = ["ato", "leak"];
 
+/**
+ * Whether a probe is switched off: its `probe_enabled` switch is off (the
+ * hub then neither reads nor watches it, as during a cleaning).
+ * @param enabled: state object of its probe_enabled switch
+ * @return true when the switch is off
+ */
+// check-entities: uses probe_enabled
+export function probe_switched_off(enabled: any): boolean {
+  return enabled?.state === "off";
+}
+
 /** Probe `status` values meaning it is unplugged from the hub. */
 export const DISCONNECTED_STATUSES: readonly string[] = [
   "disconnected",
@@ -342,6 +353,7 @@ export class ControlProbe extends RSDevice {
       "probe_status",
       "leak_detector_enabled",
       "leak_detector",
+      "probe_enabled",
     ]
       .map((key) => {
         const st = this.get_entity(key);
@@ -445,6 +457,15 @@ export class ControlProbe extends RSDevice {
       : null;
     if (secondary) out.push(secondary);
     return out;
+  }
+
+  /**
+   * Whether the probe is switched off (its `probe_enabled` switch): it is
+   * then drawn greyed, readings included, and never blinks.
+   * @return true when the hub does not read it
+   */
+  is_switched_off(): boolean {
+    return probe_switched_off(this.get_entity("probe_enabled"));
   }
 
   /**
@@ -555,11 +576,14 @@ export class ControlProbe extends RSDevice {
         </div>
       `;
     }
-    const alert = this.is_disconnected()
-      ? "blink-alert"
-      : this.leak_muted()
-        ? "muted"
-        : "";
+    // Switched off first: an unread probe may well look disconnected
+    const alert = this.is_switched_off()
+      ? "switched_off"
+      : this.is_disconnected()
+        ? "blink-alert"
+        : this.leak_muted()
+          ? "muted"
+          : "";
     // Everything is drawn inside the picture box, in % of the picture
     return html`
       <div class="probe ${alert}">

@@ -5,6 +5,7 @@ import {
   power_sockets,
   probes,
   summary,
+  probes_toggle,
   widgets,
   pro_ports,
 } from "./rscontrol.common.mapping";
@@ -52,5 +53,6 @@ export const config2 = {
   ports: pro_ports,
   power_sockets: power_sockets,
   summary: summary,
+  probes_toggle: probes_toggle,
   off_keep: off_keep,
 };

@@ -145,6 +145,14 @@ them. Each one shows:
 
 An unplugged probe blinks under a light red tint, and gives no reading.
 
+A probe switched off (its **enabled** switch, in its settings) is greyed out,
+picture and readings: the hub no longer reads it. Its readings are greyed and
+struck through in the summary, and never raise its alarm.
+
+A <span>spray bottle button on the ReefSense box switches **every probe off at
+once**, to clean them; it then turns orange and blinks, so the probes are not
+left off. A click switches them all back on.</span>
+
 ### Probe settings
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

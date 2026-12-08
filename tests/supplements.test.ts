@@ -222,6 +222,7 @@ describe("supplements — read from the redsea catalog", () => {
       callWS: vi
         .fn()
         .mockRejectedValueOnce(new Error("redsea not loaded"))
+        .mockRejectedValueOnce(new Error("aquamedic not loaded"))
         .mockResolvedValueOnce({ data: {} }),
     };
     await supplements.ensure_loaded(hass);
@@ -238,6 +239,28 @@ describe("supplements — read from the redsea catalog", () => {
     const empty = new Supplements();
     await empty.ensure_loaded({ callWS: vi.fn(async () => null) });
     expect(empty._list).toEqual([]);
+  });
+
+  it("reads the catalog of aquamedic without redsea", async () => {
+    const supplements = new Supplements();
+    const hass = {
+      callWS: vi.fn(async (msg: any) => {
+        if (msg.type !== "aquamedic/catalog") throw new Error("not loaded");
+        return { version: "1", data: { items } };
+      }),
+      connection: { subscribeMessage: vi.fn(async () => () => undefined) },
+    };
+    await supplements.ensure_loaded(hass);
+    expect(hass.callWS).toHaveBeenNthCalledWith(1, { type: "redsea/catalog" });
+    expect(hass.callWS).toHaveBeenNthCalledWith(2, {
+      type: "aquamedic/catalog",
+    });
+    expect(supplements._domain).toBe("aquamedic");
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledWith(
+      expect.any(Function),
+      { type: "aquamedic/catalog/subscribe" },
+    );
+    expect(supplements.image_of("kh-uid")).toBe(items["brand-kh"].image);
   });
 
   it("does not start a second load while one is running", async () => {

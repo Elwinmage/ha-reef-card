@@ -8,11 +8,14 @@ Aqua Medic con ha-reef-card en acción:
 
 Vistas de las bombas de [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component):
 
-| Dispositivo                                  | Vista de la tarjeta    |
-| -------------------------------------------- | ---------------------- |
-| EcoDrift / SmartDrift (bomba de circulación) | `aquamedic-smartdrift` |
-| DC Runner (bomba de retorno)                 | `aquamedic-dcrunner`   |
-| DC Runner (bomba de skimmer)                 | `aquamedic-dcskimmer`  |
+| Dispositivo                                  | Vista de la tarjeta       |
+| -------------------------------------------- | ------------------------- |
+| EcoDrift / SmartDrift (bomba de circulación) | `aquamedic-smartdrift`    |
+| DC Runner (bomba de retorno)                 | `aquamedic-dcrunner`      |
+| DC Runner (bomba de skimmer)                 | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (bomba dosificadora)         | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (bomba dosificadora)         | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (bomba dosificadora)         | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -121,6 +124,57 @@ de DC Runner funciona al 30 % o más, una pausa de alimentación dura de 1 a
 > Una DC Runner con el firmware antiguo (velocidad llamada `flow`, sin
 > temporizador) usa las mismas vistas: los elementos que le faltan se
 > ocultan.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+Los Reefdoser EVO con ha-reef-card en acción:
+
+[![Ver el video](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+Las bombas dosificadoras se dibujan como una [ReefDose](reefdose.es.md): una
+botella por cabezal, unida por un tubo del color del cabezal a sus conectores,
+y a la derecha las dosis que quedan hoy.
+
+> [!IMPORTANT]
+> La bomba no sabe lo que dosifica ni cuenta dosis. El suplemento, la botella
+> y el stock de cada cabezal los lleva ha-aquamedic-component (versión con el
+> catálogo de suplementos): cada minuto resta de cada botella lo previsto por
+> la tabla de dosis. Los suplementos vienen del mismo catálogo que para la
+> ReefDose, así que las botellas se muestran sin la integración redsea.
+
+- **Círculo en cada rotor**: volumen dosificado hoy sobre el volumen del día,
+  y dosis dadas sobre las dosis del día (previsto, no medido). Gris cuando el
+  programa del canal o la bomba está apagado. Clic: configuración del
+  cabezal; pulsación larga: programa del canal encendido/apagado.
+- **Mano junto al círculo**: dosificación manual del canal. Clic: un
+  diálogo con el interruptor; pulsación larga: cambio directo. Parpadea
+  mientras la bomba funciona; apáguelo al terminar.
+- **Botella**: clic en la botella vacía para elegir el suplemento en el
+  catálogo y luego su tamaño; clic en una botella para fijar su nivel o quitar
+  el suplemento. La barra junto a la botella es el nivel, con los días
+  restantes; la botella avisa cuando bajan de la **Alerta de stock** de la
+  bomba (engranaje).
+- **Cola**: las dosis del día por venir, con los colores de los cabezales.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+La configuración del cabezal reúne el interruptor del programa y el intervalo
+del canal (días omitidos entre dos días de dosificación), la dosificación
+manual, la calibración (la EVO se calibra un canal a la vez: canal, cantidad,
+interruptor de calibración, tiempo medido) y la **tabla de dosis**: hasta 24
+dosis, cada una con una hora y un número entero de mL. **Guardar** reescribe
+la tabla del canal con `aquamedic.set_doser_schedule`.
+
+> [!NOTE]
+> Con un intervalo, la bomba dosifica un día de cada intervalo + 1, los días
+> que ella elige: el volumen retirado de la botella se reparte sobre todos los
+> días.
 
 ## Disposición
 

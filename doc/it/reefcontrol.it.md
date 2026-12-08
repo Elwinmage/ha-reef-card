@@ -147,6 +147,14 @@ le elenca. Ognuna mostra:
 Una sonda scollegata lampeggia sotto una leggera tinta rossa e non fornisce
 alcuna lettura.
 
+Una sonda disattivata (il suo interruttore **attivata**, nelle impostazioni) è
+in grigio, immagine e misure: l'hub non la legge più. Le sue misure sono grigie
+e barrate nel riepilogo, e non fanno mai scattare il suo allarme.
+
+Un <span>pulsante a spruzzino sulla scatola ReefSense **disattiva tutte le sonde
+in una volta**, per pulirle; diventa allora arancione e lampeggia, per non
+dimenticarle spente. Un clic le riattiva tutte.</span>
+
 ### Impostazioni della sonda
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

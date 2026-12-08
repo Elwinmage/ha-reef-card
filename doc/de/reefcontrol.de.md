@@ -147,6 +147,15 @@ der Hub sie auflistet. Jede zeigt:
 Eine ausgesteckte Sonde blinkt unter einer leichten roten Tönung und liefert
 keinen Messwert.
 
+Eine ausgeschaltete Sonde (ihr Schalter **aktiviert**, in ihren Einstellungen)
+wird ausgegraut, Bild und Messwerte: der Hub liest sie nicht mehr. Ihre Werte
+sind in der Zusammenfassung grau und durchgestrichen und lösen nie deren Alarm
+aus.
+
+Eine <span>Sprühflaschen-Taste auf der ReefSense-Box schaltet **alle Sonden auf
+einmal aus**, um sie zu reinigen; sie wird dann orange und blinkt, damit die
+Sonden nicht ausgeschaltet bleiben. Ein Klick schaltet alle wieder ein.</span>
+
 ### Sondeneinstellungen
 
 <img src="../img/rscontrol/zone_4_dialog_probe.png" width="50%"/>

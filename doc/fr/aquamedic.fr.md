@@ -8,11 +8,14 @@ Aqua Medic avec ha-reef-card en action :
 
 Vues des pompes de [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component) :
 
-| Appareil                         | Vue de la carte        |
-| -------------------------------- | ---------------------- |
-| EcoDrift / SmartDrift (brassage) | `aquamedic-smartdrift` |
-| DC Runner (pompe de remontée)    | `aquamedic-dcrunner`   |
-| DC Runner (pompe d'écumeur)      | `aquamedic-dcskimmer`  |
+| Appareil                         | Vue de la carte           |
+| -------------------------------- | ------------------------- |
+| EcoDrift / SmartDrift (brassage) | `aquamedic-smartdrift`    |
+| DC Runner (pompe de remontée)    | `aquamedic-dcrunner`      |
+| DC Runner (pompe d'écumeur)      | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (pompe doseuse)  | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (pompe doseuse)  | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (pompe doseuse)  | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -121,6 +124,57 @@ créneau DC Runner tourne à 30 % ou plus, une pause nourrissage dure de 1 à
 > Une DC Runner avec l'ancien firmware (vitesse nommée `flow`, pas de
 > minuterie) utilise les mêmes vues : les éléments qui lui manquent sont
 > masqués.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+Les Reefdoser EVO avec ha-reef-card en action :
+
+[![Regarder la vidéo](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+Les pompes doseuses sont dessinées comme une [ReefDose](reefdose.fr.md) : un
+flacon par tête, relié par un tuyau de la couleur de la tête aux embouts de
+sa tête, et les doses qui restent à venir aujourd'hui à droite.
+
+> [!IMPORTANT]
+> La pompe ne sait pas ce qu'elle dose et ne compte aucune dose. Le
+> supplément, le flacon et le stock de chaque tête sont tenus par
+> ha-aquamedic-component (version avec le catalogue des suppléments) : chaque
+> minute, elle retire de chaque flacon ce que la table des doses a prévu. Les
+> suppléments viennent du même catalogue que pour la ReefDose : les flacons
+> s'affichent sans l'intégration redsea.
+
+- **Cercle sur chaque rotor** : volume dosé aujourd'hui sur le volume du jour,
+  et doses passées sur les doses du jour (prévu, pas mesuré). Gris quand le
+  programme du canal ou la pompe est arrêté. Clic : configuration de la tête ;
+  appui long : programme du canal en marche / arrêt.
+- **Main à côté du cercle** : dosage manuel du canal. Clic : une
+  boîte avec l'interrupteur ; appui long : bascule directe. Il clignote tant
+  que la pompe tourne ; éteignez-le une fois terminé.
+- **Flacon** : clic sur le flacon vide pour choisir le supplément dans le
+  catalogue, puis sa taille ; clic sur un flacon pour régler son niveau ou
+  retirer le supplément. La barre le long du flacon est le niveau, avec les
+  jours restants ; le flacon alerte quand les jours restants passent sous
+  l'**Alerte de stock** de la pompe (roue dentée).
+- **File d'attente** : les doses du jour à venir, aux couleurs des têtes.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+La configuration de la tête regroupe le programme et l'intervalle du canal
+(jours sautés entre deux jours de dosage), le dosage manuel, la calibration
+(l'EVO se calibre un canal à la fois : canal, quantité, interrupteur de
+calibration, durée mesurée) et la **table des doses** : jusqu'à 24 doses,
+chacune une heure et un nombre entier de mL. **Enregistrer** réécrit la table
+du canal via `aquamedic.set_doser_schedule`.
+
+> [!NOTE]
+> Avec un intervalle, la pompe dose un jour sur intervalle + 1, les jours
+> qu'elle choisit : le volume retiré du flacon est réparti sur tous les jours.
 
 ## Disposition
 

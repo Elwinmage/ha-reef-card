@@ -8,11 +8,14 @@ Aqua Medic com ha-reef-card em ação:
 
 Vistas das bombas do [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component):
 
-| Dispositivo                                 | Vista do cartão        |
-| ------------------------------------------- | ---------------------- |
-| EcoDrift / SmartDrift (bomba de circulação) | `aquamedic-smartdrift` |
-| DC Runner (bomba de retorno)                | `aquamedic-dcrunner`   |
-| DC Runner (bomba do escumador)              | `aquamedic-dcskimmer`  |
+| Dispositivo                                 | Vista do cartão           |
+| ------------------------------------------- | ------------------------- |
+| EcoDrift / SmartDrift (bomba de circulação) | `aquamedic-smartdrift`    |
+| DC Runner (bomba de retorno)                | `aquamedic-dcrunner`      |
+| DC Runner (bomba do escumador)              | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (bomba dosadora)            | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (bomba doseadora)           | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (bomba doseadora)           | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -122,6 +125,56 @@ intervalos.
 > Uma DC Runner com o firmware antigo (velocidade chamada `flow`, sem
 > temporizador) usa as mesmas vistas: os elementos que lhe faltam são
 > ocultados.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+Os Reefdoser EVO com ha-reef-card em ação:
+
+[![Assistir ao vídeo](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+As bombas doseadoras são desenhadas como uma [ReefDose](reefdose.pt.md): um
+frasco por cabeça, ligado por um tubo da cor da cabeça aos seus conectores, e
+à direita as doses que ainda faltam hoje.
+
+> [!IMPORTANT]
+> A bomba não sabe o que dosa nem conta doses. O suplemento, o frasco e o
+> stock de cada cabeça são mantidos pelo ha-aquamedic-component (versão com o
+> catálogo de suplementos): a cada minuto retira de cada frasco o que a tabela
+> de doses previu. Os suplementos vêm do mesmo catálogo que para a ReefDose,
+> por isso os frascos aparecem sem a integração redsea.
+
+- **Círculo em cada rotor**: volume dosado hoje sobre o volume do dia, e
+  doses dadas sobre as doses do dia (previsto, não medido). Cinzento quando o
+  programa do canal ou a bomba está desligado. Clique: configuração da cabeça;
+  toque longo: programa do canal ligado/desligado.
+- **Mão ao lado do círculo**: dosagem manual do canal. Clique: uma
+  janela com o interruptor; toque longo: alternância direta. Pisca enquanto a
+  bomba funciona; desligue-o no fim.
+- **Frasco**: clique no frasco vazio para escolher o suplemento no catálogo e
+  depois o tamanho; clique num frasco para definir o nível ou retirar o
+  suplemento. A barra ao longo do frasco é o nível, com os dias restantes; o
+  frasco avisa quando descem abaixo do **Alerta de stock** da bomba
+  (engrenagem).
+- **Fila**: as doses do dia ainda por vir, nas cores das cabeças.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+A configuração da cabeça reúne o interruptor do programa e o intervalo do
+canal (dias saltados entre dois dias de dosagem), a dosagem manual, a
+calibração (a EVO calibra um canal de cada vez: canal, quantidade, interruptor
+de calibração, tempo medido) e a **tabela de doses**: até 24 doses, cada uma
+com uma hora e um número inteiro de mL. **Guardar** reescreve a tabela do
+canal através de `aquamedic.set_doser_schedule`.
+
+> [!NOTE]
+> Com um intervalo, a bomba dosa um dia em cada intervalo + 1, nos dias que
+> escolhe: o volume retirado do frasco é repartido por todos os dias.
 
 ## Disposição
 

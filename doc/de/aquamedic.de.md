@@ -8,11 +8,14 @@ Aqua Medic mit ha-reef-card in Aktion:
 
 Ansichten für die Pumpen von [ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component):
 
-| Gerät                                  | Ansicht der Karte      |
-| -------------------------------------- | ---------------------- |
-| EcoDrift / SmartDrift (Strömungspumpe) | `aquamedic-smartdrift` |
-| DC Runner (Förderpumpe)                | `aquamedic-dcrunner`   |
-| DC Runner (Abschäumerpumpe)            | `aquamedic-dcskimmer`  |
+| Gerät                                  | Ansicht der Karte         |
+| -------------------------------------- | ------------------------- |
+| EcoDrift / SmartDrift (Strömungspumpe) | `aquamedic-smartdrift`    |
+| DC Runner (Förderpumpe)                | `aquamedic-dcrunner`      |
+| DC Runner (Abschäumerpumpe)            | `aquamedic-dcskimmer`     |
+| Reefdoser EVO 1 (Dosierpumpe)          | `aquamedic-reefdoserevo1` |
+| Reefdoser EVO 3 (Dosierpumpe)          | `aquamedic-reefdoserevo3` |
+| Reefdoser EVO 5 (Dosierpumpe)          | `aquamedic-reefdoserevo5` |
 
 <p align="center">
 <img src="../img/aquamedic/smartdrift.png" width="30%"/>
@@ -123,6 +126,57 @@ Zeitfenster.
 > Eine DC Runner mit der alten Firmware (Geschwindigkeit `flow` genannt,
 > kein Timer) verwendet dieselben Ansichten: Die Elemente, die ihr fehlen,
 > sind ausgeblendet.
+
+## Reefdoser EVO 1 / EVO 3 / EVO 5
+
+Die Reefdoser EVO mit ha-reef-card in Aktion:
+
+[![Video ansehen](https://img.youtube.com/vi/NVk8CmkF0Xc/0.jpg)](https://www.youtube.com/watch?v=NVk8CmkF0Xc)
+
+<p align="center">
+<img src="../img/aquamedic/reefdoser_evo5.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo3.png" width="32%"/>
+<img src="../img/aquamedic/reefdoser_evo1.png" width="32%"/>
+</p>
+
+Die Dosierpumpen werden wie eine [ReefDose](reefdose.de.md) gezeichnet: eine
+Flasche pro Kopf, über einen Schlauch in der Farbe des Kopfes mit seinen
+Anschlüssen verbunden, und rechts die heute noch anstehenden Dosen.
+
+> [!IMPORTANT]
+> Die Pumpe weiß nicht, was sie dosiert, und zählt keine Dosis. Ergänzung,
+> Flasche und Vorrat jedes Kopfes führt ha-aquamedic-component (Version mit
+> dem Ergänzungskatalog): jede Minute zieht sie von jeder Flasche ab, was die
+> Dosiertabelle vorsah. Die Ergänzungen stammen aus demselben Katalog wie bei
+> der ReefDose, die Flaschen erscheinen also ohne die redsea-Integration.
+
+- **Kreis auf jedem Rotor**: heute dosierte Menge von der Tagesmenge, und
+  gegebene Dosen von den Dosen des Tages (geplant, nicht gemessen). Grau,
+  wenn das Kanalprogramm oder die Pumpe aus ist. Klick: Kopfkonfiguration;
+  langes Drücken: Kanalprogramm an/aus.
+- **Hand neben dem Kreis**: manueller Lauf des Kanals. Klick: ein Dialog
+  mit dem Schalter; langes Drücken: direkt umschalten. Sie blinkt, solange die
+  Pumpe läuft; danach ausschalten.
+- **Flasche**: Klick auf die leere Flasche, um die Ergänzung im Katalog und
+  dann ihre Größe zu wählen; Klick auf eine Flasche, um den Füllstand zu
+  setzen oder die Ergänzung zu entfernen. Der Balken an der Flasche ist der
+  Füllstand mit den verbleibenden Tagen; die Flasche warnt, wenn diese unter
+  die **Vorratswarnung** der Pumpe (Zahnrad) fallen.
+- **Warteschlange**: die anstehenden Dosen des Tages, in den Kopffarben.
+
+<img src="../img/aquamedic/reefdoser_head_configuration.png" width="60%"/>
+
+Die Kopfkonfiguration enthält den Programmschalter und das Intervall des
+Kanals (übersprungene Tage zwischen zwei Dosiertagen), den manuellen Lauf,
+die Kalibrierung (die EVO kalibriert einen Kanal nach dem anderen: Kanal,
+Menge, Kalibrierschalter, gemessene Zeit) und die **Dosiertabelle**: bis zu
+24 Dosen, je eine Uhrzeit und eine ganze Zahl mL. **Speichern** schreibt die
+Tabelle des Kanals über `aquamedic.set_doser_schedule` neu.
+
+> [!NOTE]
+> Mit einem Intervall dosiert die Pumpe an einem von Intervall + 1 Tagen, an
+> Tagen ihrer Wahl: die der Flasche entnommene Menge wird auf alle Tage
+> verteilt.
 
 ## Anordnung
 
