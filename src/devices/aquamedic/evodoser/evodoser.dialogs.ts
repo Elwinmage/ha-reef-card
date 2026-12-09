@@ -2,11 +2,18 @@
  * Dialogs of the Reefdoser EVO view.
  *
  * Same dialogs as the ReefDose where the EVO does the same (supplement,
- * bottle), its own where it differs: the head configuration (channel
- * schedule, interval, dose table), the manual run of a channel, and the
- * calibration, which the EVO runs for one channel at a time from the pump.
+ * bottle, assisted dosing), its own where it differs: the head configuration
+ * (channel schedule, interval, dose table), the manual run of a channel, and
+ * the calibration, which the EVO runs for one channel at a time from the pump.
+ *
+ * The assisted dosing of a channel (ha-aquamedic-component) has the entities
+ * of a ReefDose head under the same names: the ReefDose dialogs serve as is.
  */
 import { dialogs_maintenance } from "../../device.dialogs";
+import {
+  dialogs_regulation,
+  regulation_content,
+} from "../../redsea/rsdose/regulation.dialogs";
 import { TRASH_ICON } from "../../../base/ui_images";
 
 /** Plain entity row named after its entity. */
@@ -42,6 +49,8 @@ const EXT = "evo_head_dialog_func_ext";
 
 export const dialogs_evodoser = {
   ...dialogs_maintenance,
+  // Assisted dosing of a channel (regulation_assisted, regulation_history)
+  ...dialogs_regulation,
   config: {
     name: "config",
     title_key: "${i18n._('config')}",
@@ -64,6 +73,8 @@ export const dialogs_evodoser = {
     content: [
       open_dialog("manual_run", "mdi:hand-back-right", "evo_manual_run"),
       open_dialog("evo_calibration", "mdi:cog-outline", "calibration"),
+      // Assisted dosing: the mode, and its dialog
+      ...regulation_content,
       entities([row("schedule_enabled"), row("interval")]),
       {
         view: "text",

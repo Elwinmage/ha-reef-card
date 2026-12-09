@@ -5,8 +5,11 @@
  * Reads the `measurements` attribute of the head's `regulation_last_measurement`
  * sensor (the results of the regulated parameter, `{ at, value, source,
  * suspect }`) and writes through the redsea actions `record_measurement`,
- * `update_measurement` and `delete_measurement`. Shown in the
- * `regulation_history` dialog of a head and from the parameters card.
+ * `update_measurement` and `delete_measurement` (the aquamedic ones of the
+ * same name for a Reefdoser EVO channel); or, for a reeftank chemistry sensor,
+ * through the reeftank actions `water_test`, `water_test_update` and
+ * `water_test_delete`. Shown in the `regulation_history` dialog of a head and
+ * from the parameters card.
  */
 
 //----------------------------------------------------------------------------//
@@ -170,17 +173,22 @@ export class ReefMeasurementHistory extends LitElement {
 
   /**
    * Whether the results belong to the reeftank integration (the aquarium's
-   * own chemistry sensors) rather than a redsea ReefDose head. Reeftank is
-   * the canonical home of a test but only records them: it has no edit or
-   * delete, so those are hidden for it.
+   * own chemistry sensors, the canonical home of a test) rather than a
+   * redsea ReefDose head: the actions differ.
    */
   reeftank(): boolean {
     return this._hass?.entities?.[this.entity_id]?.platform === "reeftank";
   }
 
+  /** Whether the results belong to a Reefdoser EVO channel (aquamedic). */
+  aquamedic(): boolean {
+    return this._hass?.entities?.[this.entity_id]?.platform === "aquamedic";
+  }
+
   /**
    * Call the integration's action and report its error. Routes to redsea
-   * (by the head's device) or to reeftank (by its aquarium and chemistry).
+   * (by the head's device), to aquamedic (by the channel's entity) or to
+   * reeftank (by its aquarium and chemistry).
    * @param service: the action
    * @param data: its data
    * @return true when the integration accepted it
@@ -204,6 +212,11 @@ export class ReefMeasurementHistory extends LitElement {
       domain = "reeftank";
       service_data = { aquarium, parameter, ...data };
       with_response = false;
+    } else if (this.aquamedic()) {
+      // A Reefdoser EVO channel: no device of its own, named by the entity
+      domain = "aquamedic";
+      service_data = { entity_id: this.entity_id, ...data };
+      with_response = true;
     } else {
       const device_id = this.device_id();
       if (!device_id) {
@@ -270,12 +283,19 @@ export class ReefMeasurementHistory extends LitElement {
       this._error = i18n._("measurement_history_invalid");
       return;
     }
-    const data: Record<string, unknown> = { measured_at: entry.at, value };
-    if (at !== to_local_input(new Date(entry.at))) {
-      data.new_measured_at = from_local_input(at);
+    const moved = at !== to_local_input(new Date(entry.at));
+    let saved: boolean;
+    if (this.reeftank()) {
+      const data: Record<string, unknown> = { at: entry.at, value };
+      if (moved) data.new_at = from_local_input(at);
+      saved = await this.call("water_test_update", data);
+    } else {
+      const data: Record<string, unknown> = { measured_at: entry.at, value };
+      if (moved) data.new_measured_at = from_local_input(at);
+      if (entry.parameter) data.parameter = entry.parameter;
+      saved = await this.call("update_measurement", data);
     }
-    if (entry.parameter) data.parameter = entry.parameter;
-    if (await this.call("update_measurement", data)) {
+    if (saved) {
       this._editing = "";
     }
   }
@@ -287,6 +307,10 @@ export class ReefMeasurementHistory extends LitElement {
       return;
     }
     this._confirming = "";
+    if (this.reeftank()) {
+      await this.call("water_test_delete", { at: entry.at });
+      return;
+    }
     const data: Record<string, unknown> = { measured_at: entry.at };
     if (entry.parameter) data.parameter = entry.parameter;
     await this.call("delete_measurement", data);
@@ -337,29 +361,25 @@ export class ReefMeasurementHistory extends LitElement {
       >
         ${entry.suspect ? "⚠ " : ""}${entry.value} ${unit}
       </div>
-      ${
-        this.reeftank()
-          ? nothing
-          : html`<button
-                class="flat"
-                title=${i18n._("measurement_history_edit")}
-                @click=${() => (this._editing = entry.at)}
-              >
-                ✎
-              </button>
-              <button
-                class="flat delete"
-                title=${i18n._("measurement_history_delete")}
-                ?disabled=${this._busy}
-                @click=${() => this.delete_entry(entry)}
-              >
-                ${
-                  this._confirming === entry.at
-                    ? i18n._("measurement_history_confirm")
-                    : "🗑"
-                }
-              </button>`
-      }
+      <button
+        class="flat"
+        title=${i18n._("measurement_history_edit")}
+        @click=${() => (this._editing = entry.at)}
+      >
+        ✎
+      </button>
+      <button
+        class="flat delete"
+        title=${i18n._("measurement_history_delete")}
+        ?disabled=${this._busy}
+        @click=${() => this.delete_entry(entry)}
+      >
+        ${
+          this._confirming === entry.at
+            ? i18n._("measurement_history_confirm")
+            : "🗑"
+        }
+      </button>
     </div>`;
   }
 

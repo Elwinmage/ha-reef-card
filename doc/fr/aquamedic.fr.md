@@ -176,6 +176,17 @@ du canal via `aquamedic.set_doser_schedule`.
 > Avec un intervalle, la pompe dose un jour sur intervalle + 1, les jours
 > qu'elle choisit : le volume retiré du flacon est réparti sur tous les jours.
 
+### Dosage assisté
+
+Comme une tête de ReefDose, un canal peut proposer sa dose journalière à
+partir de vos résultats de test ([ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component)) :
+choisissez **Dosage assisté** dans la régulation de dose de la configuration
+de la tête, puis ouvrez **Dosage assisté**. La fenêtre, les réglages et
+l'historique des tests sont ceux de la [ReefDose](reefdose.fr.md#régulation-du-dosage).
+Un test enregistré dans l'aquarium ReefTank de la pompe arrive aussitôt sur le
+canal. Une dose appliquée remet la table des doses à l'échelle, aux mêmes
+heures, en mL entiers.
+
 ## Disposition
 
 Chaque vue a sa propre boîte et son propre placement, dans les constantes

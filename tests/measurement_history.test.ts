@@ -380,15 +380,56 @@ describe("reef-measurement-history from a reeftank sensor", () => {
     view.remove();
   });
 
-  it("shows the history read-only (no edit or delete)", async () => {
-    const view = await tankView(
-      tankHass([
-        { at: "2026-11-01T09:00:00+01:00", parameter: "ca", value: 430 },
-      ]),
-    );
-    const row = $(view, ".row");
-    expect(row).toBeTruthy();
-    expect(row.querySelector("button")).toBeNull();
+  it("corrects a result through water_test_update", async () => {
+    const AT = "2026-11-01T08:00:00+00:00";
+    const hass = tankHass([{ at: AT, parameter: "ca", value: 430 }]);
+    const view = await tankView(hass);
+    ($(view, ".row button") as HTMLButtonElement).click();
+    await view.updateComplete;
+    // Value only: the date is kept
+    $(view, "#edit-value").value = "425";
+    await view.save(view.entries()[0]);
+    expect(hass.callWS).toHaveBeenLastCalledWith({
+      type: "call_service",
+      domain: "reeftank",
+      service: "water_test_update",
+      service_data: { aquarium: "a1b2", parameter: "ca", at: AT, value: 425 },
+    });
+    // Moved to another date
+    view._editing = AT;
+    await view.updateComplete;
+    $(view, "#edit-at").value = "2026-10-31T07:30";
+    $(view, "#edit-value").value = "425";
+    await view.save(view.entries()[0]);
+    expect(hass.callWS).toHaveBeenLastCalledWith({
+      type: "call_service",
+      domain: "reeftank",
+      service: "water_test_update",
+      service_data: {
+        aquarium: "a1b2",
+        parameter: "ca",
+        at: AT,
+        value: 425,
+        new_at: "2026-10-31 07:30:00",
+      },
+    });
+    view.remove();
+  });
+
+  it("deletes a result through water_test_delete, after a confirm", async () => {
+    const AT = "2026-11-01T08:00:00+00:00";
+    const hass = tankHass([{ at: AT, parameter: "ca", value: 430 }]);
+    const view = await tankView(hass);
+    const entry = view.entries()[0];
+    await view.delete_entry(entry);
+    expect(hass.callWS).not.toHaveBeenCalled();
+    await view.delete_entry(entry);
+    expect(hass.callWS).toHaveBeenCalledWith({
+      type: "call_service",
+      domain: "reeftank",
+      service: "water_test_delete",
+      service_data: { aquarium: "a1b2", parameter: "ca", at: AT },
+    });
     view.remove();
   });
 
@@ -420,6 +461,47 @@ describe("reef-measurement-history from a reeftank sensor", () => {
     const view = await tankView(hass);
     expect(await view.call("water_test", {})).toBe(false);
     expect(hass.callWS).not.toHaveBeenCalled();
+    view.remove();
+  });
+});
+
+describe("reef-measurement-history of a Reefdoser EVO channel", () => {
+  const LAST = "sensor.reefdoser_channel_1_last_test_result";
+
+  it("calls the aquamedic actions by the channel's entity", async () => {
+    const AT = "2026-11-01T08:00:00+00:00";
+    const hass: any = {
+      language: "en",
+      states: {
+        [LAST]: {
+          state: "8",
+          attributes: {
+            measurements: [{ at: AT, parameter: "kh", value: 8 }],
+            unit_of_measurement: "dKH",
+          },
+        },
+      },
+      entities: { [LAST]: { platform: "aquamedic", device_id: "pump" } },
+      callWS: vi.fn().mockResolvedValue({ response: { ok: true } }),
+    };
+    const view = document.createElement(
+      "reef-measurement-history",
+    ) as ReefMeasurementHistory;
+    view.entity_id = LAST;
+    view.hass = hass;
+    document.body.appendChild(view);
+    await view.updateComplete;
+    expect(view.aquamedic()).toBe(true);
+    const entry = view.entries()[0];
+    await view.delete_entry(entry);
+    await view.delete_entry(entry);
+    expect(hass.callWS).toHaveBeenLastCalledWith({
+      type: "call_service",
+      domain: "aquamedic",
+      service: "delete_measurement",
+      service_data: { entity_id: LAST, measured_at: AT, parameter: "kh" },
+      return_response: true,
+    });
     view.remove();
   });
 });

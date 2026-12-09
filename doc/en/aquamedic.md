@@ -167,6 +167,17 @@ the channel through `aquamedic.set_doser_schedule`.
 > With an interval, the pump doses one day out of interval + 1, on days it
 > chooses: the volume taken from the bottle is spread over every day.
 
+### Assisted dosing
+
+Like a ReefDose head, a channel can propose its daily dose from your test
+results ([ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component)):
+pick **Assisted dosing** in the dose regulation select of the head
+configuration, then open **Assisted dosing**. The dialog, the settings and the
+test history are those of the
+[ReefDose](reefdose.md#dose-regulation). A test recorded in the ReefTank
+aquarium of the pump reaches the channel at once. An applied dose rescales
+the dose table at its times, in whole mL.
+
 ## Layout
 
 Each view has its own box and its own placement, in the `PICTURE` and

@@ -65,7 +65,7 @@ export class AMEvoHead extends DoseHead {
     return this._hass.states[schedule.entity_id]?.state !== "off";
   }
 
-  /** The EVO has no regulation: never in brine mode. */
+  /** The EVO has assisted dosing only: never in brine mode. */
   override brine_mode(): boolean {
     return false;
   }

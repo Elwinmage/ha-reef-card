@@ -2,6 +2,25 @@
 
 ## MODIFICATIONS
 
+### Reefdoser EVO: assisted dosing
+
+- The head configuration of an EVO channel offers the dose regulation of
+  ha-aquamedic-component: mode select and the **Assisted dosing** dialog of the
+  ReefDose (status, proposed dose, test kit, test history, settings), whose
+  entities the channel now has under the same names.
+- The test history of an EVO channel goes through the aquamedic actions
+  (`record_measurement`, `update_measurement`, `delete_measurement`).
+
+### Test history: edit and delete for ReefTank results
+
+- The test history of a ReefTank chemistry (parameters card) now offers edit
+  and delete like the one of a ReefDose head, through the new
+  `reeftank.water_test_update` and `reeftank.water_test_delete` actions (needs
+  the ReefTank version that has them).
+- A ReefDose head whose computed dose stays within 5 % of the current one now
+  shows **Current dose confirmed**, with the current dose as the proposed dose
+  (redsea integration).
+
 ### ReefControl: probes switched off, and all of them at once for a cleaning
 
 - A probe whose **enabled** switch is off is greyed out, picture and readings
