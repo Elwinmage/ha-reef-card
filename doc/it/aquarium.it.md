@@ -33,6 +33,11 @@ type: custom:reef-aquarium-card
 aquarium: a1b2 # chosen in the card editor
 render: static # optional: static, light or full; can only lower the aquarium's level
 view: front # optional: the view to start on
+adaptive_resolution: true # optional: lower the resolution of the fish and corals while the display cannot keep up
+max_pixel_ratio: 0.75 # optional: cap of the resolution (pixels per screen pixel), e.g. on a wall tablet
+show_fps: false # optional: frame rate, resolution and browser id in a corner
+browsers: # optional: options per browser, by id or pattern with *; name a browser once with ?browser_id=<name> in the address
+  "tablette-*": { render: light, max_pixel_ratio: 0.75 }
 ```
 
 Con un account cloud ReefBeat, l'acquario del cloud precompila dimensioni, lampade e scorciatoie di alimentazione, e filtra i dispositivi Red Sea.

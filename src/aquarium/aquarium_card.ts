@@ -9,6 +9,11 @@
  *   aquarium: a1b2            # id of the aquarium (reeftank integration)
  *   render: static            # optional, can only lower the aquarium's level
  *   view: front               # optional, the view to start on
+ *   adaptive_resolution: true # optional, lower the resolution when slow
+ *   max_pixel_ratio: 0.75     # optional, cap of the resolution
+ *   show_fps: false           # optional, frame rate in a corner
+ *   browsers:                 # optional, options per browser
+ *     "tablette-*": { render: light }
  *
  * Layers, bottom to top: the photo, the life canvas, the light tint of each
  * water region (CSS, multiplied), the glow canvas, the hotspots and the
@@ -59,6 +64,7 @@ import i18n from "../translations/myi18n";
 import style_aquarium from "./aquarium.styles";
 // The common alarm of the reef, placed as a marker with the "alarms" role
 import "../base/reef_alarms";
+import { config_for_browser } from "../utils/browser_profile";
 
 /** Picture of the card, shown until an aquarium is chosen. */
 const PREVIEW_IMG = new URL("../img/preview-reeftank.webp", import.meta.url)
@@ -70,6 +76,16 @@ export interface AquariumCardConfig {
   aquarium?: string;
   render?: RenderLevel;
   view?: string;
+  /** Lower the resolution of the life canvas when the display is slow. */
+  adaptive_resolution?: boolean;
+  /** Cap of the pixels per screen pixel of the life canvas. */
+  max_pixel_ratio?: number;
+  /** Frame rate, resolution and browser id in a corner of the view. */
+  show_fps?: boolean;
+  /** Options per browser id (or pattern with `*`). */
+  browsers?: Record<string, Partial<AquariumCardConfig>>;
+  /** Id and entries of `browsers` applied on this browser (worked out). */
+  browser?: { id: string; keys: string[] };
 }
 
 /** The lower of two render levels. */
@@ -165,15 +181,49 @@ export class ReefAquariumCard extends LitElement {
   /** Drawn decor of the views without their photo. */
   private _backdrop = new Backdrop(() => this._on_resize());
   private _on_visibility = () => this._update_running();
+  /** Refresh of the frame rate shown (show_fps). */
+  private _fps_timer: ReturnType<typeof setInterval> | null = null;
 
   /** Lovelace: configuration of the card. */
   setConfig(config: AquariumCardConfig): void {
     if (!config || typeof config !== "object")
       throw new Error("invalid configuration");
-    const changed = config.aquarium !== this._config.aquarium;
-    this._config = { ...config };
-    if (config.view) this._view_id = config.view;
+    // the options as this browser uses them (`browsers`)
+    const cfg = config_for_browser({ ...config });
+    const changed = cfg.aquarium !== this._config.aquarium;
+    this._config = cfg;
+    if (cfg.view) this._view_id = cfg.view;
     if (changed) this._resubscribe();
+    this._apply_resolution();
+    this._follow_fps();
+  }
+
+  /** Resolution options of the config, given to the life scene. */
+  private _apply_resolution(): void {
+    this._scene?.set_resolution({
+      adaptive: this._config.adaptive_resolution,
+      max_ratio: this._config.max_pixel_ratio,
+    });
+  }
+
+  /** Refresh the frame rate shown twice a second while show_fps is on. */
+  private _follow_fps(): void {
+    const on = Boolean(this._config.show_fps) && this.isConnected;
+    if (on && !this._fps_timer)
+      this._fps_timer = setInterval(() => this._show_fps(), 500);
+    if (!on && this._fps_timer) {
+      clearInterval(this._fps_timer);
+      this._fps_timer = null;
+    }
+  }
+
+  /** Frame rate, resolution and browser id, in the corner of the view. */
+  private _show_fps(): void {
+    const el = this.renderRoot?.querySelector?.(".fps");
+    if (!el) return;
+    const scene = this._scene;
+    const id = this._config.browser?.id;
+    el.textContent = `${scene ? Math.round(scene.fps) : 0} fps · ×${(scene?.pixel_ratio ?? 0).toFixed(2)}${id ? ` · ${id}` : ""}`;
   }
 
   static getConfigElement(): HTMLElement {
@@ -371,6 +421,7 @@ export class ReefAquariumCard extends LitElement {
       });
       this._io.observe(this);
     }
+    this._follow_fps();
   }
 
   override disconnectedCallback(): void {
@@ -379,6 +430,7 @@ export class ReefAquariumCard extends LitElement {
     this._images.stop();
     this._stop_catalog();
     document.removeEventListener("visibilitychange", this._on_visibility);
+    this._follow_fps();
     this._io?.disconnect();
     this._io = null;
     this._ro?.disconnect();
@@ -485,6 +537,7 @@ export class ReefAquariumCard extends LitElement {
       overlay: is_drawn ? this._paint_backdrop() : null,
       seed: `${doc.id}:${this._view_id}`,
     });
+    this._apply_resolution();
     this._scene.set_light(this._lights, true);
     this._refresh_live(false);
     this._update_running();
@@ -713,6 +766,7 @@ export class ReefAquariumCard extends LitElement {
           )}
         </svg>
         ${(view.elements ?? []).map((e) => this._element_node(e))}
+        ${this._config.show_fps ? html`<div class="fps"></div>` : nothing}
         <div class="nav">
           ${
             this._stack.length

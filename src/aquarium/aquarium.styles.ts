@@ -126,6 +126,18 @@ export default css`
     text-decoration: line-through;
     opacity: 0.7;
   }
+  .fps {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 3;
+    pointer-events: none;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 11px/1.4 monospace;
+  }
   .nav {
     position: absolute;
     top: 8px;

@@ -2,6 +2,19 @@
 
 ## MODIFICATIONS
 
+### Aquarium view: resolution and options per browser
+
+- The fish and corals of the aquarium view measure the frame rate: while the
+  display cannot keep up, the resolution of their canvas steps down, and goes
+  back up when it can (`adaptive_resolution`, on by default).
+- `max_pixel_ratio` caps that resolution (a wall tablet), `show_fps` shows the
+  frame rate, the resolution and the id of the browser in a corner.
+- `browsers` gives options per browser: an id, or a pattern with `*`, mapped
+  to the options it changes (`render`, `max_pixel_ratio`…). A browser is named
+  once with `?browser_id=<name>` in the address; the id is shared with the
+  House View card (whose editor can also set it), and the browser_mod id is
+  used when none was chosen.
+
 ### Reefdoser EVO: assisted dosing
 
 - The head configuration of an EVO channel offers the dose regulation of

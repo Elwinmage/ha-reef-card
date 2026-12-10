@@ -65,9 +65,12 @@ import {
   type StillKind,
 } from "./sprites";
 import { Rng } from "./rng";
+import { RestScale } from "../utils/rest_scale";
 
 const DEFAULT_DIMENSIONS = { length: 100, width: 50, height: 50 };
 const FRAME_STEP = 1 / 30;
+/** ms between two frames still counted as smooth (below: the ratio steps down). */
+const SMOOTH_MS = 1000 / 24;
 /** Share of the haze colour mixed into a fish at the back of the tank. */
 const HAZE = 0.25;
 /** Colour of the water depth (the light tint is laid over it by the card). */
@@ -646,6 +649,12 @@ export class AquariumScene {
   private _dt = 0;
   private _running = false;
   private _ratio = 1;
+  /** Resolution measured against the frame rate (adaptive_resolution). */
+  private _rest = new RestScale(2);
+  /** Cap of the pixel ratio (max_pixel_ratio), 0: the screen's. */
+  private _max_ratio = 0;
+  /** When the last frame was drawn (ms), 0 before the first. */
+  private _drawn_at = 0;
   /** Fish images by URL, once loaded. */
   private _atlases = new Map<string, HTMLImageElement>();
 
@@ -817,10 +826,44 @@ export class AquariumScene {
     }
   }
 
+  /**
+   * Resolution options: `adaptive` measures the frame rate and lowers the
+   * resolution while the display cannot keep up; `max_ratio` caps the
+   * pixels per screen pixel (e.g. 0.75 on a wall tablet).
+   */
+  set_resolution(opts: { adaptive?: boolean; max_ratio?: number }): void {
+    const adapt = opts.adaptive !== false;
+    const max = Number(opts.max_ratio);
+    this._max_ratio = max > 0 ? max : 0;
+    if (adapt !== this._rest.adapt) {
+      const fps = this._rest.fps;
+      this._rest = new RestScale(this._top_ratio(), adapt);
+      this._rest.fps = fps;
+    }
+    this.resize();
+  }
+
+  /** Frames drawn per second, measured over the last ones. */
+  get fps(): number {
+    return this._rest.fps;
+  }
+
+  /** Pixels per screen pixel the canvas is drawn with. */
+  get pixel_ratio(): number {
+    return this._ratio;
+  }
+
+  /** Most pixels per screen pixel: the screen's, up to 2 and to the cap. */
+  private _top_ratio(): number {
+    const dpr = Math.min(2, (globalThis as any).devicePixelRatio || 1);
+    return this._max_ratio ? Math.min(dpr, this._max_ratio) : dpr;
+  }
+
   /** Follow the canvas' displayed size; rebuild the decor cut-outs. */
   resize(): void {
     const rect = this._canvas.getBoundingClientRect?.();
-    const dpr = Math.min(2, (globalThis as any).devicePixelRatio || 1);
+    this._rest.set_top(this._top_ratio());
+    const dpr = this._rest.ratio;
     const w = Math.max(
       1,
       Math.round((rect?.width || this._canvas.clientWidth || 1) * dpr),
@@ -890,13 +933,22 @@ export class AquariumScene {
         this._acc = 0;
         this.step(dt);
         this.draw();
+        this._measure(now);
       }
       this._raf = requestAnimationFrame(tick);
     };
     this._raf = requestAnimationFrame(tick);
   }
 
+  /** A frame was drawn: measure the frame rate, follow a new resolution. */
+  private _measure(now: number): void {
+    const dt = this._drawn_at ? now - this._drawn_at : 0;
+    this._drawn_at = now;
+    if (this._rest.next(now, dt, SMOOTH_MS) !== this._ratio) this.resize();
+  }
+
   stop(): void {
+    this._drawn_at = 0; // a pause is not a slow frame
     this._running = false;
     if (this._raf) cancelAnimationFrame(this._raf);
     this._raf = 0;
