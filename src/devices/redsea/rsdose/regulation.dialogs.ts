@@ -37,6 +37,17 @@ const CURRENT_DOSE = {
 const row = (entity: string) => ({ entity, name: { type: "entity" } });
 
 /**
+ * Button row confirming its press with a notification: the integration
+ * takes the press without any visible change in the dialog otherwise.
+ * @param entity: translation key of the button
+ * @param message: translation key of the notification
+ */
+const pressed = (entity: string, message: string) => ({
+  ...row(entity),
+  press_message: "${i18n._('" + message + "')}",
+});
+
+/**
  * A button of a dialog opening another dialog of the same head, shown only
  * while the head's regulation mode is `mode`.
  */
@@ -159,7 +170,7 @@ export const brine_content = [
     divider,
     // The monthly refractometer check: type the reading, record it
     row("regulation_measurement"),
-    row("regulation_record"),
+    pressed("regulation_record", "regulation_recorded"),
   ]),
   entities([
     row("brine_salinity_source"),
@@ -219,10 +230,10 @@ export const dialogs_regulation = {
       hidden_if(UNVERIFIED_TEST_HIDDEN, entities([UNVERIFIED_WARNING])),
       entities([
         row("regulation_measurement"),
-        row("regulation_record"),
+        pressed("regulation_record", "regulation_recorded"),
         divider,
-        row("regulation_apply"),
-        row("regulation_dismiss"),
+        pressed("regulation_apply", "regulation_applied"),
+        pressed("regulation_dismiss", "regulation_dismissed"),
       ]),
       open_dialog(
         "regulation_history",

@@ -144,7 +144,7 @@ export class Dialog extends LitElement {
     this._hass = obj;
     if (this.elts) {
       for (const elt of this.elts) {
-        elt.hass = obj;
+        elt.hass = this._hass_for(elt);
       }
     }
     // An item shown or hidden after an entity (the mode of a dose head
@@ -302,9 +302,10 @@ export class Dialog extends LitElement {
       // plugged into a socket, say. Only `entity` was ever rewritten, so
       // anything else had to be a constant.
       Dialog.evaluate_conf(clone, this.elt);
+      content._press_messages = Dialog.extract_press_messages(clone);
 
       content.setConfig(clone);
-      content.hass = this._hass;
+      content.hass = this._hass_for(content);
       content.device = this.elt.device;
       if ("entities" in content_conf.conf || "entity" in content_conf.conf) {
         this.live_contents.push({
@@ -432,9 +433,93 @@ export class Dialog extends LitElement {
       }
       live.ids = ids;
       Dialog.evaluate_conf(clone, this.elt);
+      live.content._press_messages = Dialog.extract_press_messages(clone);
       live.content.setConfig(clone);
-      live.content.hass = this._hass;
+      live.content.hass = this._hass_for(live.content);
     }
+  }
+
+  /**
+   * Take the `press_message` of the rows of a resolved card configuration.
+   *
+   * A button row (the record or apply button of the assisted dosing, say)
+   * gives no sign that its press was taken into account. The row may name
+   * a message, shown once the press has been carried out. The option is
+   * removed from the row: Home Assistant does not know it.
+   * @param conf: a resolved card configuration, changed in place
+   * @return the messages, by entity id (null when there is none)
+   */
+  static extract_press_messages(conf: any): Record<string, string> | null {
+    if (!Array.isArray(conf?.entities)) {
+      return null;
+    }
+    let messages: Record<string, string> | null = null;
+    for (const row of conf.entities) {
+      if (row && typeof row === "object" && "press_message" in row) {
+        if (row.entity) {
+          messages = messages ?? {};
+          messages[row.entity] = String(row.press_message);
+        }
+        delete row.press_message;
+      }
+    }
+    return messages;
+  }
+
+  /**
+   * The Home Assistant object given to an item of the dialog.
+   *
+   * For a card with press messages, button presses go through a wrapper
+   * that shows the message once Home Assistant has carried out the press.
+   * A failed press is already reported by Home Assistant itself: nothing
+   * is added then.
+   * @param content: an item of the dialog
+   * @return the Home Assistant object to give it
+   */
+  _hass_for(content: any): any {
+    const hass: any = this._hass;
+    const messages = content?._press_messages;
+    if (!hass || !messages || typeof hass.callService !== "function") {
+      return hass;
+    }
+    return {
+      ...hass,
+      callService: (
+        domain: string,
+        service: string,
+        data?: any,
+        ...rest: any[]
+      ) => {
+        const result = hass.callService(domain, service, data, ...rest);
+        const entity_id = data?.entity_id;
+        const message =
+          domain === "button" && service === "press" && entity_id
+            ? messages[entity_id]
+            : undefined;
+        if (message) {
+          Promise.resolve(result).then(
+            () => Dialog.notify(content, message),
+            () => undefined,
+          );
+        }
+        return result;
+      },
+    };
+  }
+
+  /**
+   * Show a Home Assistant notification (toast).
+   * @param from: an element in the document, the event bubbles up from it
+   * @param message: the text to show
+   */
+  static notify(from: EventTarget, message: string): void {
+    from.dispatchEvent(
+      new CustomEvent("hass-notification", {
+        bubbles: true,
+        composed: true,
+        detail: { message },
+      }),
+    );
   }
 
   /**
