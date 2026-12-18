@@ -2,6 +2,28 @@
 
 ## MODIFICATIONS
 
+## FIXES
+
+# v2.10.1
+
+## MODIFICATIONS
+
+### Assisted dosing: the buttons confirm their press
+
+- The record, apply and dismiss buttons of the **Assisted dosing** dialog (a
+  ReefDose head, a Reefdoser EVO channel) and the record button of the brine
+  dialog now show a notification once Home Assistant has carried out the
+  press: "Measurement recorded", "Proposed dose applied", "Proposed dose
+  dismissed". Nothing in the dialog showed that the press had been taken
+  into account. A press that fails is reported by Home Assistant, as before.
+- A row of a dialog names such a message with `press_message`; the option is
+  taken out of the row before it reaches Home Assistant, which does not know
+  it.
+
+# v2.10.0
+
+## MODIFICATIONS
+
 ### Aquarium view: resolution and options per browser
 
 - The fish and corals of the aquarium view measure the frame rate: while the
@@ -14,6 +36,10 @@
   once with `?browser_id=<name>` in the address; the id is shared with the
   House View card (whose editor can also set it), and the browser_mod id is
   used when none was chosen.
+
+# v2.9.0
+
+## MODIFICATIONS
 
 ### Reefdoser EVO: assisted dosing
 
@@ -33,6 +59,10 @@
 - A ReefDose head whose computed dose stays within 5 % of the current one now
   shows **Current dose confirmed**, with the current dose as the proposed dose
   (redsea integration).
+
+# v2.8.0
+
+## MODIFICATIONS
 
 ### ReefControl: probes switched off, and all of them at once for a cleaning
 
@@ -60,6 +90,10 @@
   catalog: the bottles show without the redsea integration, the card now
   reads the catalog of whichever of the two is loaded.
 
+# v2.7.0
+
+## MODIFICATIONS
+
 ### ReefMat: the alarm of a roller running away
 
 - A blinking ⏩ shows up next to the total length used as soon as the roller
@@ -71,6 +105,10 @@
   what holds the water back under the roll (a clogged carbon bag, a sock, a
   blocked return). The same dialog is reached from the settings of the mat
   while no alarm is on.
+
+# v2.6.0
+
+## MODIFICATIONS
 
 ### ReefRun: the deviations of the day stay on the speed schedule
 
@@ -112,14 +150,6 @@
 
 ### Water parameters and tests from the reeftech-catalog
 
-- ReefDose, assisted dosing: the **Test kit** list now holds the water tests of
-  the catalog (a ⚠ warning shows under it when the table of the chosen test was
-  not verified) and **Reagent used** is the amount used, in mL or drops. The
-  result is worked out by the integration (needs the matching version of
-  ha-reefbeat-component).
-- The parameters card takes the units and the zones (acceptable / desired) of
-  the `parameters` catalog from the integration; the built-in values stay the
-  fallback.
 - **NO2** (nitrite) joins the chemistries the parameters card follows, with its
   own zones; nothing doses it, so it is never offered on a ReefDose head.
 - The parameters card can follow **one aquarium** (`aquarium`, the id the
@@ -129,6 +159,29 @@
   the overrides — another source, other bounds, `hide: true` — merged over the
   aquarium's list, so a chemistry tested later turns up by itself. Without
   `aquarium` nothing changes.
+
+## FIXES
+
+### RSRUN schedule
+
+- A step of the schedule now takes effect on its own start minute, as the
+  device applies it. It used to read as a one-minute gap between the schedule
+  and the real speed at every change of the day.
+
+# v2.3.0
+
+## MODIFICATIONS
+
+### Water parameters and tests from the reeftech-catalog
+
+- ReefDose, assisted dosing: the **Test kit** list now holds the water tests of
+  the catalog (a ⚠ warning shows under it when the table of the chosen test was
+  not verified) and **Reagent used** is the amount used, in mL or drops. The
+  result is worked out by the integration (needs the matching version of
+  ha-reefbeat-component).
+- The parameters card takes the units and the zones (acceptable / desired) of
+  the `parameters` catalog from the integration; the built-in values stay the
+  fallback.
 - ReefControl-Power: a socket can be linked to a piece of **equipment** of the
   catalog (heater, fan, pump...), chosen by category, brand and model
   (`linked_equipment`, or `category:<id>`): its picture, else the picture or
@@ -159,6 +212,10 @@
 - ha-vson-component moved from the `vson` domain to `vson_cloud`: the card
   recognises its devices under the new domain (the former one stays known).
 
+# v2.1.0
+
+## MODIFICATIONS
+
 ### ReefDose: supplements from the redsea integration (reeftech-catalog)
 
 - The card no longer bundles the supplement list nor the bottle pictures
@@ -175,6 +232,10 @@
   linked on its main branch; `update_supplements_list.py` is gone.
 - Needs the redsea integration with the supplements catalog (next release).
 
+# v2.0.1
+
+## MODIFICATIONS
+
 ### ReefDose: ReefCare parts as standalone supplements
 
 - The four ReefCare parts are now standalone supplements too (supplement
@@ -184,6 +245,10 @@
 - Renaming a container: the display name is set once `other` is selected in
   the supplement select, instead of at the same time (Home Assistant warned
   that the `supplement_display_name` text was unavailable and dropped it).
+
+# v2.0.0
+
+## MODIFICATIONS
 
 ### ReefDose: daily dose to 0.1 mL in assisted dosing, compensation doses
 
@@ -381,6 +446,10 @@
   shows every area) with drag and drop, lamps and flow,
   livestock inventory and corals, feeding sources, undo.
 - `scripts/check_translations.py` knows the dynamic keys of the view.
+
+# v1.0.0
+
+## MODIFICATIONS
 
 ### Energy backup (reefbeatEnergyBackup)
 
@@ -820,12 +889,6 @@ acceptable_high]`, read from `/probe/config` (`temp.ranges` for the
 
 ## FIXES
 
-### RSRUN schedule
-
-- A step of the schedule now takes effect on its own start minute, as the
-  device applies it. It used to read as a one-minute gap between the schedule
-  and the real speed at every change of the day.
-
 ### RSWAVE
 
 - `redsea-rswave25` and `redsea-rswave45` were registered with each other's
@@ -847,7 +910,7 @@ acceptable_high]`, read from `/probe/config` (`temp.ranges` for the
   which an RSCONTROLPRO ATO port reports as `unknown` -- a reserved HA state
   that can never be an option. Unlisted values are now reported as unknown.
 
-# v2.3.0
+# ha-reefbeat-component v2.3.0
 
 ## NEW DEVICES
 
@@ -896,11 +959,11 @@ of real device traffic are welcome to unlock write support in a later release.
 
 - New keys in `en.json` and `fr.json` for the new sensors and binary sensors.
 
-# v2.0.1
+# ha-reefbeat-component v2.0.1
 
 CLOUD: Correct #63 - Cant log to redsea account
 
-# v2.0.0
+# ha-reefbeat-component v2.0.0
 
 > [!CAUTION]
 > CLOUD, RSDOSE and RSRUN users: you have do delete and recreate your devices.
