@@ -330,6 +330,22 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>Chihiros</b> — via <a href="https://github.com/TheMicDiet/chihiros-led-control">chihiros</a> / <a href="https://github.com/SH1FT-W/chihiros">chihiros (SH1FT-W)</a> (Bluetooth) en <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="chihiros.nl.md#chihiros-doseerpompen">Doseerpompen</a></td>
+    <td>Doseerpomp 2 koppen</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/chihiros/chihiros-doser2.png" width="70"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:chihiros,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:chihiros,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>Doseerpomp 4 koppen</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/chihiros/chihiros-doser4.png" width="120"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ReefTank</b> — via <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
   </tr>
   <tr>
@@ -363,6 +379,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
 - [Onderhoud](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/maintenance.md#maintenance)
 - [Noodstroomvoorziening](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/energybackup.md#energy-backup)
 - [VSON-voederautomaat (gehackt)](../en/vsonfeeder.md#fish-feeder-vson-hacked)
+- [Chihiros-doseerpompen](chihiros.nl.md#chihiros-doseerpompen)
 - [Aquariumweergave](../en/aquarium.md#aquarium-view)
 - [Gemeenschappelijke alarmen en waterparameters](../en/alarms-parameters.md#common-alarm-and-water-parameters)
 - [FAQ](#faq)

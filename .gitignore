@@ -11,6 +11,8 @@ reports/
 dist/ha-reef-card.js.map
 translation_report.txt
 check_entities_report.json
+# Clones of the third-party repositories (scripts/check_third_party.py)
+.third_party/
 
 # Distribution / packaging
 .parcel-cache/

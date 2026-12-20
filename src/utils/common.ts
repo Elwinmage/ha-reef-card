@@ -329,21 +329,24 @@ function project_domain_of(device: {
 }
 
 /**
- * MAC address a device is connected with (ESPHome), when it has one.
+ * MAC address a device is connected with (ESPHome), when it has one; else
+ * its Bluetooth address (a Chihiros pump has nothing else).
  * @param device: the hass device
- * @return the MAC address, or undefined
+ * @return the MAC (or Bluetooth) address, or undefined
  */
 function mac_of(device: Record<string, any>): string | undefined {
   const connections = Array.isArray(device?.connections)
     ? device.connections
     : [];
-  for (const connection of connections) {
-    if (
-      Array.isArray(connection) &&
-      connection[0] === "mac" &&
-      typeof connection[1] === "string"
-    ) {
-      return connection[1];
+  for (const kind of ["mac", "bluetooth"]) {
+    for (const connection of connections) {
+      if (
+        Array.isArray(connection) &&
+        connection[0] === kind &&
+        typeof connection[1] === "string"
+      ) {
+        return connection[1];
+      }
     }
   }
   return undefined;
@@ -488,11 +491,12 @@ export function resolve_device_model(
     return model_ids[model_id] as string;
   }
   // A domain recognising its devices by project name (ESPHome) names
-  // their view too
+  // their view too, which may itself be ambiguous (a Chihiros dosing pump:
+  // its number of heads)
   const el = device?.elements?.[0];
   if (domain && el && KNOWN_DEVICE_DOMAINS[domain]?.project_names) {
-    const found = project_domain_of(el);
-    if (found.domain === domain && found.model) return found.model;
+    const project = project_domain_of(el);
+    if (project.domain === domain && project.model) model = project.model;
   }
   const found = ambiguous_model_of(hass, device, domain, model);
   if (!found?.role) return model;

@@ -1,0 +1,60 @@
+name: Third-party translations
+
+# The translation keys of the third-party integrations the card drives
+# (scripts/third_party.json) are our ids. Weekly, and on demand: check them
+# at the head of their repositories, apply the renames found and open a pull
+# request with them and the new snapshot; fail when a key cannot be repaired.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/check_third_party.py"
+      - "scripts/third_party.json"
+      - "src/devices/chihiros/**"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  third-party:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Check and repair the keys
+        id: check
+        continue-on-error: true
+        run: python scripts/check_third_party.py --update
+
+      - name: Pull request with the update
+        if: github.event_name != 'push'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: ci/third-party-translations
+          delete-branch: true
+          commit-message: "chore: follow the third-party translation keys"
+          title: "chore: third-party translation keys moved upstream"
+          body: |
+            `scripts/check_third_party.py --update` found upstream changes in
+            the translation keys of a third-party integration (see the job
+            log): the renames it could apply and the new snapshot.
+            Check the views of the devices concerned before merging.
+          add-paths: |
+            scripts/third_party.lock.json
+            src/**
+
+      - name: Keys that could not be repaired
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::A translation key we use is gone upstream: see the log of the check step"
+          exit 1

@@ -328,6 +328,22 @@ All of them are documented together on the [ReefTech project page](https://elwin
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>Chihiros</b> — through <a href="https://github.com/TheMicDiet/chihiros-led-control">chihiros</a> / <a href="https://github.com/SH1FT-W/chihiros">chihiros (SH1FT-W)</a> (Bluetooth) and <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="doc/en/chihiros.md#chihiros-dosing-pumps">Dosing pumps</a></td>
+    <td>Dosing pump 2 heads</td><td>✅</td>
+    <td width="200px"><img src="src/img/chihiros/chihiros-doser2.png" width="70"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:chihiros,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:chihiros,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>Dosing pump 4 heads</td><td>✅</td>
+    <td width="200px"><img src="src/img/chihiros/chihiros-doser4.png" width="120"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ReefTank</b> — through <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
   </tr>
   <tr>
@@ -361,6 +377,7 @@ All of them are documented together on the [ReefTech project page](https://elwin
 - [Maintenance](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/maintenance.md#maintenance)
 - [Energy backup](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/energybackup.md#energy-backup)
 - [Fish feeder VSON (hacked)](doc/en/vsonfeeder.md#fish-feeder-vson-hacked)
+- [Chihiros dosing pumps](doc/en/chihiros.md#chihiros-dosing-pumps)
 - [Aquarium view](doc/en/aquarium.md#aquarium-view)
 - [Common alarm and water parameters](doc/en/alarms-parameters.md#common-alarm-and-water-parameters)
 - [FAQ](https://github.com/Elwinmage/ha-reef-card/#faq)

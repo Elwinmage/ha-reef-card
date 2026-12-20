@@ -821,5 +821,16 @@
   "evo_calibration_text": "The EVO calibrates one channel at a time: pick the channel and the amount, switch the calibration on, then off once the pump has dosed into the graduated cylinder. The time it took is shown below.",
   "evo_interval_text": "Interval: number of days skipped between two dosing days (0: every day). The volume taken from the bottle is spread over every day.",
   "probes_switch_off": "Switch every probe off (cleaning)",
-  "probes_switch_on": "Switch every probe back on"
+  "probes_switch_on": "Switch every probe back on",
+  "chihiros_needs_reeftank": "This Chihiros dosing pump needs the ReefTank integration to tell its heads apart.",
+  "chihiros_reeftank_install": "Install ReefTank (HACS)",
+  "chihiros_reeftank_setup": "Add the integration",
+  "chihiros_reeftank_no_map": "ReefTank is loaded but has not mapped this pump yet: update ReefTank, then reload it.",
+  "chihiros_reeftank_open": "Open ReefTank",
+  "chihiros_manual_dose": "Manual dose",
+  "chihiros_manual_dose_text": "Set the volume, then press “Dose now”: the head doses it at once.",
+  "chihiros_manual_dose_sent": "Manual dose sent to the pump.",
+  "chihiros_calibration_text": "Press “Calibrate pump”: Home Assistant raises a repair (bell, or Settings > System > Repairs) that runs the calibration of a head, step by step. The calibration task of the head is then marked done by itself.",
+  "chihiros_schedule_text": "Edit the program, then press “Save schedule”: nothing reaches the pump before. Timer: the time and volume of each dose; custom: windows over which the daily dose is spread.",
+  "chihiros_supplement_text": "Name what this head doses and the size of its container: the bottle and its level are drawn from them."
 }

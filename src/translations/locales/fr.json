@@ -821,5 +821,16 @@
   "evo_calibration_text": "L'EVO se calibre un canal à la fois : choisissez le canal et la quantité, allumez la calibration, puis éteignez-la une fois que la pompe a dosé dans l'éprouvette graduée. La durée mesurée s'affiche en dessous.",
   "evo_interval_text": "Intervalle : nombre de jours sautés entre deux jours de dosage (0 : tous les jours). Le volume retiré du flacon est réparti sur tous les jours.",
   "probes_switch_off": "Désactiver toutes les sondes (nettoyage)",
-  "probes_switch_on": "Réactiver toutes les sondes"
+  "probes_switch_on": "Réactiver toutes les sondes",
+  "chihiros_needs_reeftank": "Cette doseuse Chihiros a besoin de l'intégration ReefTank pour distinguer ses têtes.",
+  "chihiros_reeftank_install": "Installer ReefTank (HACS)",
+  "chihiros_reeftank_setup": "Ajouter l'intégration",
+  "chihiros_reeftank_no_map": "ReefTank est chargé mais n'a pas encore cartographié cette pompe : mettez ReefTank à jour, puis rechargez-le.",
+  "chihiros_reeftank_open": "Ouvrir ReefTank",
+  "chihiros_manual_dose": "Dose manuelle",
+  "chihiros_manual_dose_text": "Réglez le volume puis appuyez sur « Doser maintenant » : la tête le dose aussitôt.",
+  "chihiros_manual_dose_sent": "Dose manuelle envoyée à la pompe.",
+  "chihiros_calibration_text": "Appuyez sur « Étalonner la pompe » : Home Assistant ouvre une réparation (cloche, ou Paramètres > Système > Réparations) qui étalonne une tête pas à pas. La tâche d'étalonnage de la tête est ensuite marquée faite d'elle-même.",
+  "chihiros_schedule_text": "Modifiez le programme puis appuyez sur « Enregistrer le programme » : rien n'est envoyé à la pompe avant. Minuterie : l'heure et le volume de chaque dose ; personnalisé : des plages sur lesquelles la dose du jour est répartie.",
+  "chihiros_supplement_text": "Nommez ce que dose cette tête et la taille de son récipient : le flacon et son niveau en sont tirés."
 }

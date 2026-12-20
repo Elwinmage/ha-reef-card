@@ -5,8 +5,9 @@
 // (reeftech-catalog), through its websocket: a new supplement no longer needs
 // a release of the card. The card itself never accesses the network.
 //
-// Both the redsea integration (ReefDose) and ha-aquamedic-component
-// (Reefdoser EVO) serve the same catalog: the first one loaded is read.
+// The redsea integration (ReefDose), ha-aquamedic-component (Reefdoser EVO)
+// and ha-reeftank-component (the Chihiros dosers it drives) serve the same
+// catalog: the first one loaded is read.
 import { Supplement } from "../../../types/supplement";
 import { GENERIC_CONTAINER_IMG } from "../../../base/ui_images";
 
@@ -14,7 +15,24 @@ import { GENERIC_CONTAINER_IMG } from "../../../base/ui_images";
 export const GENERIC_CONTAINER = GENERIC_CONTAINER_IMG;
 
 // Integrations serving the supplements catalog, in the order they are tried
-export const CATALOG_DOMAINS = ["redsea", "aquamedic"];
+export const CATALOG_DOMAINS = ["redsea", "aquamedic", "reeftank"];
+
+// Websocket commands of a domain whose catalog does not answer on
+// `<domain>/catalog` (reeftank's is its species catalog: the supplements are
+// a section of its dosing catalog)
+const CATALOG_COMMANDS: Record<string, { type: string; section?: string }> = {
+  reeftank: { type: "reeftank/dosing/catalog", section: "supplements" },
+};
+
+// The websocket command reading (or, with `suffix`, following) the
+// supplements catalog of a domain
+export function catalog_command(
+  domain: string,
+  suffix = "",
+): { type: string; section?: string } {
+  const command = CATALOG_COMMANDS[domain] ?? { type: domain + "/catalog" };
+  return { ...command, type: command.type + suffix };
+}
 
 // A supplement as the catalog describes it (`data.items` of redsea/catalog)
 interface CatalogSupplement {
@@ -136,7 +154,7 @@ export class Supplements {
               this._fetch(hass).catch(() => undefined);
             }
           },
-          { type: this._domain + "/catalog/subscribe" },
+          catalog_command(this._domain, "/subscribe"),
         );
       }
     } catch (err) {
@@ -163,7 +181,7 @@ export class Supplements {
   }
 
   async _fetch(hass: any): Promise<void> {
-    const result = await hass.callWS({ type: this._domain + "/catalog" });
+    const result = await hass.callWS(catalog_command(this._domain));
     this._version = result?.version ?? null;
     this.set_catalog(result?.data?.items ?? {});
     this._loaded = true;

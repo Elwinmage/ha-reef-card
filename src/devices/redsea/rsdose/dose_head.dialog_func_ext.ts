@@ -5,6 +5,72 @@ import * as com from "../../../utils/common";
 
 import { MyElement } from "../../../base/element";
 
+/**
+ * How the schedule editor of a head is fed and saved when the head is not a
+ * ReefDose one (`schedule_editor()` of the head element): the same editor,
+ * the head's own program types, no speed, its own save.
+ */
+export interface ScheduleEditor {
+  /** The program of the head, in the ReefDose shape (null: none yet). */
+  schedule: Record<string, any> | null;
+  /** Its daily dose (mL). */
+  daily_dose: number;
+  /** Program types it takes, among single, custom, hourly, timer. */
+  types: string[];
+  /** Minutes offered for the 24-hour program. */
+  minutes: string[];
+  /** Most intervals of a timer, of a custom program. */
+  timer_max: number;
+  custom_max: number;
+  /** Smallest daily dose of a 24-hour program (mL). */
+  hourly_min_dd: number;
+  /** Sends a program to the head. */
+  save(hass: any, schedule: Record<string, any>): Promise<unknown>;
+}
+
+const RS_TYPES = ["single", "custom", "hourly", "timer"];
+const RS_MINUTES = Array.from({ length: 6 }, (x, i) => (i * 10).toString());
+
+/** The editor of a head that is not a ReefDose one, null for a ReefDose. */
+function editor_of(elt): ScheduleEditor | null {
+  return elt?.device?.schedule_editor?.() ?? null;
+}
+
+/** The speed select of the ReefDose: nothing for another head. */
+function speed_select(elt, selected, inline = false, position = 1) {
+  if (editor_of(elt)) {
+    return null;
+  }
+  return inline
+    ? com.create_select(
+        "speed",
+        ["whisper", "regular", "quick"],
+        selected,
+        true,
+        "",
+        position,
+      )
+    : com.create_select("speed", ["whisper", "regular", "quick"], selected);
+}
+
+/** Append a node, when there is one. */
+function append(parent, node) {
+  if (node) {
+    parent.appendChild(node);
+  }
+}
+
+/** A message at the bottom of the screen. */
+function notify(shadowRoot, message: string) {
+  shadowRoot.dispatchEvent(
+    new CustomEvent("hass-notification", {
+      bubbles: true,
+      composed: true,
+      detail: { message },
+    }),
+  );
+}
+
 export function set_manual_head_volume(elt, hass, shadowRoot) {
   if (elt.device.config.shortcut) {
     for (const shortcut of elt.device.config.shortcut.split(",")) {
@@ -270,9 +336,13 @@ export function head_configuration(
   // head (a dose applied by the assisted regulation, a schedule changed in
   // the app) as long as the user has not started editing it.
   const live = saved_schedule === null;
-  const head_schedule =
-    elt.device.get_entity("schedule_head")?.attributes?.schedule;
-  const head_dd = elt.device.get_entity("daily_dose")?.state;
+  const editor = editor_of(elt);
+  const head_schedule = editor
+    ? (editor.schedule ?? { type: editor.types[0] })
+    : elt.device.get_entity("schedule_head")?.attributes?.schedule;
+  const head_dd = editor
+    ? editor.daily_dose
+    : elt.device.get_entity("daily_dose")?.state;
   const snapshot = JSON.stringify([head_schedule ?? null, head_dd ?? null]);
   const previous = shadowRoot.querySelector("#schedule");
   if (live && previous) {
@@ -304,7 +374,7 @@ export function head_configuration(
   form.addEventListener("change", mark_dirty);
   const schedule_type = com.create_select(
     "schedule",
-    ["single", "custom", "hourly", "timer"],
+    editor?.types ?? RS_TYPES,
     saved_schedule.type,
   );
   schedule_type.addEventListener("change", function (_event: unknown) {
@@ -321,7 +391,7 @@ export function head_configuration(
   dd.min = 0.1;
   dd.step = 0.1;
   dd.max = 300;
-  dd.value = elt.device.get_entity("daily_dose").state;
+  dd.value = editor ? String(editor.daily_dose) : head_dd;
   form.appendChild(dd);
 
   const fname = "head_configuration_schedule_" + saved_schedule.type;
@@ -390,9 +460,7 @@ function head_configuration_schedule_single(
   form,
 ) {
   form.appendChild(com.create_hour("hour", schedule.time));
-  form.appendChild(
-    com.create_select("speed", ["whisper", "regular", "quick"], schedule.mode),
-  );
+  append(form, speed_select(elt, schedule.mode));
   return form;
 }
 
@@ -414,7 +482,7 @@ function head_configuration_schedule_custom(
   }
   const intervals = shadowRoot.createElement("div");
   for (const interval of schedule.intervals) {
-    head_configuration_intervals_custom(shadowRoot, interval, intervals);
+    head_configuration_intervals_custom(shadowRoot, interval, intervals, elt);
   }
   form.appendChild(intervals);
   const add_button = shadowRoot.createElement("button");
@@ -424,10 +492,12 @@ function head_configuration_schedule_custom(
     "click",
     function (e: Event) {
       e.preventDefault();
+      if (full(elt, intervals, "custom_max")) return;
       head_configuration_intervals_custom(
         shadowRoot,
         default_interval,
         intervals,
+        elt,
       );
     },
     false,
@@ -456,7 +526,7 @@ function head_configuration_schedule_timer(
 
   const intervals = shadowRoot.createElement("div");
   for (const interval of schedule.intervals) {
-    head_configuration_intervals_timer(shadowRoot, interval, intervals);
+    head_configuration_intervals_timer(shadowRoot, interval, intervals, elt);
   }
   form.appendChild(intervals);
   const add_button = shadowRoot.createElement("button");
@@ -466,10 +536,12 @@ function head_configuration_schedule_timer(
     "click",
     function (e: Event) {
       e.preventDefault();
+      if (full(elt, intervals, "timer_max")) return;
       head_configuration_intervals_timer(
         shadowRoot,
         default_interval,
         intervals,
+        elt,
       );
     },
     false,
@@ -492,6 +564,22 @@ function save_schedule(event, shadowRoot, form, elt, hass) {
   }
   const fname = "save_schedule_" + schedule.type;
   const to_schedule = local_actions[fname]?.(shadowRoot, elt, hass, schedule);
+  const editor = editor_of(elt);
+  if (editor && to_schedule !== null) {
+    return Promise.resolve(editor.save(hass, to_schedule)).then(
+      () => {
+        // Saved: the form follows the head again
+        form.dataset.dirty = "false";
+        notify(shadowRoot, i18n._("schedule_saved"));
+      },
+      (err: any) => {
+        notify(
+          shadowRoot,
+          i18n._("can_not_save") + String(err?.message ?? err ?? ""),
+        );
+      },
+    );
+  }
   if (to_schedule !== null) {
     const data = {
       access_path: "/head/" + elt.device.config.id + "/settings",
@@ -520,13 +608,13 @@ function save_schedule(event, shadowRoot, form, elt, hass) {
 function save_schedule_single(shadowRoot, elt, hass, schedule) {
   schedule.dd = parseFloat(shadowRoot.querySelector("#dailydose").value);
   schedule.time = com.stringToTime(shadowRoot.querySelector("#hour_1").value);
-  schedule.mode = shadowRoot.querySelector("#speed_1").value;
+  schedule.mode = shadowRoot.querySelector("#speed_1")?.value;
   return schedule;
 }
 
 function save_schedule_hourly(shadowRoot, elt, hass, schedule) {
   schedule.dd = parseFloat(shadowRoot.querySelector("#dailydose").value);
-  if (schedule.dd < 5.0) {
+  if (schedule.dd < (editor_of(elt)?.hourly_min_dd ?? 5.0)) {
     shadowRoot.dispatchEvent(
       new CustomEvent("hass-notification", {
         bubbles: true,
@@ -539,7 +627,7 @@ function save_schedule_hourly(shadowRoot, elt, hass, schedule) {
     return null;
   }
   schedule.min = parseInt(shadowRoot.querySelector("#min_1").value);
-  schedule.mode = shadowRoot.querySelector("#speed_1").value;
+  schedule.mode = shadowRoot.querySelector("#speed_1")?.value;
   return schedule;
 }
 
@@ -572,7 +660,7 @@ function save_schedule_custom(shadowRoot, elt, hass, schedule) {
       return null;
     }
     const nd = parseInt(interval.querySelector("#nd_" + position).value);
-    const speed = interval.querySelector("#speed_" + position).value;
+    const speed = interval.querySelector("#speed_" + position)?.value;
     const json_interval = { st: start, end: end, nd: nd, mode: speed };
     schedule.intervals.push(json_interval);
   }
@@ -602,7 +690,7 @@ function save_schedule_timer(shadowRoot, elt, hass, schedule) {
     const volume = parseFloat(
       interval.querySelector("#volume_" + position).value,
     );
-    const speed = interval.querySelector("#speed_" + position).value;
+    const speed = interval.querySelector("#speed_" + position)?.value;
     const json_interval = { st: start, volume: volume, mode: speed };
     schedule.intervals.push(json_interval);
   }
@@ -611,7 +699,21 @@ function save_schedule_timer(shadowRoot, elt, hass, schedule) {
   return schedule;
 }
 
-function head_configuration_intervals_custom(shadowRoot, interval, form) {
+/** Whether a program already has the most intervals its head takes. */
+function full(elt, intervals, max: "timer_max" | "custom_max"): boolean {
+  const limit = editor_of(elt)?.[max];
+  return (
+    limit !== undefined &&
+    intervals.querySelectorAll(".interval").length >= limit
+  );
+}
+
+function head_configuration_intervals_custom(
+  shadowRoot,
+  interval,
+  form,
+  elt = null,
+) {
   const div = shadowRoot.createElement("div");
   let position = 0;
   for (position = 0; position < 100; position++) {
@@ -636,16 +738,7 @@ function head_configuration_intervals_custom(shadowRoot, interval, form) {
   div.appendChild(start);
   div.appendChild(end);
   div.appendChild(nd);
-  div.appendChild(
-    com.create_select(
-      "speed",
-      ["whisper", "regular", "quick"],
-      interval.mode,
-      true,
-      "",
-      position,
-    ),
-  );
+  append(div, speed_select(elt, interval.mode, true, position));
 
   const delete_button = shadowRoot.createElement("button");
   delete_button.className = "delete_button";
@@ -664,7 +757,12 @@ function head_configuration_intervals_custom(shadowRoot, interval, form) {
   form.appendChild(div);
 }
 
-function head_configuration_intervals_timer(shadowRoot, interval, form) {
+function head_configuration_intervals_timer(
+  shadowRoot,
+  interval,
+  form,
+  elt = null,
+) {
   const div = shadowRoot.createElement("div");
   let position = 0;
   for (position = 0; position < 100; position++) {
@@ -687,7 +785,7 @@ function head_configuration_intervals_timer(shadowRoot, interval, form) {
   volume.set = 0.1;
   volume.max = 300;
   volume.id = "volume_" + position;
-  volume.value = "1";
+  volume.value = String(interval.volume ?? 1);
   volume.className = "volume";
   volume.addEventListener("change", () => {
     update_dd(shadowRoot);
@@ -697,16 +795,7 @@ function head_configuration_intervals_timer(shadowRoot, interval, form) {
 
   div.appendChild(start);
   div.appendChild(vol);
-  div.appendChild(
-    com.create_select(
-      "speed",
-      ["whisper", "regular", "quick"],
-      interval.mode,
-      true,
-      "",
-      position,
-    ),
-  );
+  append(div, speed_select(elt, interval.mode, true, position));
 
   const delete_button = shadowRoot.createElement("button");
   delete_button.className = "delete_button";
@@ -739,15 +828,13 @@ function head_configuration_schedule_hourly(
 ) {
   const min = com.create_select(
     "min",
-    Array.from({ length: 6 }, (x, i) => (i * 10).toString()),
-    schedule.min,
+    editor_of(elt)?.minutes ?? RS_MINUTES,
+    schedule.min === undefined ? null : String(schedule.min),
     false,
     "min",
   );
   form.appendChild(min);
-  form.appendChild(
-    com.create_select("speed", ["whisper", "regular", "quick"], schedule.mode),
-  );
+  append(form, speed_select(elt, schedule.mode));
   return form;
 }
 

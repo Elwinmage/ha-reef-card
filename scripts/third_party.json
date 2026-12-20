@@ -1,0 +1,47 @@
+{
+  "chihiros": {
+    "repo": "https://github.com/TheMicDiet/chihiros-led-control",
+    "branch": "main",
+    "sibling": "chihiros-led-control",
+    "strings": "custom_components/chihiros/strings.json",
+    "consumers": [
+      {
+        "repo": "card",
+        "files": ["src/devices/chihiros/**/*.ts"],
+        "pattern": "comment"
+      },
+      {
+        "repo": "reeftank",
+        "files": ["custom_components/reeftank/doser/chihiros.py"],
+        "pattern": "constant"
+      }
+    ],
+    "consumer_repos": {
+      "reeftank": {
+        "repo": "https://github.com/Elwinmage/ha-reeftank-component",
+        "branch": "main",
+        "sibling": "ha-reeftank-component"
+      }
+    }
+  },
+  "chihiros_sh1ftw": {
+    "repo": "https://github.com/SH1FT-W/chihiros",
+    "branch": "main",
+    "sibling": "sh1ftw-chihiros",
+    "strings": "custom_components/chihiros/strings.json",
+    "consumers": [
+      {
+        "repo": "reeftank",
+        "files": ["custom_components/reeftank/doser/chihiros.py"],
+        "pattern": "sh_constant"
+      }
+    ],
+    "consumer_repos": {
+      "reeftank": {
+        "repo": "https://github.com/Elwinmage/ha-reeftank-component",
+        "branch": "main",
+        "sibling": "ha-reeftank-component"
+      }
+    }
+  }
+}

@@ -63,6 +63,12 @@ import {
 import { EnergyBackup } from "./reefbeat/energybackup";
 import { VSONFeeder } from "./esphome/vsonfeeder";
 import { VSONCloudFeeder } from "./vson";
+import {
+  ChihirosDoser2,
+  ChihirosDoser4,
+  ChihirosHead,
+  ChihirosNeedsReeftank,
+} from "./chihiros/doser";
 
 // register devices
 if (!customElements.get("redsea-nodevice"))
@@ -184,6 +190,15 @@ if (!customElements.get("aquamedic-dosing-queue"))
   customElements.define("aquamedic-dosing-queue", AMDosingQueue);
 if (!customElements.get("reefbeat-energybackup"))
   customElements.define("reefbeat-energybackup", EnergyBackup);
+// Chihiros dosing pumps: the model names the view, by number of heads
+if (!customElements.get("chihiros-chihirosdoser4"))
+  customElements.define("chihiros-chihirosdoser4", ChihirosDoser4);
+if (!customElements.get("chihiros-chihirosdoser2"))
+  customElements.define("chihiros-chihirosdoser2", ChihirosDoser2);
+if (!customElements.get("chihiros-dosingpump"))
+  customElements.define("chihiros-dosingpump", ChihirosNeedsReeftank);
+if (!customElements.get("chihiros-dose-head"))
+  customElements.define("chihiros-dose-head", ChihirosHead);
 if (!customElements.get("esphome-vsonfeeder"))
   customElements.define("esphome-vsonfeeder", VSONFeeder);
 // ha-vson-component (cloud): both family models map to the same view.
@@ -250,4 +265,11 @@ export {
 } from "./aquamedic/evodoser";
 export { EnergyBackup } from "./reefbeat/energybackup";
 export { VSONFeeder } from "./esphome/vsonfeeder";
+export {
+  ChihirosDoser,
+  ChihirosDoser2,
+  ChihirosDoser4,
+  ChihirosHead,
+  ChihirosNeedsReeftank,
+} from "./chihiros/doser";
 export { VSONCloudFeeder } from "./vson";

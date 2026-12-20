@@ -39,6 +39,15 @@ repos:
         language: python
         pass_filenames: false
 
+      # The translation keys of the third-party integrations we drive
+      # (chihiros) are our ids: fail if one we use is gone upstream
+      - id: check_third_party
+        name: Check third-party translation keys
+        entry: python scripts/check_third_party.py
+        language: python
+        pass_filenames: false
+        always_run: true
+
       - id: supplements_image
         name: Update the supplements of the ReefDose pages (from ../reeftech-catalog)
         entry: python scripts/supplement_img.py

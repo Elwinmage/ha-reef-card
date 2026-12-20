@@ -113,6 +113,40 @@ export const VSON_FEEDER_MAX_PORTIONS = 10;
  */
 export const VSON_CLOUD_MODELS = ["WP8621", "WP8621A"] as const;
 
+// ─── Chihiros dosing pumps (chihiros integration, through reeftank) ──────────
+
+/** Link opening ha-reeftank-component in the HACS of the user. */
+export const REEFTANK_HACS_URL =
+  "https://my.home-assistant.io/redirect/hacs_repository/?owner=Elwinmage&repository=ha-reeftank-component&category=integration";
+
+/** Link starting the set-up of the reeftank integration. */
+export const REEFTANK_SETUP_URL =
+  "https://my.home-assistant.io/redirect/config_flow_start/?domain=reeftank";
+
+/** Link to the reeftank integration page (reload, logs). */
+export const REEFTANK_INTEGRATION_URL =
+  "https://my.home-assistant.io/redirect/integration/?domain=reeftank";
+
+/**
+ * Manufacturer and model the chihiros integration (TheMicDiet/chihiros-led-
+ * control) registers its dosing pumps under. Like ESPHome, it gives them no
+ * identifier tuple (a Bluetooth connection only): the pair is how they are
+ * recognised, the lamps and stirrers of the same integration left out.
+ */
+export const CHIHIROS_DOSER_PROJECT = "chihiros.dosing pump";
+
+/** Raw model of a Chihiros dosing pump (see CHIHIROS_DOSER_PROJECT). */
+export const CHIHIROS_DOSER_RAW_MODEL = "Dosing Pump";
+
+/**
+ * Model of the views, by number of heads. The heads are counted by reeftank
+ * (its `doser_heads` sensor on the pump's device, see ModelOverride): the
+ * integration exposes 2, 4 or 8 of them; 8 is drawn as 4 for now.
+ */
+export const CHIHIROS_DOSER_MODEL = "CHIHIROSDOSER";
+export const CHIHIROS_DOSER2_MODEL = "CHIHIROSDOSER2";
+export const CHIHIROS_DOSER4_MODEL = "CHIHIROSDOSER4";
+
 // ─── Device domains ───────────────────────────────────────────────────────────
 
 /**
@@ -233,6 +267,27 @@ export const KNOWN_DEVICE_DOMAINS: Record<string, KnownDeviceDomain> = {
     tag_prefix: "esphome",
     project_names: {
       [VSON_FEEDER_PROJECT]: VSON_FEEDER_MODEL,
+    },
+  },
+  // chihiros (TheMicDiet/chihiros-led-control): dosing pumps only, known by
+  // their manufacturer and model (no identifier tuple). The view depends on
+  // the number of heads reeftank counts; without reeftank, the raw model
+  // names a view saying it is needed.
+  chihiros: {
+    tag_prefix: "chihiros",
+    project_names: {
+      [CHIHIROS_DOSER_PROJECT]: CHIHIROS_DOSER_RAW_MODEL,
+    },
+    power_translation_key: "doser_heads",
+    model_overrides: {
+      [CHIHIROS_DOSER_RAW_MODEL]: {
+        role_translation_key: "doser_heads",
+        role_to_model: {
+          "2": CHIHIROS_DOSER2_MODEL,
+          "4": CHIHIROS_DOSER4_MODEL,
+          "8": CHIHIROS_DOSER4_MODEL,
+        },
+      },
     },
   },
   // ha-vson-component (cloud). Devices carry a ("vson_cloud", <id>)

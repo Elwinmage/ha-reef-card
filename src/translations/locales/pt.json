@@ -821,5 +821,16 @@
   "evo_calibration_text": "A EVO calibra um canal de cada vez: escolha o canal e a quantidade, ligue a calibração e desligue-a quando a bomba tiver dosado na proveta graduada. O tempo medido aparece abaixo.",
   "evo_interval_text": "Intervalo: número de dias saltados entre dois dias de dosagem (0: todos os dias). O volume retirado do frasco é repartido por todos os dias.",
   "probes_switch_off": "Desativar todas as sondas (limpeza)",
-  "probes_switch_on": "Reativar todas as sondas"
+  "probes_switch_on": "Reativar todas as sondas",
+  "chihiros_needs_reeftank": "Esta bomba doseadora Chihiros precisa da integração ReefTank para distinguir as suas cabeças.",
+  "chihiros_reeftank_install": "Instalar o ReefTank (HACS)",
+  "chihiros_reeftank_setup": "Adicionar a integração",
+  "chihiros_reeftank_no_map": "O ReefTank está carregado mas ainda não mapeou esta bomba: atualize o ReefTank e recarregue-o.",
+  "chihiros_reeftank_open": "Abrir o ReefTank",
+  "chihiros_manual_dose": "Dose manual",
+  "chihiros_manual_dose_text": "Defina o volume e prima «Dosear agora»: a cabeça doseia-o de imediato.",
+  "chihiros_manual_dose_sent": "Dose manual enviada à bomba.",
+  "chihiros_calibration_text": "Prima «Calibrar bomba»: o Home Assistant abre uma reparação (sino, ou Definições > Sistema > Reparações) que calibra uma cabeça passo a passo. A tarefa de calibração da cabeça fica depois feita sozinha.",
+  "chihiros_schedule_text": "Edite o programa e prima «Guardar programa»: nada chega à bomba antes. Temporizador: hora e volume de cada dose; personalizado: intervalos pelos quais a dose diária é repartida.",
+  "chihiros_supplement_text": "Indique o que esta cabeça doseia e o tamanho do recipiente: o frasco e o nível são desenhados a partir deles."
 }

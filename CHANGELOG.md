@@ -2,6 +2,34 @@
 
 ## MODIFICATIONS
 
+### Chihiros dosing pumps (#135)
+
+- New views for the Chihiros dosing pumps (2 and 4 heads), driven by either
+  `chihiros` integration —
+  [TheMicDiet's](https://github.com/TheMicDiet/chihiros-led-control) or
+  [SH1FT-W's](https://github.com/SH1FT-W/chihiros) — and drawn like a
+  Reefdoser EVO: bottle and level per head, circle of the day, manual dose,
+  calibration, queue of the day. The integrations are used as they are:
+  ha-reeftank-component maps their entities head by head and adds the
+  supplement, the program, the assisted dosing and the maintenance tasks of
+  the heads. Without ReefTank, the view says it is needed, with buttons to
+  install it from HACS and add the integration (or to open it when it is
+  loaded but has not mapped the pump yet).
+- The supplement of a head is picked in the supplements catalog, as on a
+  ReefDose (picture, brand, sizes), then a button per size sets the bottle.
+  The supplements catalog is also read from reeftank
+  (`reeftank/dosing/catalog`, section `supplements`) when neither redsea nor
+  aquamedic is loaded.
+- The program of a head is edited with the ReefDose schedule editor, with the
+  types and the number of doses its integration takes, and sent through
+  reeftank (`reeftank.doser_schedule`). The editor takes these options from
+  the head (`schedule_editor()`); a timer interval now shows its own volume.
+- `scripts/check_third_party.py`: the translation keys of the third-party
+  integrations we use are our ids; checked against their repositories (both
+  chihiros integrations) at each commit (pre-commit) and every week (workflow
+  _Third-party translations_, which opens a pull request when a key was
+  renamed upstream).
+
 ## FIXES
 
 # v2.10.1

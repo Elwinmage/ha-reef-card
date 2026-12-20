@@ -321,6 +321,22 @@ Estão todos documentados em conjunto na [página do projeto ReefTech](https://e
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>Chihiros</b> — através de <a href="https://github.com/TheMicDiet/chihiros-led-control">chihiros</a> / <a href="https://github.com/SH1FT-W/chihiros">chihiros (SH1FT-W)</a> (Bluetooth) e <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="chihiros.pt.md#bombas-doseadoras-chihiros">Bombas doseadoras</a></td>
+    <td>Bomba doseadora 2 cabeças</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/chihiros/chihiros-doser2.png" width="70"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:chihiros,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:chihiros,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>Bomba doseadora 4 cabeças</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/chihiros/chihiros-doser4.png" width="120"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ReefTank</b> — através de <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
   </tr>
   <tr>
@@ -354,6 +370,7 @@ Estão todos documentados em conjunto na [página do projeto ReefTech](https://e
 - [Manutenção](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/pt/maintenance.pt.md#manutenção)
 - [Energia de reserva](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/pt/energybackup.pt.md#energia-de-reserva)
 - [Alimentador VSON (modificado)](vsonfeeder.pt.md#alimentador-vson-modificado)
+- [Bombas doseadoras Chihiros](chihiros.pt.md#bombas-doseadoras-chihiros)
 - [Vista de aquário](aquarium.pt.md#vista-de-aquário)
 - [FAQ](#faq)
 

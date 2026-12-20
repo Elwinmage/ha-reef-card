@@ -223,6 +223,7 @@ describe("supplements — read from the redsea catalog", () => {
         .fn()
         .mockRejectedValueOnce(new Error("redsea not loaded"))
         .mockRejectedValueOnce(new Error("aquamedic not loaded"))
+        .mockRejectedValueOnce(new Error("reeftank not loaded"))
         .mockResolvedValueOnce({ data: {} }),
     };
     await supplements.ensure_loaded(hass);
@@ -259,6 +260,28 @@ describe("supplements — read from the redsea catalog", () => {
     expect(hass.connection.subscribeMessage).toHaveBeenCalledWith(
       expect.any(Function),
       { type: "aquamedic/catalog/subscribe" },
+    );
+    expect(supplements.image_of("kh-uid")).toBe(items["brand-kh"].image);
+  });
+
+  it("reads the dosing catalog of reeftank alone", async () => {
+    const supplements = new Supplements();
+    const hass = {
+      callWS: vi.fn(async (msg: any) => {
+        if (msg.type !== "reeftank/dosing/catalog") throw new Error("no");
+        return { version: "1", data: { items } };
+      }),
+      connection: { subscribeMessage: vi.fn(async () => () => undefined) },
+    };
+    await supplements.ensure_loaded(hass);
+    expect(hass.callWS).toHaveBeenNthCalledWith(3, {
+      type: "reeftank/dosing/catalog",
+      section: "supplements",
+    });
+    expect(supplements._domain).toBe("reeftank");
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledWith(
+      expect.any(Function),
+      { type: "reeftank/dosing/catalog/subscribe", section: "supplements" },
     );
     expect(supplements.image_of("kh-uid")).toBe(items["brand-kh"].image);
   });

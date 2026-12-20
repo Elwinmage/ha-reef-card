@@ -1,0 +1,179 @@
+{
+  "chihiros": {
+    "repo": "https://github.com/TheMicDiet/chihiros-led-control",
+    "branch": "main",
+    "commit": "c9b50a575472fe8bfc755d87667b65a8af5e7656",
+    "keys": {
+      "button": {
+        "calibrate_pump": "Calibrate pump",
+        "heater_reset_runtime": "Reset runtime",
+        "heater_schedule_save": "Save heater schedule",
+        "pump_container_refilled": "Pump {pump} container refilled",
+        "pump_dose": "Pump {pump} dose now",
+        "pump_schedule_save": "Pump {pump} save schedule",
+        "replace_light_schedule": "Replace light schedule"
+      },
+      "fan": {
+        "fan": "Fan"
+      },
+      "light": {
+        "blue": "Blue",
+        "green": "Green",
+        "red": "Red",
+        "rgb": "RGB",
+        "rgbw": "RGBW",
+        "warm": "Warm white",
+        "white": "White"
+      },
+      "number": {
+        "acclim_start": "Starting level for acclimatization",
+        "acclim_weeks": "Weeks to full brightness",
+        "fan_start_temperature": "Fan start temperature",
+        "fan_stop_temperature": "Fan stop temperature",
+        "heater_calibration_temperature": "Calibration temperature",
+        "heater_power": "Power",
+        "heater_protection_temperature": "Protection temperature",
+        "heater_scene_temperature": "Schedule {scene}: temperature",
+        "heater_temperature": "Target temperature",
+        "pump_container_remaining": "Pump {pump} container remaining",
+        "pump_container_size": "Pump {pump} e) container size",
+        "pump_daily_dose": "Pump {pump} c) daily dose",
+        "pump_dose_volume": "Pump {pump} dose volume",
+        "pump_hourly_minute": "Pump {pump} d) 24-hour minute",
+        "pump_timer_volume": "Pump {pump} d) time {slot} dose",
+        "pump_window_count": "Pump {pump} d) window {window} doses",
+        "schedule_brightness": "Schedule brightness",
+        "schedule_ramp": "Schedule ramp",
+        "stir_pre_run": "Stir channel {channel} pre-run",
+        "stir_speed": "Stir channel {channel} speed",
+        "temporary_brightness": "Brightness for temporary light",
+        "temporary_minutes": "Duration of temporary light"
+      },
+      "select": {
+        "heater_mode": "Mode",
+        "heater_temperature_unit": "Temperature unit",
+        "pump_schedule_days": "Pump {pump} b) days",
+        "pump_schedule_type": "Pump {pump} a) schedule type"
+      },
+      "sensor": {
+        "fan_speed": "Fan speed",
+        "fan_temperature": "Temperature",
+        "firmware_version": "Firmware version",
+        "heater_alarms": "Alarms",
+        "heater_configured_power": "Configured power",
+        "heater_current_temperature": "Water temperature",
+        "heater_measured_power": "Measured power",
+        "heater_runtime": "Heating runtime",
+        "last_notification": "Last notification",
+        "last_schedule_sent": "Last sent by HA",
+        "pump_container_lasts": "Pump {pump} container lasts",
+        "pump_dosed_today": "Pump {pump} dosed today",
+        "pump_estimated_total": "Pump {pump} estimated dose total",
+        "pump_ha_dose_cycles": "Pump {pump} HA manual dose cycles",
+        "pump_ha_dose_total": "Pump {pump} HA manual dose total",
+        "pump_ha_doses_today": "Pump {pump} HA manual doses today",
+        "pump_last_calibration": "Pump {pump} last calibration",
+        "pump_schedule_mode": "Pump {pump} schedule mode",
+        "pump_total": "Pump {pump} dosed in total",
+        "schedule": "Reported schedule"
+      },
+      "switch": {
+        "acclimatization": "Acclimatization",
+        "auto_mode": "Schedule",
+        "co2_schedule": "CO2 schedule",
+        "co2_schedule_row": "Schedule {period}",
+        "heater_automatic_power": "Automatic power increase",
+        "heater_backlight": "Backlight",
+        "indicator_led": "Indicator LED",
+        "pump_schedule": "Pump {pump} schedule",
+        "stir_channel": "Stir channel {channel}",
+        "temperature_protection": "Temperature protection",
+        "temporary_light": "Temporary light"
+      },
+      "text": {
+        "pump_liquid": "Pump {pump}"
+      },
+      "time": {
+        "co2_end": "End time",
+        "co2_end_row": "Schedule {period}: end",
+        "co2_start": "Start time",
+        "co2_start_row": "Schedule {period}: start",
+        "heater_scene_off": "Schedule {scene}: off",
+        "heater_scene_on": "Schedule {scene}: on",
+        "pump_dose_time": "Pump {pump} d) dose time",
+        "pump_timer_time": "Pump {pump} d) time {slot}",
+        "pump_window_end": "Pump {pump} d) window {window} end",
+        "pump_window_start": "Pump {pump} d) window {window} start",
+        "schedule_off_time": "Schedule off time",
+        "schedule_on_time": "Schedule on time"
+      }
+    }
+  },
+  "chihiros_sh1ftw": {
+    "repo": "https://github.com/SH1FT-W/chihiros",
+    "branch": "main",
+    "commit": "fa161bc9934ce6eb182d8ee66e3eacabb47bcbec",
+    "keys": {
+      "binary_sensor": {
+        "reachable": "Reachable"
+      },
+      "button": {
+        "dose": "Dose pump {pump}",
+        "feed": "Feeding light",
+        "refill": "Pump {pump} container refilled"
+      },
+      "fan": {
+        "fan": "Fan"
+      },
+      "light": {
+        "light": ""
+      },
+      "number": {
+        "acclim_start": "Acclimatization start brightness",
+        "acclim_weeks": "Acclimatization duration (weeks)",
+        "blue": "Blue",
+        "capacity": "Pump {pump} container size",
+        "dose_volume": "Pump {pump} dose volume",
+        "feed_minutes": "Feeding light duration",
+        "green": "Green",
+        "red": "Red",
+        "sun_ramp": "Sun cycle ramp",
+        "warm": "Warm white",
+        "white": "White"
+      },
+      "select": {
+        "scene": "Scene"
+      },
+      "sensor": {
+        "days_left": "Pump {pump} lasts",
+        "device_today": "Pump {pump} today",
+        "device_total": "Pump {pump} total",
+        "fan_rpm": "Fan speed",
+        "fan_temperature_celsius": "Temperature",
+        "feeding_until": "Feeding light until",
+        "firmware_version": "Firmware",
+        "ha_cycles": "Pump {pump} doses via HA",
+        "ha_today": "Pump {pump} today via HA",
+        "ha_total": "Pump {pump} total via HA",
+        "last_calibration": "Pump {pump} last calibrated",
+        "last_contact": "Last contact",
+        "plan": "Pump {pump} program",
+        "remaining": "Pump {pump} remaining",
+        "schedule_points": "Daily schedule",
+        "signal": "Signal strength"
+      },
+      "switch": {
+        "acclim_on": "Acclimatization",
+        "auto_mode": "Auto mode",
+        "dosing_delay": "Dosing delay",
+        "pump_active": "Pump {pump} active",
+        "pump_compensate": "Pump {pump} catch up missed doses",
+        "sun_on": "Sun cycle"
+      },
+      "time": {
+        "sun_earliest": "Sun cycle earliest on",
+        "sun_latest": "Sun cycle latest off"
+      }
+    }
+  }
+}

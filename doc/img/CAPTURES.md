@@ -35,6 +35,12 @@ capture of the whole card, once the rectangles of the device are filled in its
 | `aquamedic/role_picker.png`     | Aqua Medic          |
 | `aquamedic/schedule_editor.png` | Editing the program |
 
+## chihiros
+
+| File                  | Section               |
+| --------------------- | --------------------- |
+| `chihiros/doser4.png` | Chihiros dosing pumps |
+
 ## energybackup
 
 `energybackup_zones.png` is drawn with `--device energybackup` over

@@ -821,5 +821,16 @@
   "evo_calibration_text": "Die EVO kalibriert einen Kanal nach dem anderen: Kanal und Menge wählen, Kalibrierung einschalten, dann ausschalten, sobald die Pumpe in den Messzylinder dosiert hat. Die gemessene Zeit steht darunter.",
   "evo_interval_text": "Intervall: Anzahl der übersprungenen Tage zwischen zwei Dosiertagen (0: täglich). Die der Flasche entnommene Menge wird auf alle Tage verteilt.",
   "probes_switch_off": "Alle Sonden ausschalten (Reinigung)",
-  "probes_switch_on": "Alle Sonden wieder einschalten"
+  "probes_switch_on": "Alle Sonden wieder einschalten",
+  "chihiros_needs_reeftank": "Diese Chihiros-Dosierpumpe braucht die ReefTank-Integration, um ihre Köpfe zu unterscheiden.",
+  "chihiros_reeftank_install": "ReefTank installieren (HACS)",
+  "chihiros_reeftank_setup": "Integration hinzufügen",
+  "chihiros_reeftank_no_map": "ReefTank ist geladen, hat diese Pumpe aber noch nicht zugeordnet: ReefTank aktualisieren und neu laden.",
+  "chihiros_reeftank_open": "ReefTank öffnen",
+  "chihiros_manual_dose": "Manuelle Dosierung",
+  "chihiros_manual_dose_text": "Volumen einstellen und „Jetzt dosieren“ drücken: der Kopf dosiert es sofort.",
+  "chihiros_manual_dose_sent": "Manuelle Dosierung an die Pumpe gesendet.",
+  "chihiros_calibration_text": "„Pumpe kalibrieren“ drücken: Home Assistant öffnet eine Reparatur (Glocke oder Einstellungen > System > Reparaturen), die einen Kopf Schritt für Schritt kalibriert. Die Kalibrieraufgabe des Kopfes wird danach von selbst als erledigt markiert.",
+  "chihiros_schedule_text": "Programm bearbeiten und „Zeitplan speichern“ drücken: vorher erreicht nichts die Pumpe. Timer: Zeit und Volumen jeder Dosis; benutzerdefiniert: Zeitfenster, auf die die Tagesdosis verteilt wird.",
+  "chihiros_supplement_text": "Benennen, was dieser Kopf dosiert, und die Größe seines Behälters: Flasche und Füllstand werden daraus gezeichnet."
 }

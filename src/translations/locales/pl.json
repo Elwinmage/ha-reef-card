@@ -821,5 +821,16 @@
   "evo_calibration_text": "EVO kalibruje jeden kanał naraz: wybierz kanał i ilość, włącz kalibrację, a potem wyłącz ją, gdy pompa nadozuje do cylindra miarowego. Zmierzony czas jest pokazany poniżej.",
   "evo_interval_text": "Interwał: liczba dni pomijanych między dwoma dniami dozowania (0: codziennie). Objętość pobrana z butelki jest rozkładana na wszystkie dni.",
   "probes_switch_off": "Wyłącz wszystkie sondy (czyszczenie)",
-  "probes_switch_on": "Włącz ponownie wszystkie sondy"
+  "probes_switch_on": "Włącz ponownie wszystkie sondy",
+  "chihiros_needs_reeftank": "Ta pompa dozująca Chihiros potrzebuje integracji ReefTank, aby rozróżnić głowice.",
+  "chihiros_reeftank_install": "Zainstaluj ReefTank (HACS)",
+  "chihiros_reeftank_setup": "Dodaj integrację",
+  "chihiros_reeftank_no_map": "ReefTank jest załadowany, ale nie zmapował jeszcze tej pompy: zaktualizuj ReefTank i przeładuj go.",
+  "chihiros_reeftank_open": "Otwórz ReefTank",
+  "chihiros_manual_dose": "Dawka ręczna",
+  "chihiros_manual_dose_text": "Ustaw objętość i naciśnij „Dozuj teraz”: głowica od razu ją podaje.",
+  "chihiros_manual_dose_sent": "Dawka ręczna wysłana do pompy.",
+  "chihiros_calibration_text": "Naciśnij „Kalibruj pompę”: Home Assistant otwiera naprawę (dzwonek lub Ustawienia > System > Naprawy), która krok po kroku kalibruje głowicę. Zadanie kalibracji głowicy zostaje potem oznaczone jako wykonane samo.",
+  "chihiros_schedule_text": "Zmień program i naciśnij „Zapisz harmonogram”: wcześniej nic nie trafia do pompy. Timer: godzina i objętość każdej dawki; własny: przedziały, na które rozkładana jest dawka dzienna.",
+  "chihiros_supplement_text": "Nazwij to, co dozuje ta głowica, i podaj pojemność pojemnika: z nich rysowana jest butelka i jej poziom."
 }
