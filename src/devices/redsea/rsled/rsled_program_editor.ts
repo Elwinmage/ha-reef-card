@@ -67,6 +67,7 @@ import {
   wb_to_kelvin_program,
   with_cloud_durations,
 } from "./rsled_program";
+import { capture_pointer } from "../../../utils/pointer";
 
 /**
  * Clouds as the library keeps them: their window and intensity only (the
@@ -1506,11 +1507,7 @@ export class RSLedProgramEditor extends LitElement {
       svg_el.removeEventListener("pointerup", up);
       svg_el.removeEventListener("pointercancel", up);
     };
-    try {
-      svg_el.setPointerCapture(ev.pointerId);
-    } catch {
-      /* not supported (tests) */
-    }
+    capture_pointer(svg_el, ev.pointerId);
     svg_el.addEventListener("pointermove", move);
     svg_el.addEventListener("pointerup", up);
     svg_el.addEventListener("pointercancel", up);

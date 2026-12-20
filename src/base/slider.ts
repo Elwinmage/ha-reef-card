@@ -30,6 +30,7 @@ import style_slider from "./slider.styles";
 import style_animations from "../utils/animations.styles";
 
 import type { BaseElementConfig } from "../types/index";
+import { capture_pointer, release_pointer } from "../utils/pointer";
 
 //----------------------------------------------------------------------------//
 //   Types
@@ -130,7 +131,7 @@ export class Slider extends MyElement {
     ev.preventDefault();
     this._dragging = true;
     const container = ev.currentTarget as HTMLElement;
-    container.setPointerCapture(ev.pointerId);
+    capture_pointer(container, ev.pointerId);
     this._updateFromPointer(ev);
 
     let cleaned = false;
@@ -139,11 +140,7 @@ export class Slider extends MyElement {
       if (cleaned) return;
       cleaned = true;
       this._dragging = false;
-      try {
-        container.releasePointerCapture(ev.pointerId);
-      } catch (_) {
-        /* already released */
-      }
+      release_pointer(container, ev.pointerId);
       container.removeEventListener("pointermove", onMove);
       container.removeEventListener("pointerup", onUp);
       container.removeEventListener("pointercancel", onUp);

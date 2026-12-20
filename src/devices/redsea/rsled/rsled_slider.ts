@@ -32,6 +32,7 @@ import {
   kelvin_rgb,
   rgb_css,
 } from "./rsled_program";
+import { capture_pointer } from "../../../utils/pointer";
 
 export { g2_kelvin };
 
@@ -193,11 +194,7 @@ export class RSLedSlider extends MyElement {
     ev.stopPropagation();
     const target = ev.currentTarget as HTMLElement;
     const rect = target.getBoundingClientRect();
-    try {
-      target.setPointerCapture(ev.pointerId);
-    } catch {
-      /* not supported (tests) */
-    }
+    capture_pointer(target, ev.pointerId);
     const move = (e: PointerEvent) => {
       this._drag_value = this.value_at(e.clientY, rect);
       this.requestUpdate();

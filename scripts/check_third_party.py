@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -108,6 +109,7 @@ class Repo:
                     check=True,
                     capture_output=True,
                     text=True,
+                    env=_git_env(),
                 )
         except (subprocess.CalledProcessError, FileNotFoundError) as err:
             if not (self.path / ".git").exists():
@@ -130,9 +132,26 @@ class Consumer:
     scanned: set[Path] = field(default_factory=set)
 
 
+def _git_env() -> dict[str, str]:
+    """The environment for git commands run on another repository.
+
+    Run by a pre-commit hook, this script inherits what `git commit` exports to
+    its hooks: GIT_INDEX_FILE (the index of the commit being made), GIT_DIR...
+    A `git clone` or `git reset --hard` in a third-party checkout would then
+    write that checkout's tree into the index of our commit, whose objects are
+    not in our repository ("invalid object ... Error building trees"). They are
+    dropped, so that each command only sees the repository it is given.
+    """
+    return {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+
+
 def _git(path: Path, *args: str) -> str:
     return subprocess.run(
-        ["git", "-C", str(path), *args], check=True, capture_output=True, text=True
+        ["git", "-C", str(path), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=_git_env(),
     ).stdout.strip()
 
 

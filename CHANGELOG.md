@@ -56,6 +56,19 @@
 
 ## FIXES
 
+- Dragging in the aquarium editor (decor, lasso, zones, sand line, plants),
+  the sliders and the ReefLed editors no longer breaks when the browser
+  refuses to capture the pointer (a pointer already cancelled or released):
+  `setPointerCapture` throws `NotFoundError` then, which stopped the gesture
+  before it started. jsdom 31.1 does the same, which made 11 editor tests fail
+  in CI. Capture and release now go through `utils/pointer.ts`.
+- `scripts/check_third_party.py` no longer breaks the commit it checks
+  ("invalid object ... for '.github/ISSUE_TEMPLATE/bug_report.yml'", "Error
+  building trees"). Run as a hook, it inherited the `GIT_INDEX_FILE` that
+  `git commit` exports, so cloning or updating a third-party checkout wrote
+  that checkout's files into the index of our commit. Its git commands now run
+  without the `GIT_*` variables.
+
 # v2.10.1
 
 ## MODIFICATIONS

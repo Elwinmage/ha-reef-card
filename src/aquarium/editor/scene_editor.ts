@@ -96,6 +96,7 @@ import DeviceList from "../../utils/common";
 import i18n from "../../translations/myi18n";
 import * as ops from "./ops";
 import style_editor from "./scene_editor.styles";
+import { capture_pointer } from "../../utils/pointer";
 
 type Tab =
   | "aquarium"
@@ -731,12 +732,12 @@ export class ReefAquariumSceneEditor extends LitElement {
     const p = this._point(e);
     if (!p || !this._doc || !this._view_id) return;
     if (this._tool === "lasso" || this._tool === "hotspot_lasso") {
-      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      capture_pointer(e.currentTarget as HTMLElement, e.pointerId);
       this._drag = { type: "lasso", points: [p] };
       return;
     }
     if (this._tool === "hotspot_rect") {
-      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      capture_pointer(e.currentTarget as HTMLElement, e.pointerId);
       this._drag = { type: "rect", from: p, to: p };
       return;
     }
@@ -945,7 +946,7 @@ export class ReefAquariumSceneEditor extends LitElement {
     e.preventDefault();
     this._before_drag = this._doc;
     const stage = this.renderRoot.querySelector(".stage") as HTMLElement | null;
-    stage?.setPointerCapture?.(e.pointerId);
+    capture_pointer(stage, e.pointerId);
     this._drag = drag;
   }
 

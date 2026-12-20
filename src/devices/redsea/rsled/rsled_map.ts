@@ -18,6 +18,7 @@
  */
 
 import { LitElement, css, html, TemplateResult } from "lit";
+import { capture_pointer } from "../../../utils/pointer";
 
 /** Side of a map tile, in pixels. */
 export const TILE = 256;
@@ -260,7 +261,7 @@ export class RSLedTopoMap extends LitElement {
     this._drag = { px: ev.clientX, py: ev.clientY, x: p.x, y: p.y };
     this._moved = false;
     // The map follows the pointer even when it leaves it
-    (ev.currentTarget as HTMLElement | null)?.setPointerCapture?.(ev.pointerId);
+    capture_pointer(ev.currentTarget as HTMLElement | null, ev.pointerId);
   };
 
   private _on_move = (ev: PointerEvent): void => {
