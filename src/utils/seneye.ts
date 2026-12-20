@@ -1,0 +1,278 @@
+/**
+ * Seneye monitors (krisrice1990-alt/seneye, domain `seneye`): entity
+ * resolution and the state of each reading, kept apart from the view so
+ * that they are testable alone.
+ *
+ * The integration gives its entities no translation key and no reef_role:
+ * they are found by the object id Home Assistant derives from their English
+ * name ("Ammonia (NH3)" -> `sensor.<device>_ammonia_nh3`), then, for a
+ * renamed entity, by what the state itself says (device class, unit, name).
+ * `scripts/check_third_party.py` checks the keys and names below against the
+ * integration at each commit and every week.
+ */
+
+import type { HassConfig } from "../types/index";
+import { device_entity_ids } from "./vson_feeder";
+
+/**
+ * The entities the view reads: key of the integration (the end of their
+ * unique id) -> English name (their object id derives from it).
+ */
+// check-third-party: uses temperature, ph, nh3, nh4, o2, light, lux, par, kelvin
+// check-third-party: uses status, slide_days_left, slide_expires, last_reading
+// check-third-party: uses disconnected, out_of_water, wrong_slide, stale_readings
+// check-third-party: uses slide_expired, maintenance_active
+// check-third-party: names-begin
+export const SENEYE_ENTITIES = {
+  temperature: "Temperature",
+  ph: "pH",
+  nh3: "Ammonia (NH3)",
+  nh4: "Ammonium (NH4)",
+  o2: "Oxygen (O2)",
+  light: "Light",
+  lux: "Lux",
+  par: "PAR",
+  kelvin: "Kelvin",
+  status: "Status",
+  slide_days_left: "Slide days left",
+  slide_expires: "Slide expires",
+  last_reading: "Last reading",
+  disconnected: "Disconnected",
+  out_of_water: "Out of water",
+  wrong_slide: "Wrong slide",
+  stale_readings: "Stale readings",
+  slide_expired: "Slide expired",
+  maintenance_active: "Maintenance active",
+} as const;
+// check-third-party: names-end
+
+export type SeneyeKey = keyof typeof SENEYE_ENTITIES;
+export type SeneyeEntities = Partial<Record<SeneyeKey, string>>;
+
+/** Readings drawn on the body of the monitor, in its order. */
+export const BODY_READINGS = ["temperature", "nh3", "ph"] as const;
+/** Readings listed beside it, when the model has them (Reef). */
+export const SIDE_READINGS = [
+  "nh4",
+  "o2",
+  "par",
+  "lux",
+  "kelvin",
+  "light",
+] as const;
+/** Binary sensors (the others are sensors). */
+const BINARY: SeneyeKey[] = [
+  "disconnected",
+  "out_of_water",
+  "wrong_slide",
+  "stale_readings",
+  "slide_expired",
+  "maintenance_active",
+];
+
+/** Catalog parameter of a reading, for its reference band. */
+export const SENEYE_PARAMETERS: Partial<Record<SeneyeKey, string>> = {
+  temperature: "temperature",
+  ph: "ph",
+  nh3: "nh3",
+  nh4: "nh4",
+  o2: "o2",
+};
+
+/**
+ * Readings whose band holds for any water: the others (temperature, pH,
+ * O2) are reef bands, so a freshwater or pond monitor reads its own
+ * `status` for them instead.
+ */
+const ANY_WATER = new Set(["nh3", "nh4"]);
+
+/**
+ * Object id suffix Home Assistant derives from an entity name.
+ * @param name: the English name
+ * @return "_" and the slug ("Ammonia (NH3)" -> "_ammonia_nh3")
+ */
+export function name_suffix(name: string): string {
+  return (
+    "_" +
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+  );
+}
+
+/** Tokens a renamed reading may still carry in its friendly name. */
+const TOKENS: Partial<Record<SeneyeKey, RegExp>> = {
+  nh3: /\bnh3\b/i,
+  nh4: /\bnh4\b/i,
+  o2: /\bo2\b/i,
+  par: /\bpar\b/i,
+  lux: /\blux\b/i,
+  kelvin: /\bkelvin\b/i,
+};
+
+/**
+ * Entities of a Seneye, by key.
+ * @param hass: the hass object
+ * @param device_ids: the hass devices behind the card device
+ * @return the entity id found for each key
+ */
+export function resolve_seneye_entities(
+  hass: HassConfig | undefined,
+  device_ids: string[],
+): SeneyeEntities {
+  const found: SeneyeEntities = {};
+  if (!hass) return found;
+  const ids = device_entity_ids(hass, device_ids);
+  const keys = Object.keys(SENEYE_ENTITIES) as SeneyeKey[];
+  // Longest suffixes first: "_slide_expired" must not take "_expired" ones
+  const by_suffix = keys
+    .map((key) => ({ key, suffix: name_suffix(SENEYE_ENTITIES[key]) }))
+    .sort((a, b) => b.suffix.length - a.suffix.length);
+  const left: string[] = [];
+  for (const entity_id of ids) {
+    const domain = entity_id.split(".")[0];
+    const match = by_suffix.find(
+      ({ key, suffix }) =>
+        entity_id.endsWith(suffix) &&
+        (domain === "binary_sensor") === BINARY.includes(key) &&
+        !found[key],
+    );
+    if (match) found[match.key] = entity_id;
+    else left.push(entity_id);
+  }
+  // Renamed entities: what the state says of itself
+  for (const entity_id of left) {
+    if (!entity_id.startsWith("sensor.")) continue;
+    const attributes = hass.states?.[entity_id]?.attributes ?? {};
+    const name = String(attributes.friendly_name ?? "");
+    let key: SeneyeKey | undefined;
+    if (attributes.device_class === "temperature") key = "temperature";
+    else if (attributes.device_class === "ph") key = "ph";
+    else
+      key = (Object.keys(TOKENS) as SeneyeKey[]).find(
+        (k) => TOKENS[k]?.test(name) ?? false,
+      );
+    if (key && !found[key]) found[key] = entity_id;
+  }
+  return found;
+}
+
+export type Level = "ok" | "warn" | "bad" | "off";
+
+/**
+ * Level of a value against its zones [min, low, high, max]: inside low-high
+ * is ok, inside min-max a warning, outside bad.
+ * @param value: the reading
+ * @param zones: the zones, or null when there are none
+ * @param status: the `status` attribute Seneye sends (0: fine), used
+ *                without zones
+ * @return the level, "off" without a value
+ */
+export function level_of(
+  value: number | null,
+  zones: number[] | null,
+  status?: unknown,
+): Level {
+  if (value === null || !Number.isFinite(value)) return "off";
+  if (zones && zones.length === 4) {
+    const [min, low, high, max] = zones;
+    if (value >= low && value <= high) return "ok";
+    if (value >= min && value <= max) return "warn";
+    return "bad";
+  }
+  const code = Number(status);
+  if (status === undefined || status === null || !Number.isFinite(code))
+    return "ok";
+  return code === 0 ? "ok" : "bad";
+}
+
+/**
+ * Zones a reading is judged by.
+ * @param key: the reading
+ * @param ranges: the reference zones by catalog parameter
+ * @param marine: the monitor is a Reef
+ * @param user: zones set in the card configuration, by reading
+ * @return the zones, or null when the reading has none for this water
+ */
+export function zones_of(
+  key: SeneyeKey,
+  ranges: Record<string, number[]>,
+  marine: boolean,
+  user?: Record<string, unknown>,
+): number[] | null {
+  const own = user?.[key];
+  if (
+    Array.isArray(own) &&
+    own.length === 4 &&
+    own.every((v) => typeof v === "number" && Number.isFinite(v))
+  )
+    return own as number[];
+  const parameter = SENEYE_PARAMETERS[key];
+  if (!parameter || (!marine && !ANY_WATER.has(key))) return null;
+  return ranges[parameter] ?? null;
+}
+
+/**
+ * Where a value sits on its scale, for a gauge.
+ * @param value: the reading
+ * @param zones: [min, low, high, max]
+ * @return 0 (min) to 1 (max), clamped; 0.5 without zones
+ */
+export function gauge_position(
+  value: number | null,
+  zones: number[] | null,
+): number {
+  if (value === null || !zones) return 0.5;
+  const [min, , , max] = zones;
+  if (!(max > min)) return 0.5;
+  return Math.min(1, Math.max(0, (value - min) / (max - min)));
+}
+
+/**
+ * The trend Seneye sends with a reading.
+ * @param attribute: the `trend` attribute
+ * @return 1 rising, -1 falling, 0 steady, null when unknown
+ */
+export function trend_of(attribute: unknown): -1 | 0 | 1 | null {
+  const value = Number(attribute);
+  if (attribute === undefined || attribute === null || !Number.isFinite(value))
+    return null;
+  return value > 0 ? 1 : value < 0 ? -1 : 0;
+}
+
+/** Days of slide life left under which its ring turns orange. */
+export const SLIDE_WARN_DAYS = 7;
+/** Life of a new slide (days), the full ring. */
+export const SLIDE_LIFE_DAYS = 30;
+
+/**
+ * Level of the slide.
+ * @param days: days left, null when unknown
+ * @param expired: the slide expired sensor is on
+ * @param wrong: the wrong slide sensor is on
+ * @return the level
+ */
+export function slide_level(
+  days: number | null,
+  expired: boolean,
+  wrong: boolean,
+): Level {
+  if (expired || wrong) return "bad";
+  if (days === null) return "off";
+  if (days <= 0) return "bad";
+  return days <= SLIDE_WARN_DAYS ? "warn" : "ok";
+}
+
+/** Numeric state of an entity, null when it has none. */
+export function number_state(
+  hass: HassConfig | undefined,
+  entity_id: string | undefined,
+): number | null {
+  if (!hass || !entity_id) return null;
+  const state = hass.states?.[entity_id]?.state;
+  if (state === undefined || state === "unavailable" || state === "unknown")
+    return null;
+  const value = Number(state);
+  return Number.isFinite(value) ? value : null;
+}

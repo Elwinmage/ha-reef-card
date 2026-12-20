@@ -337,6 +337,24 @@ L'ensemble est documenté sur la [page du projet ReefTech](https://elwinmage.git
     <td width="200px"><img src="../../src/img/chihiros/chihiros-doser4.png" width="120"/></td>
   </tr>
   <tr>
+    <td colspan="5"><b>Seneye</b> — via <a href="https://github.com/krisrice1990-alt/seneye">seneye</a> (cloud)</td>
+  </tr>
+  <tr>
+    <td rowspan="3"><a href="seneye.fr.md#moniteurs-seneye">Moniteurs</a></td>
+    <td>Seneye Reef</td><td>✅</td>
+    <td width="200px" rowspan="3"><img src="../../src/img/seneye/seneye.png" width="40"/></td>
+    <td rowspan="3">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:seneye,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:seneye,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>Seneye Home</td><td>✅</td>
+  </tr>
+  <tr>
+    <td>Seneye Pond</td><td>✅</td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ReefTank</b> — via <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
   </tr>
   <tr>
@@ -371,6 +389,7 @@ L'ensemble est documenté sur la [page du projet ReefTech](https://elwinmage.git
 - [Batterie de secours](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/fr/energybackup.fr.md#batterie-de-secours)
 - [Distributeur de nourriture VSON (hacké)](vsonfeeder.fr.md#distributeur-de-nourriture-vson-hacké)
 - [Pompes doseuses Chihiros](chihiros.fr.md#pompes-doseuses-chihiros)
+- [Moniteurs Seneye](seneye.fr.md#moniteurs-seneye)
 - [Vue aquarium](aquarium.fr.md#vue-aquarium)
 - [Alarme commune et suivi des paramètres](alarms-parameters.fr.md#alarme-commune-et-suivi-des-paramètres)
 - [FAQ](#faq)

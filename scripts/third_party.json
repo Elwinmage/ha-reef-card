@@ -43,5 +43,34 @@
         "sibling": "ha-reeftank-component"
       }
     }
+  },
+  "seneye": {
+    "repo": "https://github.com/krisrice1990-alt/seneye",
+    "branch": "main",
+    "sibling": "seneye",
+    "python": [
+      "custom_components/seneye/sensor.py",
+      "custom_components/seneye/binary_sensor.py"
+    ],
+    "consumers": [
+      {
+        "repo": "card",
+        "files": ["src/utils/seneye.ts"],
+        "pattern": "comment",
+        "names": true
+      },
+      {
+        "repo": "reeftank",
+        "files": ["custom_components/reeftank/const.py"],
+        "pattern": "comment"
+      }
+    ],
+    "consumer_repos": {
+      "reeftank": {
+        "repo": "https://github.com/Elwinmage/ha-reeftank-component",
+        "branch": "main",
+        "sibling": "ha-reeftank-component"
+      }
+    }
   }
 }

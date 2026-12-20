@@ -1,0 +1,88 @@
+[← Powrót do strony głównej](README.pl.md)
+
+# Monitory Seneye
+
+Karta rysuje monitory Seneye Reef, Home i Pond takimi, jakie są, z ożywionymi ikonami na przodzie: każda przyjmuje kolor swojego pomiaru, a mała strzałka obok pokazuje trend mierzony przez Seneye (wzrost ↗, spadek ↘, stabilnie ≈).
+
+<!-- capture: seneye-rings -->
+<img src="../img/seneye/rings.png" width="400"/>
+
+## Czego potrzeba
+
+| Integracja                                                                  | Rola                                                                                                                                   |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [seneye](https://github.com/krisrice1990-alt/seneye) (HACS)                 | Odczytuje monitory z chmury Seneye (jedno urządzenie na zbiornik): pomiary, karta pomiarowa, połączenie, konserwacja                   |
+| [ha-reeftank-component](https://github.com/Elwinmage/ha-reeftank-component) | Opcjonalnie: zapisuje NH3, NH4 i O2 monitora jako parametry wody akwarium, w którym jest umieszczony, obok twoich testów (patrz niżej) |
+
+Integracja seneye jest używana bez zmian. Nie nadaje swoim encjom kluczy tłumaczeń: karta znajduje je po nazwach, które nadaje im integracja (`sensor.<zbiornik>_ammonia_nh3`...), a w przypadku encji o zmienionej nazwie po tym, co mówi o sobie (klasa urządzenia, nazwa). `scripts/check_third_party.py` sprawdza te nazwy w integracji przy każdym commicie i co tydzień.
+
+Monitor jest rozpoznawany po domenie (`seneye`); jego model (`Seneye Reef`, `Seneye Home`, `Seneye Pond`) nadaje nazwę widokowi.
+
+## Widok
+
+<!-- capture: seneye-zones -->
+<img src="../img/seneye/seneye_zones.png" width="400"/>
+
+### 1. Zasilanie i chmura
+
+- **⏻**: zielony, dopóki monitor jest połączony, czerwony, gdy Seneye zgłasza rozłączenie.
+- **Wi-Fi**: zielony, dopóki pomiary są świeże, pomarańczowy (z „!”), gdy ostatni ma ponad dwie godziny, czerwony i przekreślony po rozłączeniu.
+
+### 2. Temperatura, NH3 i pH
+
+Każda tarcza przyjmuje kolor swojego pomiaru:
+
+| Kolor        | Znaczenie                                                                    |
+| ------------ | ---------------------------------------------------------------------------- |
+| Zielony      | W zakresie referencyjnym parametru                                           |
+| Pomarańczowy | Poza zakresem, ale jeszcze w strefie dopuszczalnej                           |
+| Czerwony     | Poza strefą dopuszczalną (tarcza miga)                                       |
+| Szary        | Brak wartości: brak karty, karta wygasła lub niewłaściwa, poza wodą, offline |
+
+Zakresy pochodzą z parametrów wody [katalogu ReefTech](https://github.com/Elwinmage/reeftech-catalog), tak samo jak w [karcie parametrów](../en/alarms-parameters.md): NH3 powyżej 0,02 ppm jest poza zakresem w każdej wodzie. Zakresy temperatury i pH dotyczą akwarium rafowego, więc Seneye Home lub Pond odczytuje dla tych dwóch alert, który sam Seneye wysyła z każdym pomiarem (czerwony, gdy go zgłasza). Własne zakresy można ustawić w opcjach (patrz niżej).
+
+Strzałka obok tarczy to trend, który Seneye wylicza z ostatnich pomiarów. Dotknięcie tarczy otwiera jej historię.
+
+### 3. Karta pomiarowa
+
+Pierścień pustoszeje w miarę starzenia się karty (pełny pierścień: 30 dni): pomarańczowy w ostatnich 7 dniach, czerwony i migający po wygaśnięciu lub gdy monitor odczyta niewłaściwą kartę.
+
+### 4. Poza wodą, konserwacja
+
+- **Poza wodą**: monitor robi się niebieski, a na jego przodzie miga przekreślona kropla.
+- **Konserwacja** (alerty wstrzymane na seneye.me): tarcze bledną, z kluczem.
+
+### 5. Obok monitora
+
+Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 i O2 (z kropką ich zakresu), PAR, luksy, temperatura barwowa i światło, każdy z trendem; oraz pozostałe dni karty. Stan monitora wyświetla się jako etykiety obok jego nazwy (rozłączony, nieaktualne pomiary, poza wodą, niewłaściwa lub wygasła karta, konserwacja).
+
+## Opcje
+
+<!-- capture: seneye-gauges -->
+<img src="../img/seneye/gauges.png" width="400"/>
+
+| Opcja           | Wartości                          | Efekt                                                                                                                                        |
+| --------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (domyślnie), `gauges`     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje |
+| `ranges`        | `{pomiar: [min, dół, góra, max]}` | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                     |
+
+Wygląd wybiera się w edytorze karty (_Tarcze_). W YAML:
+
+```yaml
+conf:
+  Seneye Home:
+    devices:
+      <id urządzenia>:
+        display_style: gauges
+        ranges:
+          temperature: [22, 24, 27, 29]
+          ph: [6.5, 6.8, 7.6, 8]
+```
+
+## Parametry wody (ReefTank)
+
+Umieść monitor w widoku swojego akwarium (edytor akwarium): ReefTank połączy wtedy jego NH3, NH4 i O2 z parametrami wody tego akwarium. Każdy parametr pokazuje nowszą wartość z twojego ostatniego testu i pomiaru monitora, więc karta parametrów, alarmy i historia śledzą Seneye bez wpisywania testów. Jego pH można przekazać do nadzoru akwarium jako sondę pH.
+
+## Symulator
+
+[reefbeat-devices-simulator](https://github.com/Elwinmage/reefbeat-devices-simulator#seneye-monitors-cloud) udostępnia konto Seneye z monitorem Reef i Home oraz potrafi odegrać skok amoniaku, wygasłą kartę, rozłączenie lub monitor poza wodą.

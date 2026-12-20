@@ -41,6 +41,16 @@ capture of the whole card, once the rectangles of the device are filled in its
 | --------------------- | --------------------- |
 | `chihiros/doser4.png` | Chihiros dosing pumps |
 
+## seneye
+
+`seneye_zones.png` is drawn with `--device seneye` over `rings.png`.
+
+| File                      | Section         |
+| ------------------------- | --------------- |
+| `seneye/rings.png`        | Seneye monitors |
+| `seneye/seneye_zones.png` | The view        |
+| `seneye/gauges.png`       | Options         |
+
 ## energybackup
 
 `energybackup_zones.png` is drawn with `--device energybackup` over

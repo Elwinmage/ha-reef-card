@@ -5,7 +5,14 @@ The card (and reeftank) find the entities of integrations we do not maintain
 (the two chihiros integrations, TheMicDiet/chihiros-led-control and
 SH1FT-W/chihiros, for the Chihiros dosing pumps) by their
 ``translation_key``: these keys are our ids.
-An upstream release renaming one silently breaks the view. This script:
+An upstream release renaming one silently breaks the view. An integration
+without translation keys (seneye, krisrice1990-alt/seneye) is followed by the
+keys and English names of its entity descriptions, read from its Python
+files (``python`` in ``third_party.json``): Home Assistant derives the object
+ids the card finds them by from those names, so the card also lists them
+between ``check-third-party: names-begin`` and ``names-end`` (``names`` on
+the consumer), and a name that moved upstream is reported (``--update``
+writes the new one). This script:
 
 1. gets each third-party repository (``third_party.json``) at the head of its
    branch: a clone kept in ``.third_party/`` (fetched again each run), or a
@@ -146,6 +153,49 @@ def published_keys(repo_path: Path, strings: str) -> dict[str, dict[str, str]]:
     return out
 
 
+# A description: key="nh3", ... name="Ammonia (NH3)"
+_DESCRIPTION = re.compile(r'key="([a-z0-9_]+)",\s*\n\s*name="([^"]+)"')
+# A class: _attr_name = "Status" ... super().__init__(..., "status")
+_ATTR_NAME = re.compile(r'_attr_name\s*=\s*"([^"]+)"')
+_INIT_KEY = re.compile(r'super\(\)\.__init__\([^)]*?"([a-z0-9_]+)"\s*\)', re.S)
+# A line of the names block of a consumer: nh3: "Ammonia (NH3)",
+_NAME_LINE = re.compile(r'^\s*([a-z0-9_]+):\s*"([^"]*)",?\s*$', re.M)
+
+
+def published_python(repo_path: Path, files: list[str]) -> dict[str, dict[str, str]]:
+    """{platform: {key: English name}} read from the entity descriptions and
+    classes of an integration that has no translation keys."""
+    out: dict[str, dict[str, str]] = {}
+    for name in files:
+        path = repo_path / name
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        keys = out.setdefault(path.stem, {})
+        for key, label in _DESCRIPTION.findall(text):
+            keys[key] = label
+        for block in re.split(r"\nclass ", text)[1:]:
+            label = _ATTR_NAME.search(block)
+            init = _INIT_KEY.search(block)
+            if label and init:
+                keys[init.group(1)] = label.group(1)
+    return {platform: dict(sorted(keys.items())) for platform, keys in sorted(out.items()) if keys}
+
+
+def used_names(files: set[Path]) -> dict[str, tuple[str, Path]]:
+    """{key: (English name, file)} of the names blocks of our files."""
+    found: dict[str, tuple[str, Path]] = {}
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        start = text.find("check-third-party: names-begin")
+        end = text.find("check-third-party: names-end", start)
+        if start < 0 or end < 0:
+            continue
+        for key, label in _NAME_LINE.findall(text[start:end]):
+            found[key] = (label, path)
+    return found
+
+
 def used_keys(consumer: Consumer, root: Path) -> None:
     """Fill ``consumer.keys`` from its files under ``root``."""
     pattern = PATTERNS[consumer.pattern]
@@ -210,13 +260,17 @@ def check(name: str, spec: dict[str, Any], args: argparse.Namespace, local: dict
         print(f"{YELLOW}⚠ {err}: not checked{NC}")
         return (1 if args.strict else 0), None
     assert repo.path is not None
-    published = published_keys(repo.path, spec["strings"])
+    if "python" in spec:
+        published = published_python(repo.path, spec["python"])
+    else:
+        published = published_keys(repo.path, spec["strings"])
     current = flat(published)
     known = flat(lock.get(name, {}).get("keys", {}))
     where = f"{repo.commit[:10] if repo.commit else '?'}{' (offline copy)' if repo.offline else ''}"
     print(f"{BOLD}{name}{NC} {spec['repo']} @ {where}: {len(current)} keys")
 
     consumers = [Consumer(c["repo"], c["files"], c["pattern"]) for c in spec.get("consumers", [])]
+    with_names = {id(consumer) for consumer, c in zip(consumers, spec.get("consumers", [])) if c.get("names")}
     for consumer in consumers:
         if consumer.repo == "card":
             root = CARD_ROOT
@@ -248,6 +302,22 @@ def check(name: str, spec: dict[str, Any], args: argparse.Namespace, local: dict
                 errors += 1
             else:
                 print(f"{RED}✗ {consumer.repo}: {key} no longer exists upstream ({shown}){NC}")
+                errors += 1
+
+    # The names the object ids derive from (integrations without keys)
+    for consumer in consumers:
+        if id(consumer) not in with_names:
+            continue
+        for key, (label, path) in sorted(used_names(consumer.scanned).items()):
+            upstream = current.get(key, (None, None))[1]
+            if upstream is None or upstream == label:
+                continue
+            if args.update:
+                text = path.read_text(encoding="utf-8")
+                path.write_text(text.replace(f'{key}: "{label}"', f'{key}: "{upstream}"'), encoding="utf-8")
+                print(f"{GREEN}✓ {consumer.repo}: name of {key} is now {upstream!r} upstream, updated in {_shown(path)}{NC}")
+            else:
+                print(f"{RED}✗ {consumer.repo}: {key} is named {upstream!r} upstream, not {label!r} (--update applies it){NC}")
                 errors += 1
 
     removed, added, changed = diff(known, current)

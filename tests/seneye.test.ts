@@ -1,0 +1,534 @@
+// Seneye monitors (krisrice1990-alt/seneye): entity resolution, the level of
+// each reading, and the view in both looks (rings, gauges).
+import { afterEach, describe, expect, it } from "vitest";
+
+import { domain_of, resolve_device_model } from "../src/utils/common";
+import { RSDevice } from "../src/devices/device";
+import { KNOWN_DEVICE_DOMAINS } from "../src/utils/constants";
+import {
+  gauge_position,
+  level_of,
+  name_suffix,
+  number_state,
+  resolve_seneye_entities,
+  slide_level,
+  trend_of,
+  zones_of,
+} from "../src/utils/seneye";
+import { DEFAULT_RANGES } from "../src/base/reef_parameters";
+import "../src/devices/index";
+
+// ── Fixture: a Seneye as the integration registers it ───────────────────────
+
+type Over = Partial<{
+  model: string;
+  temp: string;
+  temp_trend: string;
+  nh3: string;
+  ph: string;
+  ph_status: string;
+  slide_days: string;
+  disconnected: string;
+  stale: string;
+  water: string;
+  wrong: string;
+  expired: string;
+  maintenance: string;
+}>;
+
+function make_hass(over: Over = {}) {
+  const model = over.model ?? "Seneye Reef";
+  const device = {
+    id: "dev_sen",
+    identifiers: [["seneye", "acct_100001"]],
+    connections: [],
+    manufacturer: "Seneye",
+    model,
+    name: "Reef",
+    disabled_by: null,
+    primary_config_entry: "ce_sen",
+  };
+  const entities: Record<string, any> = {};
+  const states: Record<string, any> = {};
+  const add = (id: string, state: string, attributes: any = {}) => {
+    entities[id] = { entity_id: id, device_id: "dev_sen" };
+    states[id] = { entity_id: id, state, attributes };
+  };
+  add("sensor.reef_temperature", over.temp ?? "25.6", {
+    device_class: "temperature",
+    unit_of_measurement: "°C",
+    trend: over.temp_trend ?? "1",
+    status: "0",
+  });
+  add("sensor.reef_ph", over.ph ?? "8.18", {
+    trend: "0",
+    status: over.ph_status ?? "0",
+    unit_of_measurement: "pH",
+  });
+  add("sensor.reef_ammonia_nh3", over.nh3 ?? "0.002", {
+    trend: "-1",
+    unit_of_measurement: "mg/L",
+  });
+  add("sensor.reef_ammonium_nh4", "0.02", { unit_of_measurement: "mg/L" });
+  add("sensor.reef_oxygen_o2", "6.7", { unit_of_measurement: "mg/L" });
+  add("sensor.reef_par", "250", { unit_of_measurement: "µmol/s·m²" });
+  add("sensor.reef_status", "Connected");
+  add("sensor.reef_slide_days_left", over.slide_days ?? "21");
+  add("binary_sensor.reef_disconnected", over.disconnected ?? "off");
+  add("binary_sensor.reef_stale_readings", over.stale ?? "off");
+  add("binary_sensor.reef_out_of_water", over.water ?? "off");
+  add("binary_sensor.reef_wrong_slide", over.wrong ?? "off");
+  add("binary_sensor.reef_slide_expired", over.expired ?? "off");
+  add("binary_sensor.reef_maintenance_active", over.maintenance ?? "off");
+  // An entity of another device is ignored
+  entities["sensor.other_ph"] = {
+    entity_id: "sensor.other_ph",
+    device_id: "x",
+  };
+  states["sensor.other_ph"] = { state: "7", attributes: {} };
+  return {
+    states,
+    entities,
+    devices: { dev_sen: device },
+    callService: () => {},
+    language: "en",
+  } as any;
+}
+
+async function mount(hass: any, user_config: any = {}) {
+  const dev = hass.devices.dev_sen;
+  const tag = RSDevice.tag_for_model("seneye", dev.model);
+  const info = {
+    name: "Reef",
+    key: "dev_sen",
+    uid: "acct_100001",
+    elements: [dev],
+  };
+  const el: any = RSDevice.create_device(tag, hass, user_config, info);
+  document.body.appendChild(el);
+  await el.updateComplete;
+  return el;
+}
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+describe("seneye helpers", () => {
+  it("derives the object id suffix of a name", () => {
+    expect(name_suffix("Ammonia (NH3)")).toBe("_ammonia_nh3");
+    expect(name_suffix("Slide days left")).toBe("_slide_days_left");
+  });
+
+  it("finds the entities by name, then by what their state says", () => {
+    const hass = make_hass();
+    const found = resolve_seneye_entities(hass, ["dev_sen"]);
+    expect(found.nh3).toBe("sensor.reef_ammonia_nh3");
+    expect(found.ph).toBe("sensor.reef_ph");
+    expect(found.slide_days_left).toBe("sensor.reef_slide_days_left");
+    expect(found.slide_expired).toBe("binary_sensor.reef_slide_expired");
+    expect(Object.values(found)).not.toContain("sensor.other_ph");
+    // Renamed by the user: found by device class or by its name
+    hass.entities["sensor.tank_heat"] =
+      hass.entities["sensor.reef_temperature"];
+    hass.states["sensor.tank_heat"] = hass.states["sensor.reef_temperature"];
+    delete hass.entities["sensor.reef_temperature"];
+    hass.entities["sensor.free_nh3"] = { device_id: "dev_sen" };
+    hass.states["sensor.free_nh3"] = {
+      state: "0.1",
+      attributes: { friendly_name: "Free NH3" },
+    };
+    delete hass.entities["sensor.reef_ammonia_nh3"];
+    const again = resolve_seneye_entities(hass, ["dev_sen"]);
+    expect(again.temperature).toBe("sensor.tank_heat");
+    expect(again.nh3).toBe("sensor.free_nh3");
+    expect(resolve_seneye_entities(undefined, ["dev_sen"])).toEqual({});
+  });
+
+  it("grades a value by its zones, else by Seneye's status", () => {
+    const zones = [23, 24, 27, 28];
+    expect(level_of(25, zones)).toBe("ok");
+    expect(level_of(27.5, zones)).toBe("warn");
+    expect(level_of(29, zones)).toBe("bad");
+    expect(level_of(null, zones)).toBe("off");
+    expect(level_of(7.1, null, "0")).toBe("ok");
+    expect(level_of(7.1, null, "1")).toBe("bad");
+    expect(level_of(7.1, null)).toBe("ok");
+  });
+
+  it("uses reef bands on a Reef only, and the user's first", () => {
+    expect(zones_of("ph", DEFAULT_RANGES, true)).toEqual(DEFAULT_RANGES.ph);
+    expect(zones_of("ph", DEFAULT_RANGES, false)).toBeNull();
+    // Ammonia is toxic in any water
+    expect(zones_of("nh3", DEFAULT_RANGES, false)).toEqual(DEFAULT_RANGES.nh3);
+    expect(
+      zones_of("ph", DEFAULT_RANGES, false, { ph: [6, 6.5, 7.5, 8] }),
+    ).toEqual([6, 6.5, 7.5, 8]);
+    expect(zones_of("ph", DEFAULT_RANGES, true, { ph: [1, 2] })).toEqual(
+      DEFAULT_RANGES.ph,
+    );
+    expect(zones_of("par", DEFAULT_RANGES, true)).toBeNull();
+  });
+
+  it("reads trends, gauges, slide levels and numbers", () => {
+    expect(trend_of("1")).toBe(1);
+    expect(trend_of("-3")).toBe(-1);
+    expect(trend_of("0")).toBe(0);
+    expect(trend_of(undefined)).toBeNull();
+    expect(trend_of("x")).toBeNull();
+    expect(gauge_position(25.5, [23, 24, 27, 28])).toBe(0.5);
+    expect(gauge_position(40, [23, 24, 27, 28])).toBe(1);
+    expect(gauge_position(null, [23, 24, 27, 28])).toBe(0.5);
+    expect(gauge_position(1, [1, 1, 1, 1])).toBe(0.5);
+    expect(slide_level(20, false, false)).toBe("ok");
+    expect(slide_level(3, false, false)).toBe("warn");
+    expect(slide_level(0, false, false)).toBe("bad");
+    expect(slide_level(20, true, false)).toBe("bad");
+    expect(slide_level(20, false, true)).toBe("bad");
+    expect(slide_level(null, false, false)).toBe("off");
+    const hass = make_hass({ nh3: "unavailable" });
+    expect(number_state(hass, "sensor.reef_ammonia_nh3")).toBeNull();
+    expect(number_state(hass, "sensor.reef_ph")).toBe(8.18);
+    expect(number_state(hass, undefined)).toBeNull();
+    expect(number_state(undefined, "sensor.reef_ph")).toBeNull();
+  });
+});
+
+// ── Device detection ────────────────────────────────────────────────────────
+
+describe("seneye device detection", () => {
+  it("is recognised by its domain and named by its model", () => {
+    const hass = make_hass();
+    const dev = hass.devices.dev_sen;
+    expect(domain_of(dev.identifiers, dev)).toBe("seneye");
+    expect(KNOWN_DEVICE_DOMAINS.seneye?.tag_prefix).toBe("seneye");
+    expect(
+      resolve_device_model(
+        hass,
+        { name: "x", elements: [dev] } as any,
+        "seneye",
+        "Seneye Reef",
+      ),
+    ).toBe("Seneye Reef");
+    for (const model of ["Seneye Reef", "Seneye Home", "Seneye Pond"])
+      expect(
+        customElements.get(RSDevice.tag_for_model("seneye", model)),
+      ).toBeTruthy();
+  });
+});
+
+// ── View ────────────────────────────────────────────────────────────────────
+
+describe("Seneye view", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("draws rings coloured by level, with the trends", async () => {
+    const el = await mount(make_hass({ temp: "27.5" }));
+    const root = el.shadowRoot;
+    expect(el.style_of()).toBe("rings");
+    expect(el.is_on()).toBe(true);
+    expect(root.querySelector(".sn-img").getAttribute("src")).toContain(
+      "seneye",
+    );
+    expect(root.querySelector(".dial-temperature").className).toContain(
+      "level-warn",
+    );
+    expect(root.querySelector(".dial-nh3").className).toContain("level-ok");
+    expect(root.querySelector(".dial-ph").className).toContain("level-ok");
+    expect(root.querySelector(".dial-temperature .trend-1")).not.toBeNull();
+    expect(root.querySelector(".dial-nh3 .trend--1")).not.toBeNull();
+    expect(root.querySelector(".dial-ph .trend-0")).not.toBeNull();
+    expect(root.querySelector(".dial-slide").className).toContain("level-ok");
+    // Reef extras beside the face
+    expect(root.querySelector(".row-nh4")).not.toBeNull();
+    expect(root.querySelector(".row-o2 .sn-dot.lv-ok")).not.toBeNull();
+    expect(root.querySelector(".row-par")).not.toBeNull();
+    expect(root.querySelector(".row-lux")).toBeNull();
+    expect(root.querySelector(".row-slide").textContent).toContain("21");
+    expect(root.querySelectorAll(".sn-chip")).toHaveLength(0);
+  });
+
+  it("shows an ammonia alert, an expiring slide and no value as grey", async () => {
+    const el = await mount(
+      make_hass({ nh3: "0.08", slide_days: "3", ph: "unavailable" }),
+    );
+    const root = el.shadowRoot;
+    expect(root.querySelector(".dial-nh3").className).toContain("level-bad");
+    expect(root.querySelector(".dial-nh3").className).toContain("blink-slow");
+    expect(root.querySelector(".dial-slide").className).toContain("level-warn");
+    expect(root.querySelector(".dial-ph").className).toContain("level-off");
+    expect(root.querySelector(".dial-ph .sn-trend")).toBeNull();
+  });
+
+  it("draws gauges when the option says so", async () => {
+    const hass = make_hass();
+    const conf = {
+      conf: {
+        "Seneye Reef": {
+          devices: { acct_100001: { display_style: "gauges" } },
+        },
+      },
+    };
+    const el = await mount(hass, conf);
+    const root = el.shadowRoot;
+    expect(el.style_of()).toBe("gauges");
+    expect(root.querySelector(".dial-temperature.gauges")).not.toBeNull();
+    expect(
+      root.querySelectorAll(".dial-temperature path").length,
+    ).toBeGreaterThan(2);
+    expect(root.querySelector(".dial-temperature .sn-needle")).not.toBeNull();
+    expect(
+      root.querySelector(".dial-temperature .sn-label").textContent,
+    ).toContain("25.6");
+    expect(root.querySelector(".dial-nh3 .sn-label").textContent).toContain(
+      ".002",
+    );
+    expect(root.querySelector(".dial-slide .sn-label").textContent).toContain(
+      "21",
+    );
+    // The trends are there too
+    expect(root.querySelector(".dial-temperature .trend-1")).not.toBeNull();
+  });
+
+  it("reads Seneye's status for the pH of a freshwater monitor", async () => {
+    const el = await mount(
+      make_hass({ model: "Seneye Home", ph: "7.1", ph_status: "1" }),
+    );
+    expect(el.config_model()).toBe("Seneye Home");
+    expect(el.shadowRoot.querySelector(".dial-ph").className).toContain(
+      "level-bad",
+    );
+    const ok = await mount(make_hass({ model: "Seneye Home", ph: "7.1" }));
+    expect(ok.shadowRoot.querySelector(".dial-ph").className).toContain(
+      "level-ok",
+    );
+  });
+
+  it("says when the monitor is disconnected, out of water or in maintenance", async () => {
+    const el = await mount(
+      make_hass({
+        disconnected: "on",
+        water: "on",
+        maintenance: "on",
+        wrong: "on",
+      }),
+    );
+    const root = el.shadowRoot;
+    expect(el.is_on()).toBe(false);
+    expect(root.querySelector(".sn-power.lv-bad")).not.toBeNull();
+    expect(root.querySelector(".sn-cloud ha-icon").getAttribute("icon")).toBe(
+      "mdi:wifi-off",
+    );
+    expect(root.querySelector(".sn-pic.water")).not.toBeNull();
+    expect(root.querySelector(".sn-alert")).not.toBeNull();
+    expect(root.querySelector(".dial-slide").className).toContain("level-bad");
+    const chips = [...root.querySelectorAll(".sn-chip")].map(
+      (c: any) => c.className,
+    );
+    expect(chips.join(" ")).toContain("chip-disconnected");
+    expect(chips.join(" ")).toContain("chip-out_of_water");
+    expect(chips.join(" ")).toContain("chip-wrong_slide");
+    expect(chips.join(" ")).toContain("chip-maintenance_active");
+
+    const stale = await mount(
+      make_hass({ stale: "on", expired: "on", maintenance: "on" }),
+    );
+    const r2 = stale.shadowRoot;
+    expect(r2.querySelector(".sn-cloud.lv-warn")).not.toBeNull();
+    expect(r2.querySelector(".chip-slide_expired")).not.toBeNull();
+    expect(r2.querySelector(".sn-maint")).not.toBeNull();
+  });
+
+  it("opens the more-info of a reading", async () => {
+    const el = await mount(make_hass());
+    let opened = "";
+    el.addEventListener(
+      "hass-more-info",
+      (e: any) => (opened = e.detail.entityId),
+    );
+    el.shadowRoot.querySelector(".dial-nh3").click();
+    expect(opened).toBe("sensor.reef_ammonia_nh3");
+    el.shadowRoot.querySelector(".row-o2").click();
+    expect(opened).toBe("sensor.reef_oxygen_o2");
+    el.shadowRoot.querySelector(".row-slide").click();
+    expect(opened).toBe("sensor.reef_slide_days_left");
+  });
+
+  it("falls back to the slide expiry date", async () => {
+    const hass = make_hass();
+    delete hass.entities["sensor.reef_slide_days_left"];
+    const in10 = new Date(Date.now() + 10.5 * 86400000).toISOString();
+    hass.entities["sensor.reef_slide_expires"] = { device_id: "dev_sen" };
+    hass.states["sensor.reef_slide_expires"] = { state: in10, attributes: {} };
+    const el = await mount(hass);
+    expect(el.slide_days()).toBe(10);
+  });
+
+  it("offers the choice of look in its editor", async () => {
+    const hass = make_hass();
+    const el: any = await mount(hass);
+    el.isEditorMode = true;
+    let changed: any = null;
+    el.addEventListener(
+      "config-changed",
+      (e: any) => (changed = e.detail.config),
+    );
+    el.requestUpdate();
+    await el.updateComplete;
+    // A new hass while editing changes nothing of the view
+    el.hass = hass;
+    const select = el.shadowRoot.querySelector("#display_style");
+    expect(select).not.toBeNull();
+    expect(select.querySelectorAll("option")).toHaveLength(2);
+    select.value = "gauges";
+    select.dispatchEvent(new Event("change"));
+    expect(changed.conf["Seneye Reef"].devices.acct_100001.display_style).toBe(
+      "gauges",
+    );
+  });
+});
+
+// ── Remaining paths ─────────────────────────────────────────────────────────
+
+describe("Seneye corner cases", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("redraws on a new state and once the catalog bands arrive", async () => {
+    const hass = make_hass();
+    let asked = 0;
+    hass.callWS = async () => {
+      asked++;
+      return {
+        data: {
+          items: {
+            nh3: {
+              unit: "ppm",
+              range: { min: 0, low: 0, high: 0.001, max: 0.004 },
+            },
+          },
+        },
+      };
+    };
+    const el = await mount(hass);
+    await new Promise((r) => setTimeout(r, 0));
+    await el.updateComplete;
+    expect(asked).toBe(1);
+    // nh3 0.002 is now above the band from the catalog
+    expect(el.shadowRoot.querySelector(".dial-nh3").className).toContain(
+      "level-warn",
+    );
+    const next = { ...hass, states: { ...hass.states } };
+    next.states["sensor.reef_ammonia_nh3"] = {
+      ...hass.states["sensor.reef_ammonia_nh3"],
+      state: "0.01",
+    };
+    el.hass = next;
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector(".dial-nh3").className).toContain(
+      "level-bad",
+    );
+    // The same states again: nothing to redraw
+    el.hass = next;
+    el._populate_entities();
+    await el.updateComplete;
+    // Put the built-in band back for the other tests
+    const { DEFAULT_RANGES: ranges } =
+      await import("../src/base/reef_parameters");
+    ranges.nh3 = [0, 0, 0.02, 0.05];
+  });
+
+  it("draws gauges without a band, and without values or slide", async () => {
+    const hass = make_hass({ model: "Seneye Pond", temp: "unavailable" });
+    for (const id of [
+      "sensor.reef_slide_days_left",
+      "sensor.reef_ammonia_nh3",
+    ]) {
+      delete hass.entities[id];
+    }
+    const conf = {
+      conf: {
+        "Seneye Pond": {
+          devices: { acct_100001: { display_style: "gauges" } },
+        },
+      },
+    };
+    const el = await mount(hass, conf);
+    const root = el.shadowRoot;
+    // pH of a pond: no band, a track of Seneye's level, the needle in the middle
+    expect(root.querySelector(".dial-ph path.lv-ok")).not.toBeNull();
+    expect(root.querySelector(".dial-ph .sn-needle")).not.toBeNull();
+    // No temperature: a dash, no needle
+    expect(
+      root.querySelector(".dial-temperature .sn-label").textContent,
+    ).toContain("—");
+    expect(root.querySelector(".dial-temperature .sn-needle")).toBeNull();
+    // No NH3 entity: its symbol, and a click does nothing
+    expect(root.querySelector(".dial-nh3 .sn-label").textContent).toContain(
+      "NH",
+    );
+    root.querySelector(".dial-nh3").click();
+    expect(el.slide_days()).toBeNull();
+    expect(root.querySelector(".dial-slide .sn-label").textContent).toContain(
+      "—",
+    );
+    expect(root.querySelector(".row-slide").textContent).toContain("—");
+    const rings = await mount(make_hass({ slide_days: "unknown" }));
+    expect(rings.shadowRoot.querySelector(".dial-slide").className).toContain(
+      "level-off",
+    );
+  });
+
+  it("opens the more-info of the face icons, the slide and the chips", async () => {
+    const el = await mount(make_hass({ water: "on" }));
+    const opened: string[] = [];
+    el.addEventListener("hass-more-info", (e: any) =>
+      opened.push(e.detail.entityId),
+    );
+    const root = el.shadowRoot;
+    root.querySelector(".sn-power").click();
+    root.querySelector(".sn-cloud").click();
+    root.querySelector(".dial-slide").click();
+    root.querySelector(".chip-out_of_water").click();
+    expect(opened).toEqual([
+      "sensor.reef_status",
+      "sensor.reef_slide_days_left",
+      "binary_sensor.reef_out_of_water",
+    ]);
+  });
+
+  it("finds renamed pH sensors and leaves the other domains", () => {
+    const hass = make_hass();
+    hass.entities["sensor.acid"] = { device_id: "dev_sen" };
+    hass.states["sensor.acid"] = {
+      state: "8",
+      attributes: { device_class: "ph" },
+    };
+    delete hass.entities["sensor.reef_ph"];
+    hass.entities["switch.reef_x"] = { device_id: "dev_sen" };
+    hass.entities["sensor.reef_mystery"] = { device_id: "dev_sen" };
+    const found = resolve_seneye_entities(hass, ["dev_sen"]);
+    expect(found.ph).toBe("sensor.acid");
+    expect(Object.values(found)).not.toContain("switch.reef_x");
+    expect(Object.values(found)).not.toContain("sensor.reef_mystery");
+    expect(
+      number_state(
+        { states: { "sensor.a": { state: "abc" } } } as any,
+        "sensor.a",
+      ),
+    ).toBeNull();
+    expect(zones_of("nh4", {}, true)).toBeNull();
+  });
+
+  it("is drawn greyed when disabled in Home Assistant", async () => {
+    const hass = make_hass();
+    hass.devices.dev_sen.disabled_by = "user";
+    const el = await mount(hass);
+    expect(el.shadowRoot.querySelector(".sn-root.disabled")).not.toBeNull();
+    el.isEditorMode = true;
+    el.requestUpdate();
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelector("#display_style")).toBeNull();
+  });
+});

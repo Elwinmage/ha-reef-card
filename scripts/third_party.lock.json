@@ -175,5 +175,37 @@
         "sun_latest": "Sun cycle latest off"
       }
     }
+  },
+  "seneye": {
+    "repo": "https://github.com/krisrice1990-alt/seneye",
+    "branch": "main",
+    "commit": "2620f44157db678e10a997996f6f4909ab12785a",
+    "keys": {
+      "binary_sensor": {
+        "disconnected": "Disconnected",
+        "maintenance_active": "Maintenance active",
+        "out_of_water": "Out of water",
+        "slide_expired": "Slide expired",
+        "stale_readings": "Stale readings",
+        "wrong_slide": "Wrong slide"
+      },
+      "sensor": {
+        "kelvin": "Kelvin",
+        "last_reading": "Last reading",
+        "light": "Light",
+        "lux": "Lux",
+        "maintenance_ends": "Maintenance ends",
+        "nh3": "Ammonia (NH3)",
+        "nh4": "Ammonium (NH4)",
+        "o2": "Oxygen (O2)",
+        "par": "PAR",
+        "ph": "pH",
+        "slide_days_left": "Slide days left",
+        "slide_expires": "Slide expires",
+        "slide_serial": "Slide serial",
+        "status": "Status",
+        "temperature": "Temperature"
+      }
+    }
   }
 }

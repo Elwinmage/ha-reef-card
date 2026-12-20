@@ -2,6 +2,30 @@
 
 ## MODIFICATIONS
 
+### Seneye monitors (#136)
+
+- New view for the Seneye Reef, Home and Pond monitors, read through the
+  [seneye](https://github.com/krisrice1990-alt/seneye) integration, used as
+  it is. The monitor is drawn without its printed icons, which the view puts
+  back coloured by their reading: temperature, NH3 and pH (green in the band
+  of the parameter, orange outside it, red beyond the acceptable range, grey
+  without a value), each with the trend Seneye measures (↗, ↘, ≈); the slide
+  life as a ring; power and cloud (disconnected, stale readings). Out of the
+  water and maintenance are shown on the monitor; NH4, O2 and the light
+  readings of a Reef are listed beside it.
+- Two looks, chosen in the editor (`display_style`): `rings` and `gauges`
+  (each dial a gauge of the range, the value in the middle). The bands are
+  those of the parameters catalog (new `nh3`, `nh4`, `o2` there and in the
+  built-in tables); a Home or Pond monitor reads Seneye's own alert for its
+  temperature and pH, reef bands not applying. `ranges` overrides them.
+- The integration has no translation keys: its entities are found by the
+  object ids derived from their names, then by device class or name.
+  `scripts/check_third_party.py` now also follows an integration by the keys
+  and names of its Python entity descriptions (`python` in
+  `third_party.json`) and checks the names the card lists (`names` on the
+  consumer, `--update` writes a new one).
+- The `mg_l` unit of the parameters catalog now shows as mg/L (O2).
+
 ### Chihiros dosing pumps (#135)
 
 - New views for the Chihiros dosing pumps (2 and 4 heads), driven by either

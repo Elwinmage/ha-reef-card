@@ -63,6 +63,7 @@ import {
 import { EnergyBackup } from "./reefbeat/energybackup";
 import { VSONFeeder } from "./esphome/vsonfeeder";
 import { VSONCloudFeeder } from "./vson";
+import { Seneye } from "./seneye";
 import {
   ChihirosDoser2,
   ChihirosDoser4,
@@ -199,6 +200,14 @@ if (!customElements.get("chihiros-dosingpump"))
   customElements.define("chihiros-dosingpump", ChihirosNeedsReeftank);
 if (!customElements.get("chihiros-dose-head"))
   customElements.define("chihiros-dose-head", ChihirosHead);
+// Seneye monitors (seneye integration): Home, Pond and Reef share one view,
+// named by the HA model ("Seneye Reef" -> "seneye-seneyereef")
+if (!customElements.get("seneye-seneyereef"))
+  customElements.define("seneye-seneyereef", Seneye);
+if (!customElements.get("seneye-seneyehome"))
+  customElements.define("seneye-seneyehome", class extends Seneye {});
+if (!customElements.get("seneye-seneyepond"))
+  customElements.define("seneye-seneyepond", class extends Seneye {});
 if (!customElements.get("esphome-vsonfeeder"))
   customElements.define("esphome-vsonfeeder", VSONFeeder);
 // ha-vson-component (cloud): both family models map to the same view.
@@ -273,3 +282,4 @@ export {
   ChihirosNeedsReeftank,
 } from "./chihiros/doser";
 export { VSONCloudFeeder } from "./vson";
+export { Seneye } from "./seneye";

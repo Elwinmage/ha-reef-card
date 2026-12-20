@@ -15,7 +15,7 @@ import type { Chemistry } from "../base/reef_parameters";
 const UNITS: Record<string, string> = {
   dkh: "dKH",
   ppm: "ppm",
-  mg_l: "ppm",
+  mg_l: "mg/L",
   ppb: "ppb",
   ppt: "ppt",
   celsius: "°C",

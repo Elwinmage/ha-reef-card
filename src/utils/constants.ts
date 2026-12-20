@@ -290,6 +290,13 @@ export const KNOWN_DEVICE_DOMAINS: Record<string, KnownDeviceDomain> = {
       },
     },
   },
+  // seneye (krisrice1990-alt/seneye, cloud): one device per tank, carrying a
+  // ("seneye", <account>_<id>) identifier, so recognised by domain; the
+  // model ("Seneye Reef", "Seneye Home", "Seneye Pond") names the view.
+  // One config entry covers the whole account: never grouped by it.
+  seneye: {
+    tag_prefix: "seneye",
+  },
   // ha-vson-component (cloud). Devices carry a ("vson_cloud", <id>)
   // identifier, so they are recognised by domain; the model
   // ("WP8621"/"WP8621A") names the view directly (see VSON_CLOUD_MODELS).

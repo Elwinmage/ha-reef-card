@@ -344,6 +344,24 @@ All of them are documented together on the [ReefTech project page](https://elwin
     <td width="200px"><img src="src/img/chihiros/chihiros-doser4.png" width="120"/></td>
   </tr>
   <tr>
+    <td colspan="5"><b>Seneye</b> — through <a href="https://github.com/krisrice1990-alt/seneye">seneye</a> (cloud)</td>
+  </tr>
+  <tr>
+    <td rowspan="3"><a href="doc/en/seneye.md#seneye-monitors">Monitors</a></td>
+    <td>Seneye Reef</td><td>✅</td>
+    <td width="200px" rowspan="3"><img src="src/img/seneye/seneye.png" width="40"/></td>
+    <td rowspan="3">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:seneye,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:seneye,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>Seneye Home</td><td>✅</td>
+  </tr>
+  <tr>
+    <td>Seneye Pond</td><td>✅</td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ReefTank</b> — through <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
   </tr>
   <tr>
@@ -378,6 +396,7 @@ All of them are documented together on the [ReefTech project page](https://elwin
 - [Energy backup](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/energybackup.md#energy-backup)
 - [Fish feeder VSON (hacked)](doc/en/vsonfeeder.md#fish-feeder-vson-hacked)
 - [Chihiros dosing pumps](doc/en/chihiros.md#chihiros-dosing-pumps)
+- [Seneye monitors](doc/en/seneye.md#seneye-monitors)
 - [Aquarium view](doc/en/aquarium.md#aquarium-view)
 - [Common alarm and water parameters](doc/en/alarms-parameters.md#common-alarm-and-water-parameters)
 - [FAQ](https://github.com/Elwinmage/ha-reef-card/#faq)

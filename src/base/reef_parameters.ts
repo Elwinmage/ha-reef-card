@@ -72,12 +72,16 @@ export const DEFAULT_RANGES: Record<string, number[]> = {
   mg: [1150, 1250, 1400, 1550],
   k: [340, 380, 420, 460],
   sr: [4, 8, 10, 14],
+  nh3: [0, 0, 0.02, 0.05],
+  nh4: [0, 0, 0.1, 0.25],
   no2: [0, 0, 0.05, 0.1],
   no3: [0.5, 2, 10, 25],
   po4: [0.01, 0.03, 0.1, 0.2],
   // ppb
   i: [40, 50, 80, 120],
   fe: [2, 5, 20, 50],
+  // mg/L
+  o2: [5, 6, 9, 10],
   // ppt / °C / pH / mV
   salinity: [33, 34, 35.5, 36.5],
   temperature: [23, 24, 27, 28],
@@ -108,9 +112,12 @@ export const CHEMISTRIES: Record<string, Chemistry> = {
   sr: { unit: "ppm" },
   i: { unit: "ppb" },
   fe: { unit: "ppb" },
+  nh3: { unit: "ppm" },
+  nh4: { unit: "ppm" },
   no2: { unit: "ppm" },
   no3: { unit: "ppm" },
   po4: { unit: "ppm" },
+  o2: { unit: "mg/L" },
 };
 
 /** Page-wide: the catalog is asked once, whatever the number of cards. */

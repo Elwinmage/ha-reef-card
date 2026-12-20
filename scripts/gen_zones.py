@@ -119,6 +119,10 @@ ZONE_SETS = {
         # 5 pumps: above and below the aquarium
         [(270, 68, 500, 172), (270, 298, 500, 414)],
     ],
+    # Seneye monitor: to measure on the first capture (rings.png). Zones:
+    # 1 power and cloud, 2 temperature/NH3/pH dials, 3 slide, 4 out of the
+    # water / maintenance, 5 the panel beside the monitor
+    "seneye": [],
 }
 DEFAULT_DEVICE = "rsrun"
 
