@@ -227,6 +227,38 @@ Aquí está la lista de imágenes de suplementos compatibles, agrupadas por marc
 </details>
 
 <details>
+<summary><b>LCA &nbsp; <sup>25/25 🖼️</sup></b></summary>
+
+<table>
+<tr><td>✅</td><td>Advanced Red</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-advanced-red/image.webp'/></td></tr>
+<tr><td>✅</td><td>All-in-One Premium</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-all-in-one-premium/image.webp'/></td></tr>
+<tr><td>✅</td><td>All-in-One Premium+</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-all-in-one-premium-plus/image.webp'/></td></tr>
+<tr><td>✅</td><td>All-in-One Shrimp Safe</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-all-in-one-shrimp-safe/image.webp'/></td></tr>
+<tr><td>✅</td><td>Biostim</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-biostim/image.webp'/></td></tr>
+<tr><td>✅</td><td>Carbon Plus</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-carbon-plus/image.webp'/></td></tr>
+<tr><td>✅</td><td>GH Booster Planted</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-gh-booster-planted/image.webp'/></td></tr>
+<tr><td>✅</td><td>Iron DTPA</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-iron-dtpa/image.webp'/></td></tr>
+<tr><td>✅</td><td>KH Booster</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-kh-booster/image.webp'/></td></tr>
+<tr><td>✅</td><td>Low Tech Complete</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-low-tech-complete/image.webp'/></td></tr>
+<tr><td>✅</td><td>Macro Mix NPK</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-macro-mix-npk/image.webp'/></td></tr>
+<tr><td>✅</td><td>Micro Mix Premium</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-micro-mix-premium/image.webp'/></td></tr>
+<tr><td>✅</td><td>Micro Mix Shrimp Safe</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-micro-mix-shrimp-safe/image.webp'/></td></tr>
+<tr><td>✅</td><td>NP Free</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-np-free/image.webp'/></td></tr>
+<tr><td>✅</td><td>Nitrogen</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-nitrogen/image.webp'/></td></tr>
+<tr><td>✅</td><td>PPS Pro</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-pps-pro/image.webp'/></td></tr>
+<tr><td>✅</td><td>Pest Protect</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-pest-protect/image.webp'/></td></tr>
+<tr><td>✅</td><td>Phosphorus</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-phosphorus/image.webp'/></td></tr>
+<tr><td>✅</td><td>Potassium</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-potassium/image.webp'/></td></tr>
+<tr><td>✅</td><td>Purify</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-purify/image.webp'/></td></tr>
+<tr><td>✅</td><td>Purify + Protect</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-purify-protect/image.webp'/></td></tr>
+<tr><td>✅</td><td>Purify Plus</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-purify-plus/image.webp'/></td></tr>
+<tr><td>✅</td><td>Shrimp Mineral Premium</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-shrimp-mineral-premium/image.webp'/></td></tr>
+<tr><td>✅</td><td>Shrimp Vitality</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-shrimp-vitality/image.webp'/></td></tr>
+<tr><td>✅</td><td>Tannin Plus</td><td><img style='width:20%;' src='https://raw.githubusercontent.com/Elwinmage/reeftech-catalog/main/supplements/items/lca-tannin-plus/image.webp'/></td></tr>
+</table>
+</details>
+
+<details>
 <summary><b>Quantum &nbsp; <sup>7/7 🖼️</sup></b></summary>
 
 <table>

@@ -31,6 +31,11 @@ import {
   rgbToHex,
   hexToRgb,
 } from "../../../utils/common";
+import {
+  CHIHIROS_DOSER2_MODEL,
+  CHIHIROS_DOSER4_MODEL,
+  VSON_FEEDER_MODEL,
+} from "../../../utils/constants";
 
 import {
   HUB_LEVELS,
@@ -70,6 +75,16 @@ const SUB_DEVICE_ICONS: Record<string, string> = {
   "DC Runner": "redsea:pump",
   "DC Skimmer": "redsea:skimmer",
   SmartDrift: "redsea:gyre",
+  // Third party dosing pumps borrow the ReefDose drawings, by head count
+  "Reefdoser EVO 1": "redsea:rsdose2",
+  "Reefdoser EVO 3": "redsea:rsdose4",
+  "Reefdoser EVO 5": "redsea:rsdose4",
+  [CHIHIROS_DOSER2_MODEL]: "redsea:rsdose2",
+  [CHIHIROS_DOSER4_MODEL]: "redsea:rsdose4",
+  // A Seneye is a monitor, as the ReefControl is
+  "Seneye Reef": "redsea:control",
+  "Seneye Home": "redsea:control",
+  "Seneye Pond": "redsea:control",
 };
 
 /** Plug icons shown for anything with no drawing of its own. */
@@ -114,6 +129,56 @@ const SUB_DEVICE_IMAGES: Record<string, URL> = {
   ),
   SmartDrift: new URL(
     "../../../img/redsea/RSPOWER/subdevices/am-ecodrift.png",
+    import.meta.url,
+  ),
+  "Reefdoser EVO 1": new URL(
+    "../../../img/redsea/RSPOWER/subdevices/am-evodoser1.png",
+    import.meta.url,
+  ),
+  "Reefdoser EVO 3": new URL(
+    "../../../img/redsea/RSPOWER/subdevices/am-evodoser3.png",
+    import.meta.url,
+  ),
+  "Reefdoser EVO 5": new URL(
+    "../../../img/redsea/RSPOWER/subdevices/am-evodoser5.png",
+    import.meta.url,
+  ),
+  // Chihiros pumps are keyed by the model resolved from their head count
+  // (reeftank); a pump reeftank does not drive keeps its raw model and gets
+  // no picture.
+  [CHIHIROS_DOSER2_MODEL]: new URL(
+    "../../../img/redsea/RSPOWER/subdevices/chihiros-doser2.png",
+    import.meta.url,
+  ),
+  [CHIHIROS_DOSER4_MODEL]: new URL(
+    "../../../img/redsea/RSPOWER/subdevices/chihiros-doser4.png",
+    import.meta.url,
+  ),
+  // The three Seneye models look the same
+  "Seneye Reef": new URL(
+    "../../../img/redsea/RSPOWER/subdevices/seneye.png",
+    import.meta.url,
+  ),
+  "Seneye Home": new URL(
+    "../../../img/redsea/RSPOWER/subdevices/seneye.png",
+    import.meta.url,
+  ),
+  "Seneye Pond": new URL(
+    "../../../img/redsea/RSPOWER/subdevices/seneye.png",
+    import.meta.url,
+  ),
+  // VSON fish feeder: ESPHome firmware (resolved from its project name) and
+  // ha-vson-component cloud models
+  [VSON_FEEDER_MODEL]: new URL(
+    "../../../img/redsea/RSPOWER/subdevices/vson-feeder.png",
+    import.meta.url,
+  ),
+  WP8621: new URL(
+    "../../../img/redsea/RSPOWER/subdevices/vson-feeder.png",
+    import.meta.url,
+  ),
+  WP8621A: new URL(
+    "../../../img/redsea/RSPOWER/subdevices/vson-feeder.png",
     import.meta.url,
   ),
   "RSATO+": new URL(

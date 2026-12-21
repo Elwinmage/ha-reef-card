@@ -2195,6 +2195,88 @@ describe("RSPower linked Aqua Medic DC Runner", () => {
   });
 });
 
+describe("RSPower linked third party devices", () => {
+  /** A strip whose socket 1 is linked to `device` (id "d-led"). */
+  function linked(device: any, entities = {}, states = {}): any {
+    return makeLinkedPowerStrip({ id: "d-led", ...device }, entities, states);
+  }
+
+  it.each([
+    ["Reefdoser EVO 1", "am-evodoser1.png", "redsea:rsdose2"],
+    ["Reefdoser EVO 3", "am-evodoser3.png", "redsea:rsdose4"],
+    ["Reefdoser EVO 5", "am-evodoser5.png", "redsea:rsdose4"],
+  ])("pictures an Aqua Medic %s", (model, file, icon) => {
+    const dev = linked({ model, identifiers: [["aquamedic", "did-9"]] });
+    expect(dev.linked_device_image(1)).toContain(file);
+    expect(dev.linked_device_icon(1, true)).toBe(icon + "-on");
+  });
+
+  /** A Chihiros pump whose head count reeftank reports. */
+  function chihiros(heads: string | null): any {
+    const pump = {
+      manufacturer: "Chihiros",
+      model: "Dosing Pump",
+      identifiers: [],
+      connections: [["bluetooth", "AA:BB:CC:DD:EE:01"]],
+    };
+    if (heads === null) return linked(pump);
+    return linked(
+      pump,
+      {
+        "sensor.p_heads": {
+          entity_id: "sensor.p_heads",
+          device_id: "d-led",
+          platform: "reeftank",
+          translation_key: "doser_heads",
+        },
+      },
+      { "sensor.p_heads": { state: heads } },
+    );
+  }
+
+  it.each([
+    ["2", "chihiros-doser2.png", "redsea:rsdose2"],
+    ["4", "chihiros-doser4.png", "redsea:rsdose4"],
+    ["8", "chihiros-doser4.png", "redsea:rsdose4"],
+  ])("pictures a Chihiros pump of %s heads", (heads, file, icon) => {
+    const dev = chihiros(heads);
+    expect(dev.linked_device_image(1)).toContain(file);
+    expect(dev.linked_device_icon(1, false)).toBe(icon + "-off");
+  });
+
+  it("gives no picture to a Chihiros pump reeftank does not drive", () => {
+    const dev = chihiros(null);
+    expect(dev.linked_device_image(1)).toBeNull();
+    expect(dev.linked_device_icon(1, true)).toBe("mdi:power-plug");
+  });
+
+  it.each(["Seneye Reef", "Seneye Home", "Seneye Pond"])(
+    "pictures a %s",
+    (model) => {
+      const dev = linked({ model, identifiers: [["seneye", "acc_1"]] });
+      expect(dev.linked_device_image(1)).toContain("seneye.png");
+      expect(dev.linked_device_icon(1, true)).toBe("redsea:control-on");
+    },
+  );
+
+  it.each(["WP8621", "WP8621A"])("pictures a VSON cloud feeder %s", (model) => {
+    const dev = linked({ model, identifiers: [["vson_cloud", "v-1"]] });
+    expect(dev.linked_device_image(1)).toContain("vson-feeder.png");
+  });
+
+  it("pictures a VSON feeder running the ESPHome firmware", () => {
+    const dev = linked({
+      manufacturer: "vson",
+      model: "fish_feeder",
+      identifiers: [],
+      connections: [["mac", "aa:bb:cc:dd:ee:ff"]],
+    });
+    expect(dev.linked_device_image(1)).toContain("vson-feeder.png");
+    // No drawing in the icon set: the plain plug stays
+    expect(dev.linked_device_icon(1, false)).toBe("mdi:power-plug-off");
+  });
+});
+
 describe("RSPower socket link — recording the resolved model", () => {
   function changeLinkOn(dev: any, socket: number, value: string): any {
     const seen: any[] = [];
