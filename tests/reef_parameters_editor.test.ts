@@ -380,3 +380,137 @@ describe("reef-parameters-card-editor", () => {
     editor.remove();
   });
 });
+
+describe("reef-parameters-card-editor, order of the chemistries", () => {
+  const PH = "sensor.tank_ph";
+  function makeOrderHass(): any {
+    const hass = makeTankHass();
+    hass.states[PH] = {
+      state: "8.1",
+      attributes: { unit_of_measurement: "pH", device_class: "ph" },
+    };
+    hass.entities[PH] = { platform: "template" };
+    return hass;
+  }
+  const listed = {
+    parameters: [
+      { chemistry: "kh", source: KH },
+      { chemistry: "ph", source: PH },
+    ],
+  };
+  const followedNames = (editor: ReefParametersCardEditor) =>
+    $$(editor, ".followed .follow").map((l: any) => l.textContent.trim());
+
+  it("lists the followed chemistries first, in the card's order", async () => {
+    const editor = await makeEditor(
+      { ...listed, order: ["ph"] },
+      makeOrderHass(),
+    );
+    expect(followedNames(editor)).toEqual(["pH", "KH"]);
+    // The unticked ones follow, outside the reorderable list
+    const all = $$(editor, ".follow").length;
+    expect(all).toBeGreaterThan(2);
+    editor.remove();
+  });
+
+  it("reorders the parameters list itself without an aquarium", async () => {
+    const editor = await makeEditor({ ...listed }, makeOrderHass());
+    const [up_first] = $$(editor, ".followed .move .up");
+    expect(up_first.disabled).toBe(true);
+    const pending = nextConfig(editor);
+    $$(editor, ".followed .move .down")[0].click();
+    const config = await pending;
+    expect(config.parameters.map((p: any) => p.chemistry)).toEqual([
+      "ph",
+      "kh",
+    ]);
+    expect(config.order).toBeUndefined();
+    editor.remove();
+  });
+
+  it("writes `order` under an aquarium", async () => {
+    const editor = await makeEditor(
+      {
+        aquarium: "a1b2",
+        parameters: [{ chemistry: "ph", source: PH }],
+      },
+      makeOrderHass(),
+    );
+    expect(followedNames(editor)).toEqual(["KH", "pH"]);
+    const pending = nextConfig(editor);
+    $$(editor, ".followed .move .up")[1].click();
+    const config = await pending;
+    expect(config.order).toEqual(["ph", "kh"]);
+    expect(config.parameters).toEqual([{ chemistry: "ph", source: PH }]);
+    editor.remove();
+  });
+
+  it("ignores a move out of the list", async () => {
+    const editor = await makeEditor({ ...listed }, makeOrderHass());
+    const spy = vi.fn();
+    editor.addEventListener("config-changed", spy);
+    (editor as any)._move(0, 0);
+    (editor as any)._move(-1, 0);
+    (editor as any)._move(0, 5);
+    expect(spy).not.toHaveBeenCalled();
+    editor.remove();
+  });
+
+  it("forgets an unticked chemistry in `order`, and `order` when empty", async () => {
+    const editor = await makeEditor(
+      { ...listed, order: ["ph", "kh"] },
+      makeOrderHass(),
+    );
+    let pending = nextConfig(editor);
+    let box = $$(editor, ".followed .follow input")[0];
+    box.checked = false;
+    box.dispatchEvent(new Event("change"));
+    let config = await pending;
+    expect(config.order).toEqual(["kh"]);
+    editor.setConfig(config);
+    await editor.updateComplete;
+    pending = nextConfig(editor);
+    box = $$(editor, ".followed .follow input")[0];
+    box.checked = false;
+    box.dispatchEvent(new Event("change"));
+    config = await pending;
+    expect(config.order).toBeUndefined();
+    editor.remove();
+  });
+
+  it("drops `order` with the overrides when the aquarium changes", async () => {
+    const editor = await makeEditor(
+      { aquarium: "c3d4", order: ["kh"] },
+      makeOrderHass(),
+    );
+    const select = editor.shadowRoot!.querySelector(
+      ".field select",
+    ) as HTMLSelectElement;
+    const pending = nextConfig(editor);
+    select.value = "a1b2";
+    select.dispatchEvent(new Event("change"));
+    expect(await pending).toEqual({ aquarium: "a1b2" });
+    editor.remove();
+  });
+
+  it("uses Home Assistant's ha-sortable when it is loaded", async () => {
+    if (!customElements.get("ha-sortable"))
+      customElements.define("ha-sortable", class extends HTMLElement {});
+    const editor = await makeEditor({ ...listed }, makeOrderHass());
+    const sortable = editor.shadowRoot!.querySelector("ha-sortable") as any;
+    expect(sortable).not.toBeNull();
+    expect(sortable.getAttribute("handle-selector")).toBe(".handle");
+    expect($$(editor, ".followed .handle").length).toBe(2);
+    expect($$(editor, ".followed .move").length).toBe(0);
+    const pending = nextConfig(editor);
+    sortable.dispatchEvent(
+      new CustomEvent("item-moved", { detail: { oldIndex: 1, newIndex: 0 } }),
+    );
+    const config = await pending;
+    expect(config.parameters.map((p: any) => p.chemistry)).toEqual([
+      "ph",
+      "kh",
+    ]);
+    editor.remove();
+  });
+});

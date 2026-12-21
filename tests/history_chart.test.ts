@@ -483,6 +483,48 @@ describe("HistoryChart.font_size", () => {
   });
 });
 
+describe("HistoryChart float noise (issue #136)", () => {
+  it("treats a spread that is only rounding noise as flat", () => {
+    // Statistics means of a steady probe: 7.8 and 7.800000000000001
+    const el = makeChart({ baseline: "min" });
+    const scale = el.build_scale([
+      series_of([
+        { t: 0, v: 7.8 },
+        { t: 100, v: 7.8 + 8.9e-16 },
+      ]),
+    ]);
+    expect(scale.range).toBe(1);
+  });
+
+  it("keeps a real small spread", () => {
+    const el = makeChart({ baseline: "min" });
+    const scale = el.build_scale([
+      series_of([
+        { t: 0, v: 0.012 },
+        { t: 100, v: 0.013 },
+      ]),
+    ]);
+    expect(scale.range).toBeCloseTo(0.001, 9);
+  });
+
+  it("never loops forever on a step below the precision", () => {
+    // v += 2e-16 leaves 7.8 unchanged: the old loop froze the browser
+    const ticks = HistoryChart.ticks(7.8, 7.8 + 8.9e-16, 2e-16);
+    expect(ticks.length).toBeLessThanOrEqual(50);
+    const el = makeChart();
+    const ctx = makeCtx();
+    const scale = { first: 0, span: 1000, low: 7.8, range: 8.9e-16 };
+    expect(el.measure_gutter(ctx, scale, 9)).toBeGreaterThan(0);
+  });
+
+  it("returns no tick for an unusable step or bound", () => {
+    expect(HistoryChart.ticks(0, 1, 0)).toEqual([]);
+    expect(HistoryChart.ticks(0, 1, -1)).toEqual([]);
+    expect(HistoryChart.ticks(NaN, 1, 0.5)).toEqual([]);
+    expect(HistoryChart.ticks(0, 1, 0.5)).toEqual([0, 0.5, 1]);
+  });
+});
+
 describe("HistoryChart.measure_gutter", () => {
   const scale = { first: 0, span: 1000, low: 0, range: 1000 };
 

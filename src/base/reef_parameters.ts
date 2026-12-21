@@ -9,6 +9,7 @@
  *
  *   type: custom:reef-parameters-card
  *   aquarium: 01HX…             # optional, the id the editor writes for you
+ *   order: [ph, kh]             # optional, order of the chemistries shown
  *   title: Water tests          # optional
  *   days: 90                    # window of the charts (default 90)
  *   parameters:                 # default: every chemistry an integration backs
@@ -175,6 +176,12 @@ export interface ParameterOverride {
 export interface ParametersConfig {
   /** Id of the aquarium followed (the `aquarium` attribute of its sensors). */
   aquarium?: string;
+  /**
+   * Chemistries in the order they are shown; the ones it leaves out come
+   * after, in their usual order. Without it the order is the one of
+   * `parameters` (no aquarium) or the alphabetical one (aquarium).
+   */
+  order?: string[];
   title?: string;
   days?: number;
   parameters?: Array<FollowedParameter | ParameterOverride | LegacyParameter>;
@@ -211,7 +218,12 @@ function head_chemistry(hass: any, entity_id: string): string | undefined {
 export function compatible_entities(hass: any, chemistry: string): string[] {
   const meta = CHEMISTRIES[chemistry];
   const exact: string[] = [];
+  // Probes naming the chemistry ("Seneye Ammonia NH3", sensor.tank_o2) come
+  // before those that only share its unit: many sensors read in ppm, and the
+  // first one by name was picked for NH3 / NH4 whatever it measured.
+  const named: string[] = [];
   const probes: string[] = [];
+  const token = chemistry_token(chemistry);
   for (const [entity_id, entry] of Object.entries<any>(hass?.entities ?? {})) {
     const attributes = hass?.states?.[entity_id]?.attributes;
     if (!attributes) continue;
@@ -229,13 +241,30 @@ export function compatible_entities(hass: any, chemistry: string): string[] {
       if (own === chemistry) exact.push(entity_id);
       continue;
     }
-    if (meta?.device_class && attributes.device_class === meta.device_class) {
-      probes.push(entity_id);
-    } else if (meta?.unit && attributes.unit_of_measurement === meta.unit) {
-      probes.push(entity_id);
-    }
+    const matches =
+      (meta?.device_class && attributes.device_class === meta.device_class) ||
+      (meta?.unit && attributes.unit_of_measurement === meta.unit);
+    const says_it =
+      token !== null &&
+      entity_id.startsWith("sensor.") &&
+      Number.isFinite(Number(hass?.states?.[entity_id]?.state)) &&
+      (token.test(entity_id.slice(7)) ||
+        token.test(String(attributes.friendly_name ?? "")));
+    if (says_it) named.push(entity_id);
+    else if (matches) probes.push(entity_id);
   }
-  return [...exact.sort(), ...probes.sort()];
+  return [...exact.sort(), ...named.sort(), ...probes.sort()];
+}
+
+/**
+ * Pattern finding a chemistry written as a word of an entity id or a name,
+ * for the formulas only (nh3, no3, po4, o2...): "ca" or "k" would match far
+ * too much. Underscores and digits are not word boundaries here, so `o2` is
+ * not found in `co2`, nor `nh3` in `nh34`.
+ */
+function chemistry_token(chemistry: string): RegExp | null {
+  if (!/^[a-z]{1,2}\d$/.test(chemistry)) return null;
+  return new RegExp(`(^|[^a-z0-9])${chemistry}([^a-z0-9]|$)`, "i");
 }
 
 /**
@@ -342,8 +371,11 @@ export function resolve_parameters(
   const listed = config?.parameters;
   if (!config?.aquarium) {
     const configured = listed?.map(normalise);
-    return (configured ?? auto_follow(hass)).filter(
-      (p): p is FollowedParameter => p !== null && p !== undefined,
+    return apply_order(
+      (configured ?? auto_follow(hass)).filter(
+        (p): p is FollowedParameter => p !== null && p !== undefined,
+      ),
+      config?.order,
     );
   }
   const followed = new Map<string, FollowedParameter>();
@@ -367,8 +399,36 @@ export function resolve_parameters(
     if (!merged.source) continue;
     followed.set(override.chemistry, merged);
   }
-  return [...followed.values()].sort((a, b) =>
-    a.chemistry.localeCompare(b.chemistry),
+  return apply_order(
+    [...followed.values()].sort((a, b) =>
+      a.chemistry.localeCompare(b.chemistry),
+    ),
+    config.order,
+  );
+}
+
+/**
+ * Put the followed chemistries in the configured order.
+ *
+ * The ones `order` names come first, in its order; the others keep their
+ * place relative to each other after them, so a chemistry tested for the
+ * first time still shows up, at the end. A missing or malformed `order`
+ * changes nothing.
+ */
+export function apply_order(
+  followed: FollowedParameter[],
+  order: unknown,
+): FollowedParameter[] {
+  if (!Array.isArray(order) || order.length === 0) return followed;
+  const rank = new Map<string, number>();
+  order.forEach((chemistry, index) => {
+    if (typeof chemistry === "string" && !rank.has(chemistry))
+      rank.set(chemistry, index);
+  });
+  const last = order.length;
+  // Array.prototype.sort is stable: the unranked keep their relative order
+  return [...followed].sort(
+    (a, b) => (rank.get(a.chemistry) ?? last) - (rank.get(b.chemistry) ?? last),
   );
 }
 
@@ -411,7 +471,9 @@ export function gauge_scale(
 ): [number, number] {
   const [lo, , , hi] = ranges as [number, number, number, number];
   const span = hi - lo || Math.abs(hi) || 1;
-  let min = lo - span * 0.25;
+  // A concentration cannot go below zero: when the bounds are all positive,
+  // the padding stops at 0 instead of showing a meaningless -0.01 ppm.
+  let min = lo >= 0 ? Math.max(0, lo - span * 0.25) : lo - span * 0.25;
   let max = hi + span * 0.25;
   if (Number.isFinite(value)) {
     min = Math.min(min, value as number);

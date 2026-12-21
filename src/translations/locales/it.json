@@ -810,6 +810,8 @@
   "parameters_editor_aquarium": "Acquario",
   "parameters_editor_every_aquarium": "Tutti gli acquari",
   "parameters_editor_none": "Nessuna entità compatibile",
+  "parameters_editor_move_up": "Sposta su",
+  "parameters_editor_move_down": "Sposta giù",
   "parameters_target": "target",
   "parameters_editor_bounds_auto": "Limiti dall'integrazione",
   "evo_dose_table": "Tabella delle dosi",

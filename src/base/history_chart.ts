@@ -145,6 +145,9 @@ const LABEL_GAP = 3;
 const NARROW_WIDTH = 160;
 /** Above this many hours, read statistics rather than every state change. */
 const STATISTICS_ABOVE_HOURS = 48;
+
+/** Most y ticks ever drawn: a safety cap on the tick loops. */
+const MAX_TICKS = 50;
 /** Statistics move every five minutes: reading them more often is wasted. */
 const STATISTICS_REFRESH_S = 300;
 /** Above this many hours, the x axis is marked with days rather than hours. */
@@ -782,8 +785,13 @@ export class HistoryChart extends MyElement {
       high = Math.max(...values, zones[3]! + margin);
     }
     // Same guard vertically: a counter that never moved is a flat line, not a
-    // division by zero.
-    const range = high - low || 1;
+    // division by zero. A spread that is only floating-point noise counts as
+    // flat too: statistics means of a steady probe come back as 7.8 and
+    // 7.800000000000001, and a tick step smaller than the precision of the
+    // values never moves the tick loops forward (the page froze).
+    const raw = high - low;
+    const noise = Math.max(Math.abs(high), Math.abs(low)) * 1e-9;
+    const range = Number.isFinite(raw) && raw > noise ? raw : 1;
     return { first, span, low, range };
   }
 
@@ -814,6 +822,34 @@ export class HistoryChart extends MyElement {
     else if (norm <= 7) nice = 5;
     else nice = 10;
     return nice * mag || 1;
+  }
+
+  /**
+   * Values of the y ticks between two bounds, at most MAX_TICKS of them.
+   *
+   * Computed from an index rather than by adding the step again and again:
+   * with a step below the precision of the values, `v += step` leaves `v`
+   * unchanged and the loop never ends.
+   *
+   * @param low: lowest value of the axis
+   * @param high: highest value of the axis
+   * @param step: distance between two ticks
+   * @return the tick values, ascending
+   */
+  static ticks(low: number, high: number, step: number): number[] {
+    if (!(step > 0) || !Number.isFinite(low) || !Number.isFinite(high)) {
+      return [];
+    }
+    const first = Math.ceil(low / step) * step;
+    const out: number[] = [];
+    for (let i = 0; i < MAX_TICKS; i++) {
+      const v = first + i * step;
+      if (v > high) {
+        break;
+      }
+      out.push(v);
+    }
+    return out;
   }
 
   override firstUpdated(): void {
@@ -1054,7 +1090,7 @@ export class HistoryChart extends MyElement {
     const step = HistoryChart.nice_step(scale.range, 4);
     const high = scale.low + scale.range;
     let widest = 0;
-    for (let v = Math.ceil(scale.low / step) * step; v <= high; v += step) {
+    for (const v of HistoryChart.ticks(scale.low, high, step)) {
       const label = `${HistoryChart.format_tick(v, step)}${unit}`;
       // measureText is unavailable on a stub context; fall back to a rough
       // per-character estimate rather than collapsing the gutter to nothing.
@@ -1140,11 +1176,7 @@ export class HistoryChart extends MyElement {
     const y_step = HistoryChart.nice_step(scale.range, small ? 2 : 4);
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    for (
-      let v = Math.ceil(scale.low / y_step) * y_step;
-      v <= high;
-      v += y_step
-    ) {
+    for (const v of HistoryChart.ticks(scale.low, high, y_step)) {
       const y = y_of(v);
       ctx.strokeStyle = grid_color;
       ctx.beginPath();

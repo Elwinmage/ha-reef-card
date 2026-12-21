@@ -61,3 +61,15 @@ parameters:
 ```
 
 `ranges` est optionnel pour `kh ca mg k no2 no3 po4 i fe salinity ph`, qui ont des zones usuelles ; l'attribut `ranges` de l'entité l'emporte quand il existe.
+
+### Ordre des paramètres
+
+Dans l'éditeur visuel, les chimies suivies sont listées en premier, dans l'ordre de la carte : faites-les glisser par leur poignée (ou utilisez les boutons ▲ ▼ quand Home Assistant n'a pas chargé son composant de tri). Avec un aquarium, l'ordre est écrit dans `order` ; les chimies qu'il ne cite pas viennent après, si bien qu'une chimie testée pour la première fois apparaît quand même, à la fin. Sans aquarium, l'ordre de `parameters` est celui de la carte.
+
+```yaml
+type: custom:reef-parameters-card
+aquarium: 01HX…
+order: [ph, nh3, nh4, temperature]
+```
+
+La jauge ne descend jamais sous zéro quand les bornes d'une chimie sont toutes positives (une concentration).

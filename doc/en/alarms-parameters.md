@@ -61,3 +61,15 @@ parameters:
 ```
 
 `ranges` are optional for `kh ca mg k no2 no3 po4 i fe salinity ph`, which have usual zones; the `ranges` attribute of the entity wins when it has one.
+
+### Order of the parameters
+
+In the visual editor, the followed chemistries are listed first, in the order the card shows them: drag them by their handle (or use the ▲ ▼ buttons when Home Assistant has not loaded its sorting component). Under an aquarium, the order is written as `order`; the chemistries it leaves out come after, so a chemistry tested for the first time still shows up, at the end. Without an aquarium, the order of `parameters` is the order of the card.
+
+```yaml
+type: custom:reef-parameters-card
+aquarium: 01HX…
+order: [ph, nh3, nh4, temperature]
+```
+
+The gauge never goes below zero when the bounds of a chemistry are all positive (a concentration).

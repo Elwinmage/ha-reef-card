@@ -7,6 +7,11 @@
  * canonical source — a ReefDose head, or a probe matched by device_class or
  * unit). The view then shows only the ticked chemistries.
  *
+ * The chemistries followed come first, in the order the card shows them,
+ * and can be reordered: with Home Assistant's own `ha-sortable` (a drag
+ * handle, as in the entities card editor) when the frontend has loaded it,
+ * with up and down buttons otherwise.
+ *
  * An aquarium can be picked first: the chemistries it backs are then ticked
  * by themselves and only what differs from them is written to the
  * configuration (another source, other bounds, or an unticked chemistry as
@@ -17,6 +22,8 @@
 //   IMPORT
 //----------------------------------------------------------------------------//
 import { LitElement, css, html, nothing } from "lit";
+import { repeat } from "lit/directives/repeat.js";
+import { mdiArrowDown, mdiArrowUp, mdiDrag } from "@mdi/js";
 
 import i18n from "../translations/myi18n.js";
 import {
@@ -83,6 +90,33 @@ export class ReefParametersCardEditor extends LitElement {
       width: 100%;
       min-width: 0;
     }
+    .handle {
+      cursor: grab;
+      color: var(--secondary-text-color);
+      display: flex;
+      align-items: center;
+    }
+    .move {
+      display: flex;
+      flex-direction: column;
+    }
+    .move button {
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--secondary-text-color);
+      line-height: 0;
+    }
+    .move button:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+    .move svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
     .bounds.note {
       color: var(--secondary-text-color);
       font-size: 12px;
@@ -147,7 +181,9 @@ export class ReefParametersCardEditor extends LitElement {
   private _commit_followed(followed: Map<string, FollowedParameter>): void {
     const aquarium = this._config.aquarium;
     if (!aquarium) {
-      this._commit({ ...this._config, parameters: [...followed.values()] });
+      const config = { ...this._config, parameters: [...followed.values()] };
+      this._prune_order(config, followed);
+      this._commit(config);
       return;
     }
     const base = new Map(
@@ -168,7 +204,50 @@ export class ReefParametersCardEditor extends LitElement {
     const config = { ...this._config };
     if (overrides.length) config.parameters = overrides;
     else delete config.parameters;
+    this._prune_order(config, followed);
     this._commit(config);
+  }
+
+  /** Keep in `order` only the chemistries still followed; drop it if empty. */
+  private _prune_order(
+    config: ParametersConfig,
+    followed: Map<string, FollowedParameter>,
+  ): void {
+    if (!Array.isArray(config.order)) return;
+    const order = config.order.filter((c) => followed.has(c));
+    if (order.length) config.order = order;
+    else delete config.order;
+  }
+
+  /**
+   * Move a followed chemistry from one place of the list to another.
+   *
+   * Under an aquarium the order is written as `order`, the overrides only
+   * carrying what differs from the tank; without one, the `parameters` list
+   * itself is reordered, as it already is the order of the card.
+   */
+  private _move(from: number, to: number): void {
+    const followed = [...this._followed().values()];
+    if (
+      from === to ||
+      from < 0 ||
+      to < 0 ||
+      from >= followed.length ||
+      to >= followed.length
+    )
+      return;
+    const [moved] = followed.splice(from, 1);
+    followed.splice(to, 0, moved as FollowedParameter);
+    if (!this._config.aquarium) {
+      const config = { ...this._config, parameters: followed };
+      delete config.order;
+      this._commit(config);
+      return;
+    }
+    this._commit({
+      ...this._config,
+      order: followed.map((p) => p.chemistry),
+    });
   }
 
   /**
@@ -181,6 +260,7 @@ export class ReefParametersCardEditor extends LitElement {
   private _set_aquarium(aquarium: string): void {
     const config = { ...this._config };
     delete config.parameters;
+    delete config.order;
     if (aquarium) config.aquarium = aquarium;
     else delete config.aquarium;
     this._commit(config);
@@ -349,11 +429,47 @@ export class ReefParametersCardEditor extends LitElement {
     </label>`;
   }
 
-  private _row(chemistry: string, followed: Map<string, FollowedParameter>) {
+  /**
+   * What moves a followed chemistry: the drag handle of `ha-sortable`, or
+   * up and down buttons when the frontend has not loaded it.
+   */
+  private _mover(index: number, count: number, sortable: boolean) {
+    if (sortable)
+      return html`<div class="handle">
+        <ha-svg-icon .path=${mdiDrag}></ha-svg-icon>
+      </div>`;
+    const arrow = (path: string) =>
+      html`<svg viewBox="0 0 24 24"><path d=${path}></path></svg>`;
+    return html`<div class="move">
+      <button
+        class="up"
+        title=${i18n._("parameters_editor_move_up")}
+        ?disabled=${index === 0}
+        @click=${() => this._move(index, index - 1)}
+      >
+        ${arrow(mdiArrowUp)}
+      </button>
+      <button
+        class="down"
+        title=${i18n._("parameters_editor_move_down")}
+        ?disabled=${index === count - 1}
+        @click=${() => this._move(index, index + 1)}
+      >
+        ${arrow(mdiArrowDown)}
+      </button>
+    </div>`;
+  }
+
+  private _row(
+    chemistry: string,
+    followed: Map<string, FollowedParameter>,
+    mover: unknown = nothing,
+  ) {
     const on = followed.has(chemistry);
     const source = followed.get(chemistry)?.source ?? "";
     return html`<div class="entry">
       <div class="row">
+        ${mover}
         <label class="follow">
           <input
             type="checkbox"
@@ -391,10 +507,37 @@ export class ReefParametersCardEditor extends LitElement {
             this._set_meta("days", (e.target as HTMLInputElement).value)}
         />
       </label>
-      ${Object.keys(CHEMISTRIES).map((chemistry) =>
-        this._row(chemistry, followed),
+      ${this._followed_rows(followed)}
+      ${Object.keys(CHEMISTRIES)
+        .filter((chemistry) => !followed.has(chemistry))
+        .map((chemistry) => this._row(chemistry, followed))}
+    </div>`;
+  }
+
+  /** The followed chemistries, in the card's order, reorderable. */
+  private _followed_rows(followed: Map<string, FollowedParameter>) {
+    const order = [...followed.keys()];
+    const sortable = customElements.get("ha-sortable") !== undefined;
+    const rows = html`<div class="followed">
+      ${repeat(
+        order,
+        (chemistry) => chemistry,
+        (chemistry, index) =>
+          this._row(
+            chemistry,
+            followed,
+            this._mover(index, order.length, sortable),
+          ),
       )}
     </div>`;
+    if (!sortable) return rows;
+    return html`<ha-sortable
+      handle-selector=".handle"
+      @item-moved=${(e: CustomEvent) =>
+        this._move(Number(e.detail?.oldIndex), Number(e.detail?.newIndex))}
+    >
+      ${rows}
+    </ha-sortable>`;
   }
 }
 

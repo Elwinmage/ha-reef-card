@@ -13,6 +13,7 @@ import {
   aquariums,
   auto_follow,
   compatible_entities,
+  apply_order,
   gauge_scale,
   normalise,
   normalise_override,
@@ -263,6 +264,41 @@ describe("compatible_entities", () => {
     expect(compatible_entities(hass, "mg")).toEqual([]);
     expect(compatible_entities(null, "kh")).toEqual([]);
   });
+
+  it("offers first the probes that name the chemistry (issue #136)", () => {
+    const probe = (unit: string, name: string, state = "0.01") => ({
+      state,
+      attributes: { unit_of_measurement: unit, friendly_name: name },
+    });
+    const hass: any = {
+      entities: {
+        "sensor.aaa_co2": { platform: "nodered" },
+        "sensor.seneye_nh3": { platform: "nodered" },
+        "sensor.seneye_nh4": { platform: "nodered" },
+        "sensor.fish_tank_oxygen": { platform: "nodered" },
+        "sensor.nh3_last_test": { platform: "nodered" },
+      },
+      states: {
+        "sensor.aaa_co2": probe("ppm", "Room CO2", "540"),
+        "sensor.seneye_nh3": probe("ppm", "Seneye Ammonia NH3"),
+        "sensor.seneye_nh4": probe("ppm", "Seneye Ammonium NH4"),
+        // Named in its friendly name only, in another unit
+        "sensor.fish_tank_oxygen": probe("ppm", "Seneye O2", "7.9"),
+        // Names NH3 but is not a reading
+        "sensor.nh3_last_test": probe("", "NH3 last test", "2026-12-20"),
+      },
+    };
+    expect(compatible_entities(hass, "nh3")[0]).toBe("sensor.seneye_nh3");
+    expect(compatible_entities(hass, "nh4")[0]).toBe("sensor.seneye_nh4");
+    expect(compatible_entities(hass, "o2")).toEqual([
+      "sensor.fish_tank_oxygen",
+    ]);
+    // o2 is not read inside co2
+    expect(compatible_entities(hass, "o2")).not.toContain("sensor.aaa_co2");
+    expect(compatible_entities(hass, "nh3")).not.toContain(
+      "sensor.nh3_last_test",
+    );
+  });
 });
 
 describe("normalise", () => {
@@ -317,6 +353,57 @@ describe("gauge helpers", () => {
     // A zero-width band still yields a usable scale
     const [lo, hi] = gauge_scale([8, 8, 8, 8]);
     expect(hi).toBeGreaterThan(lo);
+  });
+
+  it("gauge_scale stops at zero for a concentration (issue #136)", () => {
+    // NH3 [0, 0, 0.02, 0.05]: the padding no longer goes to -0.0125 ppm
+    const [lo, hi] = gauge_scale([0, 0, 0.02, 0.05]);
+    expect(lo).toBe(0);
+    expect(hi).toBeCloseTo(0.0625, 9);
+    // A negative reading still widens it, to stay in view
+    expect(gauge_scale([0, 0, 0.02, 0.05], -0.01)[0]).toBe(-0.01);
+    // Bounds below zero keep their padding (an ORP, a difference...)
+    expect(gauge_scale([-10, -5, 5, 10])[0]).toBe(-15);
+  });
+
+  it("apply_order puts the named chemistries first", () => {
+    const list = ["kh", "nh3", "ph", "temperature"].map((chemistry) => ({
+      chemistry,
+      source: `sensor.${chemistry}`,
+    }));
+    const names = (o: unknown) => apply_order(list, o).map((p) => p.chemistry);
+    expect(names(["ph", "nh3"])).toEqual(["ph", "nh3", "kh", "temperature"]);
+    // Duplicates and junk are ignored, the unnamed keep their order
+    expect(names(["temperature", 3, "temperature", "zz"])).toEqual([
+      "temperature",
+      "kh",
+      "nh3",
+      "ph",
+    ]);
+    expect(names(undefined)).toEqual(["kh", "nh3", "ph", "temperature"]);
+    expect(names([])).toEqual(["kh", "nh3", "ph", "temperature"]);
+    expect(names("ph")).toEqual(["kh", "nh3", "ph", "temperature"]);
+  });
+
+  it("resolve_parameters honours order, with or without an aquarium", () => {
+    const listed = {
+      parameters: [
+        { chemistry: "kh", source: "sensor.kh" },
+        { chemistry: "ph", source: "sensor.ph" },
+      ],
+    };
+    expect(
+      resolve_parameters({}, { ...listed, order: ["ph"] }).map(
+        (p) => p.chemistry,
+      ),
+    ).toEqual(["ph", "kh"]);
+    expect(
+      resolve_parameters(makeTwoTanks(), {
+        aquarium: "a1b2",
+        order: ["temperature"],
+        parameters: [{ chemistry: "temperature", source: "sensor.t" }],
+      })[0]?.chemistry,
+    ).toBe("temperature");
   });
 
   it("scale_pct places and clamps a value", () => {
