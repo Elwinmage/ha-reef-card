@@ -2,10 +2,14 @@
   "chihiros": {
     "repo": "https://github.com/TheMicDiet/chihiros-led-control",
     "branch": "main",
-    "commit": "c9b50a575472fe8bfc755d87667b65a8af5e7656",
+    "commit": "9d2945c4813d27ec30e99bab748a1fceca3f92ca",
     "keys": {
       "button": {
         "calibrate_pump": "Calibrate pump",
+        "curve_add": "Add curve draft point",
+        "curve_apply": "Replace and enable light curve",
+        "curve_remove": "Remove curve draft point",
+        "curve_restore": "Use last sent curve",
         "heater_reset_runtime": "Reset runtime",
         "heater_schedule_save": "Save heater schedule",
         "pump_container_refilled": "Pump {pump} container refilled",
@@ -28,6 +32,10 @@
       "number": {
         "acclim_start": "Starting level for acclimatization",
         "acclim_weeks": "Weeks to full brightness",
+        "curve_level": "Curve point brightness",
+        "curve_minutes": "Curve point minutes from midnight",
+        "fan_alert_temperature": "Alert temperature",
+        "fan_calibration_temperature": "Calibration temperature",
         "fan_start_temperature": "Fan start temperature",
         "fan_stop_temperature": "Fan stop temperature",
         "heater_calibration_temperature": "Calibration temperature",
@@ -50,6 +58,8 @@
         "temporary_minutes": "Duration of temporary light"
       },
       "select": {
+        "curve_channel": "Curve draft channel",
+        "curve_point": "Curve draft point",
         "heater_mode": "Mode",
         "heater_temperature_unit": "Temperature unit",
         "pump_schedule_days": "Pump {pump} b) days",
@@ -82,6 +92,7 @@
         "auto_mode": "Schedule",
         "co2_schedule": "CO2 schedule",
         "co2_schedule_row": "Schedule {period}",
+        "fan_eco_mode": "Eco mode",
         "heater_automatic_power": "Automatic power increase",
         "heater_backlight": "Backlight",
         "indicator_led": "Indicator LED",
@@ -112,7 +123,7 @@
   "chihiros_sh1ftw": {
     "repo": "https://github.com/SH1FT-W/chihiros",
     "branch": "main",
-    "commit": "fa161bc9934ce6eb182d8ee66e3eacabb47bcbec",
+    "commit": "131dc222aeff8f544a1f91671b27e6b0f902bc85",
     "keys": {
       "binary_sensor": {
         "reachable": "Reachable"
@@ -179,7 +190,7 @@
   "seneye": {
     "repo": "https://github.com/krisrice1990-alt/seneye",
     "branch": "main",
-    "commit": "2620f44157db678e10a997996f6f4909ab12785a",
+    "commit": "06dc9712ce6c16ccebf88b8f433d7e65c64f1b73",
     "keys": {
       "binary_sensor": {
         "disconnected": "Disconnected",
