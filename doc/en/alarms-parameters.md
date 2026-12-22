@@ -62,6 +62,38 @@ parameters:
 
 `ranges` are optional for `kh ca mg k no2 no3 po4 i fe salinity ph`, which have usual zones; the `ranges` attribute of the entity wins when it has one.
 
+### Bar or gauge, colours, water
+
+These options apply to the whole card and are all in the visual editor:
+
+| Option          | Values                                      | Effect                                                                                                                        |
+| --------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `bar` (default), `gauge`                    | A bar with a marker, or a dial with a needle                                                                                  |
+| `water`         | automatic (default), `marine`, `freshwater` | Water the default bounds are taken for. Automatic: the water of the aquarium followed, reef without one                       |
+| `stats`         | `true` (default), `false`                   | Minimum, average and maximum over the window, the extremes with their date                                                    |
+| `colors`        | five colours                                | Colours of the zones: danger low, acceptable low, desired, acceptable high, danger high. `null` keeps the colour of the theme |
+
+A parameter can have its own `ranges` and `colors`: in the editor, each colour stands between the bounds of its zone, and ↺ goes back to the defaults.
+
+```yaml
+type: custom:reef-parameters-card
+display_style: gauge
+water: freshwater
+colors: ["#039be5", "#4fc3f7", null, null, null] # blue when too low
+parameters:
+  - chemistry: temperature
+    source: sensor.seneye_temperature
+    ranges: [27, 27.4, 28, 28.5]
+  - chemistry: par
+    source: sensor.seneye_par
+```
+
+The curve takes the colour of the zone of each of its values, not the one of the last value.
+
+In freshwater, `temperature ph kh no2 no3 po4 o2` have usual bounds of their own and `nh3 nh4` keep theirs; the others are shown without zones until you give them `ranges`. Default bounds follow the unit of the sensor (NH4 in ppb or ppm, °C or °F); the `ranges` you type are in that unit.
+
+`par`, `lux` and `kelvin` (light) have no usual bounds: they depend on the corals and on the hour. Give them `ranges` to get a gauge.
+
 ### Order of the parameters
 
 In the visual editor, the followed chemistries are listed first, in the order the card shows them: drag them by their handle (or use the ▲ ▼ buttons when Home Assistant has not loaded its sorting component). Under an aquarium, the order is written as `order`; the chemistries it leaves out come after, so a chemistry tested for the first time still shows up, at the end. Without an aquarium, the order of `parameters` is the order of the card.

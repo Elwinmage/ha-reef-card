@@ -432,6 +432,10 @@ L'editor della card vi salva l'identificativo stabile del dispositivo (il suo id
 
 # FAQ
 
+## È installata una nuova versione della card: devo svuotare la cache?
+
+No. Una dashboard rimasta aperta la cerca ogni pochi minuti e mostra il pulsante **Nuova versione di Reef Card** in fondo alla pagina: _Ricarica_ scarica la nuova versione, poi ricarica la pagina. ✕ nasconde il pulsante fino al prossimo caricamento della pagina. La prima versione con questo pulsante va ancora caricata nel modo abituale.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

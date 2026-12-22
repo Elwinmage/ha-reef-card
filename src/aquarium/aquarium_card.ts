@@ -61,6 +61,7 @@ import {
 } from "./elements";
 import DeviceList from "../utils/common";
 import i18n from "../translations/myi18n";
+import { watch_card_update } from "../utils/card_update";
 import style_aquarium from "./aquarium.styles";
 // The common alarm of the reef, placed as a marker with the "alarms" role
 import "../base/reef_alarms";
@@ -141,6 +142,9 @@ export function feeding_targets(
 }
 
 export class ReefAquariumCard extends LitElement {
+  /** Offers to reload the page when the card was updated. */
+  readonly card_update = watch_card_update(this);
+
   static override styles = [style_aquarium];
 
   @state() private _config: AquariumCardConfig = {};

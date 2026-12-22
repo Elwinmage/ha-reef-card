@@ -432,6 +432,10 @@ El editor de la tarjeta guarda ahí el identificador estable del dispositivo (su
 
 # FAQ
 
+## Hay una nueva versión de la tarjeta instalada: ¿tengo que vaciar la caché?
+
+No. Un panel que sigue abierto la busca cada pocos minutos y muestra el botón **Nueva versión de Reef Card** al pie de la página: _Recargar_ descarga la nueva versión y luego recarga la página. ✕ oculta el botón hasta la próxima carga de la página. La primera versión con este botón todavía debe cargarse de la forma habitual.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

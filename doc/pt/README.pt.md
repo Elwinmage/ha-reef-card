@@ -432,6 +432,10 @@ O editor do cartão guarda aí o identificador estável do dispositivo (o seu id
 
 # FAQ
 
+## Uma nova versão do cartão está instalada: tenho de limpar a cache?
+
+Não. Um painel deixado aberto procura-a a cada poucos minutos e mostra o botão **Nova versão do Reef Card** no fundo da página: _Recarregar_ descarrega a nova versão e depois recarrega a página. ✕ oculta o botão até ao próximo carregamento da página. A primeira versão com este botão ainda tem de ser carregada da forma habitual.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

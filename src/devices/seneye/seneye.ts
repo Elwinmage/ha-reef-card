@@ -13,9 +13,11 @@
  * Two looks (device option `display_style`): `rings` (the icon in a ring of
  * its colour) and `gauges` (each dial a gauge of the reference range, the
  * value in the middle). The bands are those of the parameters catalog
- * (reeftank / redsea), the same as the parameters card: a reef band only
- * holds on a Reef, so a Home or Pond monitor reads Seneye's own status for
- * its temperature and pH. `ranges` in the device options overrides them.
+ * (reeftank / redsea), the same as the parameters card, for the water the
+ * monitor is in: the `water` device option, else the one of the reeftank
+ * aquarium it is placed in, else marine for a Reef. A Home or Pond monitor
+ * whose water is unknown reads Seneye's own status for its temperature and
+ * pH. `ranges` in the device options overrides the bands.
  *
  * NH4, O2 and the light readings of a Reef, which have no place on the
  * face, are listed beside it.
@@ -27,7 +29,17 @@ import type { HassConfig } from "../../types/index";
 
 import i18n from "../../translations/myi18n";
 import { RSDevice } from "../device";
-import { DEFAULT_RANGES, load_catalog } from "../../base/reef_parameters";
+import {
+  CHEMISTRIES,
+  DEFAULT_RANGES,
+  load_catalog,
+} from "../../base/reef_parameters";
+import {
+  WATERS,
+  aquarium_water,
+  parse_water,
+  type Water,
+} from "../../utils/parameter_zones";
 
 import style_common from "../../utils/common.styles";
 import style_animations from "../../utils/animations.styles";
@@ -40,6 +52,8 @@ import {
 } from "./seneye.mapping";
 import {
   BODY_READINGS,
+  RANGED_READINGS,
+  SENEYE_PARAMETERS,
   SIDE_READINGS,
   SLIDE_LIFE_DAYS,
   gauge_position,
@@ -126,9 +140,13 @@ export class Seneye extends RSDevice {
     return this._entities;
   }
 
-  /** A Reef monitor: reef bands apply to its temperature, pH and O2. */
-  private _marine(): boolean {
-    return /reef/i.test(this.config_model());
+  /** Water the monitor is in, null when nothing tells it. */
+  water(): Water | null {
+    return (
+      parse_water(this.get_config_value("water")) ??
+      aquarium_water(this._hass, { devices: this._device_ids() }) ??
+      (/reef/i.test(this.config_model()) ? "marine" : null)
+    );
   }
 
   /** Connected: not reported disconnected. */
@@ -180,8 +198,10 @@ export class Seneye extends RSDevice {
     return zones_of(
       key,
       DEFAULT_RANGES,
-      this._marine(),
+      this.water(),
       (this.config as any)?.ranges,
+      CHEMISTRIES[SENEYE_PARAMETERS[key] ?? ""]?.unit,
+      this._state(key)?.attributes?.unit_of_measurement,
     );
   }
 
@@ -221,7 +241,9 @@ export class Seneye extends RSDevice {
     const unit = this._state(key)?.attributes?.unit_of_measurement ?? "";
     const digits =
       key === "nh3" || key === "nh4"
-        ? 3
+        ? unit === "ppb"
+          ? 1
+          : 3
         : key === "ph"
           ? 2
           : ["lux", "par", "kelvin"].includes(key)
@@ -298,7 +320,7 @@ export class Seneye extends RSDevice {
       ${
         needle === null
           ? ""
-          : svg`<circle class="sn-needle" cx="${nx}" cy="${ny}" r="3.2" fill="var(--primary-text-color, #212121)" stroke="#fff" stroke-width="1.2"></circle>`
+          : svg`<circle class="sn-needle" cx="${nx}" cy="${ny}" r="3.2" fill="var(--sn-ink)" stroke="#fff" stroke-width="1.2"></circle>`
       }
     </svg>`;
   }
@@ -579,7 +601,102 @@ export class Seneye extends RSDevice {
             </option>`,
         )}
       </select>
+      ${this._bands_editor()}
     </form>`;
+  }
+
+  /** The water of the monitor and the bounds of each of its readings. */
+  private _bands_editor(): TemplateResult {
+    const water = parse_water(this.get_config_value("water")) ?? "";
+    const waters: Record<string, string> = {
+      "": i18n._("water_auto"),
+      marine: i18n._("water_marine"),
+      freshwater: i18n._("water_freshwater"),
+    };
+    const user = (this.config as any)?.ranges ?? {};
+    const entities = this._get_entities();
+    return html`<div class="sn-option">
+        <label for="water">${i18n._("water_bands")}</label>
+        <select
+          id="water"
+          @change="${(e: Event) =>
+            this.set_config_value(
+              "water",
+              (e.target as HTMLSelectElement).value,
+            )}"
+        >
+          ${["", ...WATERS].map(
+            (w) =>
+              html`<option value="${w}" ?selected="${w === water}">
+                ${waters[w]}
+              </option>`,
+          )}
+        </select>
+      </div>
+      ${RANGED_READINGS.filter((key) => entities[key]).map((key) => {
+        const zones: number[] = user[key] ?? this._zones(key) ?? [];
+        const unit = this._state(key)?.attributes?.unit_of_measurement ?? "";
+        return html`<div class="sn-bounds bounds-${key}">
+          <span
+            >${i18n._("seneye_" + key)}${unit && unit !== "pH" ? ` (${unit})` : ""}</span
+          >
+          ${["lv-bad", "lv-warn", "lv-ok", "lv-warn"].map(
+            (level, i) =>
+              html`<i class="sn-dot ${level}"></i
+                ><input
+                  type="number"
+                  step="any"
+                  .value="${zones[i] === undefined ? "" : String(zones[i])}"
+                  @change="${(e: Event) =>
+                    this._set_bound(
+                      key,
+                      zones,
+                      i,
+                      (e.target as HTMLInputElement).value,
+                    )}"
+                />`,
+          )}<i class="sn-dot lv-bad"></i>
+          <button
+            type="button"
+            title="${i18n._("parameters_editor_reset")}"
+            ?disabled="${!user[key]}"
+            @click="${() => this._set_ranges(key, null)}"
+          >
+            ↺
+          </button>
+        </div>`;
+      })}`;
+  }
+
+  /**
+   * Change one bound of a reading, the others keeping what is shown. Bounds
+   * left out of order by the change are pushed along with it, so that a band
+   * can be moved one field at a time.
+   */
+  private _set_bound(
+    key: SeneyeKey,
+    shown: number[],
+    index: number,
+    value: string,
+  ): void {
+    const typed = Number(value);
+    if (value === "" || !Number.isFinite(typed)) return;
+    this._set_ranges(
+      key,
+      [0, 1, 2, 3].map((i) => {
+        const bound = i === index ? typed : (shown[i] ?? typed);
+        return i < index ? Math.min(bound, typed) : Math.max(bound, typed);
+      }),
+    );
+  }
+
+  /** Write the bounds of a reading, or drop them (null). */
+  private _set_ranges(key: SeneyeKey, bounds: number[] | null): void {
+    const ranges = { ...((this.config as any)?.ranges ?? {}) };
+    if (bounds) ranges[key] = bounds;
+    else delete ranges[key];
+    this.set_config_value("ranges", ranges);
+    this.requestUpdate();
   }
 }
 

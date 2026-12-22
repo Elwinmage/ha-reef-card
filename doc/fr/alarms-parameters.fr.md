@@ -62,6 +62,38 @@ parameters:
 
 `ranges` est optionnel pour `kh ca mg k no2 no3 po4 i fe salinity ph`, qui ont des zones usuelles ; l'attribut `ranges` de l'entité l'emporte quand il existe.
 
+### Barre ou jauge, couleurs, eau
+
+Ces options valent pour toute la carte et sont toutes dans l'éditeur visuel :
+
+| Option          | Valeurs                                          | Effet                                                                                                                     |
+| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `bar` (par défaut), `gauge`                      | Une barre avec un curseur, ou un cadran avec une aiguille                                                                 |
+| `water`         | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les bornes par défaut sont prises. Automatique : l'eau de l'aquarium suivi, récifal sans aquarium       |
+| `stats`         | `true` (par défaut), `false`                     | Minimum, moyenne et maximum sur la fenêtre, les extrêmes avec leur date                                                   |
+| `colors`        | cinq couleurs                                    | Couleurs des zones : danger bas, acceptable bas, souhaité, acceptable haut, danger haut. `null` garde la couleur du thème |
+
+Un paramètre peut avoir ses propres `ranges` et `colors` : dans l'éditeur, chaque couleur est placée entre les bornes de sa zone, et ↺ revient aux valeurs par défaut.
+
+```yaml
+type: custom:reef-parameters-card
+display_style: gauge
+water: freshwater
+colors: ["#039be5", "#4fc3f7", null, null, null] # bleu quand c'est trop bas
+parameters:
+  - chemistry: temperature
+    source: sensor.seneye_temperature
+    ranges: [27, 27.4, 28, 28.5]
+  - chemistry: par
+    source: sensor.seneye_par
+```
+
+La courbe prend la couleur de la zone de chacune de ses valeurs, et non celle de la dernière.
+
+En eau douce, `temperature ph kh no2 no3 po4 o2` ont leurs propres bornes usuelles et `nh3 nh4` gardent les leurs ; les autres sont affichés sans zones tant que vous ne leur donnez pas de `ranges`. Les bornes par défaut suivent l'unité du capteur (NH4 en ppb ou ppm, °C ou °F) ; les `ranges` que vous saisissez sont dans cette unité.
+
+`par`, `lux` et `kelvin` (lumière) n'ont pas de bornes usuelles : elles dépendent des coraux et de l'heure. Donnez-leur des `ranges` pour obtenir une jauge.
+
 ### Ordre des paramètres
 
 Dans l'éditeur visuel, les chimies suivies sont listées en premier, dans l'ordre de la carte : faites-les glisser par leur poignée (ou utilisez les boutons ▲ ▼ quand Home Assistant n'a pas chargé son composant de tri). Avec un aquarium, l'ordre est écrit dans `order` ; les chimies qu'il ne cite pas viennent après, si bien qu'une chimie testée pour la première fois apparaît quand même, à la fin. Sans aquarium, l'ordre de `parameters` est celui de la carte.

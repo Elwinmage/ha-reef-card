@@ -1755,6 +1755,24 @@ describe("HistoryChart periods", () => {
     expect(el.series[0].points).toHaveLength(2);
   });
 
+  it("reads hourly statistics past ten days, extremes when asked", async () => {
+    const callWS = vi.fn(async (msg: any) => stats(msg));
+    const el = chart(callWS);
+    el.conf.extremes = true;
+    el.select_period(90 * 24);
+    await flush();
+    expect(callWS.mock.calls[0]![0]).toMatchObject({
+      period: "hour",
+      types: ["mean", "min", "max"],
+    });
+    expect(
+      HistoryChart.parse_statistics(
+        { x: [{ start: 1, mean: 2, min: 1, max: 3 }] },
+        "x",
+      ),
+    ).toEqual([{ t: 1, v: 2, min: 1, max: 3 }]);
+  });
+
   it("falls back on the history without statistics", async () => {
     const callWS = vi.fn(async () => ({}));
     const el = chart(callWS);

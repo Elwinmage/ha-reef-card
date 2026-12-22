@@ -433,6 +433,10 @@ L'éditeur de la carte y enregistre l'identifiant stable de l'appareil (son iden
 
 # FAQ
 
+## Une nouvelle version de la carte est installée : faut-il vider le cache ?
+
+Non. Un tableau de bord resté ouvert la cherche toutes les quelques minutes et affiche un bouton **Nouvelle version de Reef Card** en bas de la page : _Recharger_ télécharge la nouvelle version, puis recharge la page. ✕ masque le bouton jusqu'au prochain chargement de la page. La première version dotée de ce bouton doit encore être chargée de la façon habituelle.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

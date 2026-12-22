@@ -21,6 +21,11 @@
  *       source: sensor.my_iron_tests
  *       name: Iron              # optional, the chemistry's name otherwise
  *       ranges: [2, 5, 20, 50]  # optional, see below
+ *       colors: ["#039be5", "#039be5", "#43a047", "#ffa600", "#db4437"]
+ *   display_style: gauge        # optional: bar (default) or gauge
+ *   water: freshwater           # optional: marine or freshwater
+ *   stats: false                # optional: hide min / average / max
+ *   colors: [...]               # optional, for every parameter
  *
  * With `aquarium`, the card follows that aquarium alone: its reeftank
  * chemistry sensors and the ReefDose heads placed in it, nothing from
@@ -40,8 +45,12 @@
  * the chemistries of every aquarium are mixed in the same card.
  *
  * `ranges` are the four bounds [acceptable low, desired low, desired high,
- * acceptable high]; DEFAULT_RANGES gives them per chemistry, the `ranges`
- * attribute of the source entity wins over both when present. A reeftank
+ * acceptable high], in the unit of the source; DEFAULT_RANGES (reef) or
+ * FRESHWATER_RANGES gives them per chemistry, the `ranges` attribute of the
+ * source entity wins over both when present. The water is `water`, else the
+ * one of the reeftank aquarium followed, else marine. `colors` are the five
+ * colours of the zones those bounds cut (danger low, acceptable low, desired,
+ * acceptable high, danger high); an entry left null keeps the theme's. A reeftank
  * chemistry sensor or a ReefDose head keeps its own results (its
  * `measurements` attribute): it is drawn from them and gets a button to add
  * a test; any other entity (a probe) is drawn from the recorder, read-only.
@@ -51,15 +60,28 @@
 //----------------------------------------------------------------------------//
 //   IMPORT
 //----------------------------------------------------------------------------//
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, css, html, nothing, svg } from "lit";
 
 import i18n from "../translations/myi18n.js";
+import { watch_card_update } from "../utils/card_update";
 import { MyElement } from "./element";
 import { parse_ranges } from "../utils/levels";
 import {
   apply_parameters_catalog,
   fetch_parameters_catalog,
 } from "../utils/parameters_catalog";
+import {
+  aquarium_water,
+  ascending,
+  convert_ranges,
+  gradient_stops,
+  parse_water,
+  series_stats,
+  water_ranges,
+  zone_colors,
+  zone_index,
+  type Water,
+} from "../utils/parameter_zones";
 import "./measurement_history";
 
 //----------------------------------------------------------------------------//
@@ -99,6 +121,8 @@ export const DEFAULT_RANGES: Record<string, number[]> = {
 export interface Chemistry {
   unit: string;
   device_class?: string;
+  /** Other spellings of the unit, when integrations do not agree on one. */
+  unit_pattern?: RegExp;
 }
 
 export const CHEMISTRIES: Record<string, Chemistry> = {
@@ -119,7 +143,15 @@ export const CHEMISTRIES: Record<string, Chemistry> = {
   no3: { unit: "ppm" },
   po4: { unit: "ppm" },
   o2: { unit: "mg/L" },
+  // Light: no usual band, it depends on the corals and on the hour
+  par: { unit: "µmol/s·m²", unit_pattern: /^([\u00b5\u03bcu]mol|par$|ppfd$)/i },
+  lux: { unit: "lx", device_class: "illuminance" },
+  kelvin: { unit: "K" },
 };
+
+/** Looks of a value: the bar with its marker, or a dial with a needle. */
+export const DISPLAY_STYLES = ["bar", "gauge"] as const;
+export type DisplayStyle = (typeof DISPLAY_STYLES)[number];
 
 /** Page-wide: the catalog is asked once, whatever the number of cards. */
 let catalog_loading: Promise<boolean> | null = null;
@@ -158,6 +190,8 @@ export interface FollowedParameter {
   source: string;
   name?: string;
   ranges?: number[];
+  /** Colours of the five zones, see zone_colors(). */
+  colors?: Array<string | null>;
 }
 
 /**
@@ -170,6 +204,8 @@ export interface ParameterOverride {
   source?: string;
   name?: string;
   ranges?: number[];
+  /** Colours of the five zones, see zone_colors(). */
+  colors?: Array<string | null>;
   hide?: boolean;
 }
 
@@ -184,6 +220,14 @@ export interface ParametersConfig {
   order?: string[];
   title?: string;
   days?: number;
+  /** How a value is shown: `bar` (default) or `gauge`. */
+  display_style?: DisplayStyle;
+  /** Water the usual bounds are taken for; the aquarium's by default. */
+  water?: Water;
+  /** Minimum, average and maximum over the window (default true). */
+  stats?: boolean;
+  /** Colours of the five zones of every parameter. */
+  colors?: Array<string | null>;
   parameters?: Array<FollowedParameter | ParameterOverride | LegacyParameter>;
 }
 
@@ -193,6 +237,8 @@ interface LegacyParameter {
   entity?: string;
   name?: string;
   ranges?: number[];
+  /** Colours of the five zones, see zone_colors(). */
+  colors?: Array<string | null>;
 }
 
 /** Sensor of a ReefDose head listing its test results. */
@@ -241,11 +287,15 @@ export function compatible_entities(hass: any, chemistry: string): string[] {
       if (own === chemistry) exact.push(entity_id);
       continue;
     }
+    const unit = attributes.unit_of_measurement;
     const matches =
       (meta?.device_class && attributes.device_class === meta.device_class) ||
-      (meta?.unit && attributes.unit_of_measurement === meta.unit);
+      (meta?.unit && unit === meta.unit) ||
+      (meta?.unit_pattern?.test(String(unit ?? "")) ?? false);
     const says_it =
       token !== null &&
+      // "par" and "lux" are also words: only trusted along with their unit
+      (matches || !LIGHT.has(chemistry)) &&
       entity_id.startsWith("sensor.") &&
       Number.isFinite(Number(hass?.states?.[entity_id]?.state)) &&
       (token.test(entity_id.slice(7)) ||
@@ -256,14 +306,17 @@ export function compatible_entities(hass: any, chemistry: string): string[] {
   return [...exact.sort(), ...named.sort(), ...probes.sort()];
 }
 
+/** Light readings: named by a word, not by a formula. */
+const LIGHT: ReadonlySet<string> = new Set(["par", "lux", "kelvin"]);
+
 /**
  * Pattern finding a chemistry written as a word of an entity id or a name,
- * for the formulas only (nh3, no3, po4, o2...): "ca" or "k" would match far
- * too much. Underscores and digits are not word boundaries here, so `o2` is
+ * for the formulas (nh3, no3, po4, o2...) and the light readings only: "ca"
+ * or "k" would match far too much. Underscores and digits are not word boundaries here, so `o2` is
  * not found in `co2`, nor `nh3` in `nh34`.
  */
 function chemistry_token(chemistry: string): RegExp | null {
-  if (!/^[a-z]{1,2}\d$/.test(chemistry)) return null;
+  if (!/^[a-z]{1,2}\d$/.test(chemistry) && !LIGHT.has(chemistry)) return null;
   return new RegExp(`(^|[^a-z0-9])${chemistry}([^a-z0-9]|$)`, "i");
 }
 
@@ -352,6 +405,7 @@ export function normalise_override(entry: any): ParameterOverride | null {
   if (typeof source === "string") out.source = source;
   if (entry.name) out.name = entry.name;
   if (entry.ranges) out.ranges = entry.ranges;
+  if (Array.isArray(entry.colors)) out.colors = entry.colors;
   if (entry.hide) out.hide = true;
   return out;
 }
@@ -396,6 +450,7 @@ export function resolve_parameters(
     };
     if (override.name !== undefined) merged.name = override.name;
     if (override.ranges !== undefined) merged.ranges = override.ranges;
+    if (override.colors !== undefined) merged.colors = override.colors;
     if (!merged.source) continue;
     followed.set(override.chemistry, merged);
   }
@@ -441,23 +496,54 @@ export function normalise(entry: any): FollowedParameter | null {
   const out: FollowedParameter = { chemistry, source };
   if (entry.name) out.name = entry.name;
   if (entry.ranges) out.ranges = entry.ranges;
+  if (Array.isArray(entry.colors)) out.colors = entry.colors;
   return out;
+}
+
+/** The water whose usual bounds a configuration goes by. */
+export function config_water(hass: any, config: ParametersConfig): Water {
+  return (
+    parse_water(config?.water) ??
+    (config?.aquarium
+      ? aquarium_water(hass, { aquarium: config.aquarium })
+      : null) ??
+    "marine"
+  );
+}
+
+/** The usual bounds of a chemistry in a water, in the unit of its source. */
+export function usual_ranges(
+  hass: any,
+  chemistry: string,
+  source: string,
+  water: Water = "marine",
+): number[] | null {
+  const ranges = water_ranges(chemistry, water, DEFAULT_RANGES);
+  return (
+    ranges &&
+    convert_ranges(
+      ranges,
+      CHEMISTRIES[chemistry]?.unit,
+      hass?.states?.[source]?.attributes?.unit_of_measurement,
+    )
+  );
 }
 
 /**
  * Zones of a chemistry: its source entity's own `ranges`, else the configured
- * ones, else the usual ones for that chemistry.
+ * ones, else the usual ones for that chemistry in that water. Configured
+ * bounds that are not in order (being typed) give no zones at all.
  */
 export function parameter_ranges(
   hass: any,
   followed: FollowedParameter,
+  water: Water = "marine",
 ): number[] | null {
-  return (
-    parse_ranges(hass?.states?.[followed.source]?.attributes?.ranges) ??
-    parse_ranges(followed.ranges) ??
-    DEFAULT_RANGES[followed.chemistry] ??
-    null
-  );
+  const own = parse_ranges(hass?.states?.[followed.source]?.attributes?.ranges);
+  if (own) return own;
+  const configured = parse_ranges(followed.ranges);
+  if (configured) return ascending(configured) ? configured : null;
+  return usual_ranges(hass, followed.chemistry, followed.source, water);
 }
 
 /**
@@ -520,15 +606,12 @@ function host(entity_id: string): any {
 }
 
 export class ReefParametersCard extends LitElement {
+  /** Offers to reload the page when the card was updated. */
+  readonly card_update = watch_card_update(this);
+
   static override styles = css`
     :host {
       display: block;
-      --rp-green: var(--success-color, #2fa36b);
-      --rp-amber: var(--warning-color, #e39200);
-      --rp-red: var(--error-color, #db4a4a);
-      --rp-green-band: color-mix(in srgb, var(--rp-green) 22%, transparent);
-      --rp-amber-band: color-mix(in srgb, var(--rp-amber) 24%, transparent);
-      --rp-red-band: color-mix(in srgb, var(--rp-red) 20%, transparent);
       --rp-hair: var(--divider-color, rgba(130, 130, 130, 0.22));
     }
     ha-card {
@@ -599,14 +682,11 @@ export class ReefParametersCard extends LitElement {
       font-size: 12px;
       color: var(--secondary-text-color);
     }
-    .value.danger b {
-      color: var(--rp-red);
-    }
-    .value.acceptable b {
-      color: var(--rp-amber);
-    }
+    /* The colour of the zone the value is in, set on the tile. */
+    .value.danger b,
+    .value.acceptable b,
     .value.desired b {
-      color: var(--rp-green);
+      color: var(--rp-zone);
     }
     .gauge {
       position: relative;
@@ -618,14 +698,64 @@ export class ReefParametersCard extends LitElement {
     .gauge i {
       height: 100%;
     }
-    .gauge i.red {
-      background: var(--rp-red-band);
+    .dial {
+      position: relative;
+      width: 100%;
+      max-width: 210px;
+      margin: 0 auto;
     }
-    .gauge i.amber {
-      background: var(--rp-amber-band);
+    .dial svg {
+      display: block;
+      width: 100%;
     }
-    .gauge i.green {
-      background: var(--rp-green-band);
+    .dial .needle {
+      fill: var(--primary-text-color);
+      stroke: var(--card-background-color, #fff);
+      stroke-width: 1;
+    }
+    /* The value stands in the dial, its unit under it: a long one
+       (µmol/s·m²) has no room beside the number. */
+    .dial .value {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      line-height: 1.1;
+      pointer-events: none;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+    .stats div:first-child {
+      align-items: flex-start;
+    }
+    .stats div:last-child {
+      align-items: flex-end;
+    }
+    .stats span {
+      font-size: 10px;
+      color: var(--secondary-text-color);
+    }
+    .stats b {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .stats time {
+      font-size: 9px;
+      color: var(--secondary-text-color);
+      white-space: nowrap;
     }
     .marker {
       position: absolute;
@@ -697,14 +827,10 @@ export class ReefParametersCard extends LitElement {
       text-align: center;
       color: var(--secondary-text-color);
     }
-    .trend.desired {
-      color: var(--rp-green);
-    }
-    .trend.acceptable {
-      color: var(--rp-amber);
-    }
+    .trend.desired,
+    .trend.acceptable,
     .trend.danger {
-      color: var(--rp-red);
+      color: var(--rp-zone);
     }
     button {
       border: 1px solid
@@ -814,32 +940,49 @@ export class ReefParametersCard extends LitElement {
     );
   }
 
+  /**
+   * Whether the curve is made of the tests kept by the entity. A reeftank
+   * sensor following a monitor (`source_entity`) moves with it between two
+   * tests: its curve is then the recorder's, like a probe's.
+   */
+  private _from_tests(entity_id: string): boolean {
+    return (
+      this.keeps_results(entity_id) &&
+      !this._hass?.states?.[entity_id]?.attributes?.source_entity
+    );
+  }
+
   private _chart_key(
     followed: FollowedParameter,
     ranges: number[] | null,
   ): string {
-    return JSON.stringify([followed, ranges]);
+    return JSON.stringify([
+      followed,
+      ranges,
+      this._from_tests(followed.source),
+    ]);
   }
 
-  /** The compact sparkline of a parameter, built once, coloured by zone. */
+  /** Window of the charts, in days. */
+  private _days(): number {
+    return Number(this._config.days) > 0 ? Number(this._config.days) : 90;
+  }
+
+  /** The data feeder of a parameter's curve, built once. */
   chart(followed: FollowedParameter, ranges: number[] | null): any {
     const key = this._chart_key(followed, ranges);
     let chart = this._charts.get(key);
     if (!chart) {
-      const days =
-        Number(this._config.days) > 0 ? Number(this._config.days) : 90;
-      const value = Number(this._hass?.states?.[followed.source]?.state);
       const conf: Record<string, unknown> = {
         type: "history-chart",
-        entities: [
-          { entity: followed.source, color: this._zone_colour(value, ranges) },
-        ],
-        hours: days * 24,
+        entities: [{ entity: followed.source }],
+        hours: this._days() * 24,
+        extremes: true,
         baseline: "min",
         hide_empty: false,
         css: { display: "block", width: "100%", height: "100%" },
       };
-      if (this.keeps_results(followed.source))
+      if (this._from_tests(followed.source))
         conf.points_attribute = "measurements";
       chart = MyElement.create_element(
         this._hass,
@@ -853,16 +996,11 @@ export class ReefParametersCard extends LitElement {
 
   /** Zone a value falls in, for its colour. */
   static zone(value: number, ranges: number[] | null): string {
-    if (!ranges || !Number.isFinite(value)) return "";
-    const [a_low, d_low, d_high, a_high] = ranges as [
-      number,
-      number,
-      number,
-      number,
-    ];
-    if (value < a_low || value > a_high) return "danger";
-    if (value < d_low || value > d_high) return "acceptable";
-    return "desired";
+    const index = zone_index(value, ranges);
+    if (index === null) return "";
+    return ["danger", "acceptable", "desired", "acceptable", "danger"][
+      index
+    ] as string;
   }
 
   private _name(followed: FollowedParameter): string {
@@ -878,16 +1016,9 @@ export class ReefParametersCard extends LitElement {
     return String(this._hass?.entities?.[followed.source]?.platform ?? "");
   }
 
-  /** The CSS colour of a value's zone (desired / acceptable / danger). */
-  private _zone_colour(value: number, ranges: number[] | null): string {
-    return (
-      {
-        desired: "var(--success-color,#2fa36b)",
-        acceptable: "var(--warning-color,#e39200)",
-        danger: "var(--error-color,#db4a4a)",
-      }[ReefParametersCard.zone(value, ranges)] ??
-      "var(--secondary-text-color,#8a93a5)"
-    );
+  /** Colours of the zones of a parameter: its own, the card's, the theme's. */
+  private _colors(followed: FollowedParameter): string[] {
+    return zone_colors(followed.colors, this._config.colors);
   }
 
   /** Open Home Assistant's more-info dialog for the source entity. */
@@ -901,30 +1032,39 @@ export class ReefParametersCard extends LitElement {
     );
   }
 
-  /** A clean sparkline of the loaded series, coloured by zone, clickable. */
-  private _sparkline(followed: FollowedParameter, ranges: number[] | null) {
-    const open = () => this._more_info(followed.source);
+  /** The samples loaded for a parameter, oldest first. */
+  private _points(followed: FollowedParameter, ranges: number[] | null): any[] {
     const chart = this._charts.get(this._chart_key(followed, ranges));
     const points = chart?.series?.[0]?.points;
-    const vs = Array.isArray(points)
-      ? points.map((p: any) => p.v).filter((v: any) => Number.isFinite(v))
+    return Array.isArray(points)
+      ? points.filter((p: any) => Number.isFinite(p?.v))
       : [];
+  }
+
+  /**
+   * A clean sparkline of the loaded series, clickable. Each part of the curve
+   * takes the colour of the zone its values are in, through a vertical
+   * gradient laid on the scale of the curve.
+   */
+  private _sparkline(followed: FollowedParameter, ranges: number[] | null) {
+    const open = () => this._more_info(followed.source);
+    const vs = this._points(followed, ranges).map((p) => p.v as number);
     if (vs.length < 2) {
       return html`<svg class="spark empty" @click=${open}></svg>`;
     }
-    const value = Number(this._hass?.states?.[followed.source]?.state);
     const lo = Math.min(...vs);
     const hi = Math.max(...vs);
     const span = hi - lo || 1;
     const w = 100;
     const h = 30;
+    const y = (v: number) => h - 3 - ((v - lo) / span) * (h - 6);
     const d = vs
-      .map((v: number, i: number) => {
-        const x = (i / (vs.length - 1)) * w;
-        const y = h - 3 - ((v - lo) / span) * (h - 6);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      })
+      .map(
+        (v, i) =>
+          `${((i / (vs.length - 1)) * w).toFixed(1)},${y(v).toFixed(1)}`,
+      )
       .join(" ");
+    const id = `rp-gradient-${followed.chemistry.replace(/[^\w-]/g, "_")}`;
     return html`<div class="spark-wrap">
       <svg
         class="spark"
@@ -932,20 +1072,91 @@ export class ReefParametersCard extends LitElement {
         preserveAspectRatio="none"
         @click=${open}
       >
+        ${ranges ? this._gradient(id, ranges, this._colors(followed), y) : nothing}
         <polyline
           points=${d}
           fill="none"
-          stroke=${this._zone_colour(value, ranges)}
+          stroke=${ranges ? `url(#${id})` : "var(--secondary-text-color,#8a93a5)"}
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
         />
       </svg>
-      <div class="spark-scale">
-        <span>${this._round(hi)}</span>
-        <span>${this._round(lo)}</span>
-      </div>
+      ${
+        this._config.stats === false
+          ? html`<div class="spark-scale">
+              <span>${this._round(hi)}</span>
+              <span>${this._round(lo)}</span>
+            </div>`
+          : nothing
+      }
     </div>`;
+  }
+
+  /**
+   * The gradient of a curve, in its own coordinates: it runs from the lowest
+   * stop to the highest one, wherever they fall outside the drawing, so that
+   * a colour always means the same value whatever the curve spans.
+   */
+  private _gradient(
+    id: string,
+    ranges: number[],
+    colors: string[],
+    y: (value: number) => number,
+  ) {
+    const stops = gradient_stops(ranges, colors);
+    const first = (stops[0] as { value: number }).value;
+    const last = (stops[stops.length - 1] as { value: number }).value;
+    return svg`<linearGradient id=${id} gradientUnits="userSpaceOnUse"
+      x1="0" x2="0" y1=${y(first)} y2=${y(last)}>
+      ${stops.map(
+        ({ value, color }) =>
+          svg`<stop offset=${(value - first) / (last - first)} style="stop-color:${color}"></stop>`,
+      )}
+    </linearGradient>`;
+  }
+
+  /** Lowest, average and highest value of the window, with their dates. */
+  private _stats(followed: FollowedParameter, ranges: number[] | null) {
+    if (this._config.stats === false) return nothing;
+    // The recorder's first sample is the state the window opened on, dated
+    // from its last change: it only counts from the start of the window.
+    const start = Date.now() - this._days() * 86400000;
+    const stats = series_stats(
+      this._points(followed, ranges).map((p) => ({
+        ...p,
+        t: Math.max(start, p.t ?? start),
+      })),
+      !this._from_tests(followed.source),
+    );
+    if (!stats) return nothing;
+    const cell = (label: string, value: number, at?: number) =>
+      html`<div>
+        <span>${label}</span><b>${ReefParametersCard.precise(value)}</b>
+        ${at === undefined ? nothing : html`<time>${this._when(at)}</time>`}
+      </div>`;
+    return html`<div class="stats">
+      ${cell(i18n._("parameters_min"), stats.min, stats.min_at)}
+      ${cell(i18n._("parameters_avg"), stats.avg)}
+      ${cell(i18n._("parameters_max"), stats.max, stats.max_at)}
+    </div>`;
+  }
+
+  /** Short date and time of a sample. */
+  private _when(at: number): string {
+    return new Date(at).toLocaleString(this._hass?.language, {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  /** Rounds a statistic: 0.012, 6.98, 27.7, 432. */
+  static precise(x: number): number {
+    const a = Math.abs(x);
+    return Number(x.toFixed(a < 1 ? 3 : a < 10 ? 2 : a < 100 ? 1 : 0));
   }
 
   /** Rounds a scale label to a sensible precision for its magnitude. */
@@ -955,27 +1166,38 @@ export class ReefParametersCard extends LitElement {
     return Number(x.toFixed(digits));
   }
 
-  /** The zone gauge: proportional bands with a marker at the value. */
-  private _gauge(value: number, ranges: number[]) {
-    const [a_low, d_low, d_high, a_high] = ranges as [
-      number,
-      number,
-      number,
-      number,
-    ];
+  /** The five zones on the scale of the gauge: start and end in %, colour. */
+  private _bands(ranges: number[], colors: string[], min: number, max: number) {
+    const cuts = [min, ...ranges, max].map((v) => scale_pct(v, min, max));
+    return colors.map((color, i) => ({
+      from: cuts[i] as number,
+      to: cuts[i + 1] as number,
+      color,
+    }));
+  }
+
+  /** Ends of the scale and middle of the desired band, under a gauge. */
+  private _scale(ranges: number[], min: number, max: number) {
+    const target = this._round(
+      ((ranges[1] as number) + (ranges[2] as number)) / 2,
+    );
+    return html`<div class="scale">
+      <span>${this._round(min)}</span>
+      <span>${i18n._("parameters_target")} ${target}</span>
+      <span>${this._round(max)}</span>
+    </div>`;
+  }
+
+  /** The zone bar: proportional bands with a marker at the value. */
+  private _gauge(value: number, ranges: number[], colors: string[]) {
     const [min, max] = gauge_scale(ranges, value);
-    const seg = (lo: number, hi: number) =>
-      scale_pct(hi, min, max) - scale_pct(lo, min, max);
-    const bands: [string, number][] = [
-      ["red", seg(min, a_low)],
-      ["amber", seg(a_low, d_low)],
-      ["green", seg(d_low, d_high)],
-      ["amber", seg(d_high, a_high)],
-      ["red", seg(a_high, max)],
-    ];
-    const target = this._round((d_low + d_high) / 2);
     return html`<div class="gauge">
-        ${bands.map(([c, w]) => html`<i class="${c}" style="width:${w}%"></i>`)}
+        ${this._bands(ranges, colors, min, max).map(
+          ({ from, to, color }) =>
+            html`<i
+              style="width:${to - from}%;background:color-mix(in srgb, ${color} 24%, transparent)"
+            ></i>`,
+        )}
         ${
           Number.isFinite(value)
             ? html`<div
@@ -985,19 +1207,46 @@ export class ReefParametersCard extends LitElement {
             : nothing
         }
       </div>
-      <div class="scale">
-        <span>${this._round(min)}</span>
-        <span>${i18n._("parameters_target")} ${target}</span>
-        <span>${this._round(max)}</span>
-      </div>`;
+      ${this._scale(ranges, min, max)}`;
+  }
+
+  /** The dial: the same zones on a half circle, a needle at the value. */
+  private _dial(
+    value: number,
+    ranges: number[],
+    colors: string[],
+    reading: unknown,
+  ) {
+    const [min, max] = gauge_scale(ranges, value);
+    const r = 42;
+    const point = (pct: number) => {
+      const a = Math.PI * (1 - pct / 100);
+      return `${(50 + r * Math.cos(a)).toFixed(2)} ${(50 - r * Math.sin(a)).toFixed(2)}`;
+    };
+    return html`<div class="dial">
+        <svg viewBox="0 0 100 52" aria-hidden="true">
+          ${this._bands(ranges, colors, min, max)
+            .filter(({ from, to }) => to > from)
+            .map(
+              ({ from, to, color }) =>
+                svg`<path d="M${point(from)} A${r} ${r} 0 0 1 ${point(to)}" fill="none"
+                  stroke-width="10" style="stroke:${color}"></path>`,
+            )}
+          ${
+            Number.isFinite(value)
+              ? svg`<path class="needle" d="M5.5 50 L15 47.2 A2.9 2.9 0 1 1 15 52.8 Z"
+                  transform="rotate(${1.8 * scale_pct(value, min, max)} 50 50)"></path>`
+              : nothing
+          }
+        </svg>
+        ${reading}
+      </div>
+      ${this._scale(ranges, min, max)}`;
   }
 
   /** The trend arrow, from the series the sparkline loaded, zone-coloured. */
   private _trend(followed: FollowedParameter, ranges: number[] | null) {
-    const chart = this._charts.get(this._chart_key(followed, ranges));
-    const points = chart?.series?.[0]?.points;
-    if (!Array.isArray(points)) return nothing;
-    const dir = trend(points.map((p: any) => p.v));
+    const dir = trend(this._points(followed, ranges).map((p) => p.v));
     if (!dir) return nothing;
     const symbol = { up: "↑", down: "↓", flat: "≈" }[dir];
     const value = Number(this._hass?.states?.[followed.source]?.state);
@@ -1005,26 +1254,39 @@ export class ReefParametersCard extends LitElement {
     return html`<span class="trend ${zone}">${symbol}</span>`;
   }
 
-  private _render_parameter(followed: FollowedParameter) {
+  private _render_parameter(followed: FollowedParameter, water: Water) {
     const state = this._hass?.states?.[followed.source];
-    const ranges = parameter_ranges(this._hass, followed);
+    const ranges = parameter_ranges(this._hass, followed, water);
+    const colors = this._colors(followed);
     const value = Number(state?.state);
+    const zone = zone_index(value, ranges);
     const unit = state?.attributes?.unit_of_measurement ?? "";
     const editable = this.keeps_results(followed.source);
     const source = this._source_label(followed);
-    return html`<div class="parameter">
+    const reading = html`<div
+      class="value ${ReefParametersCard.zone(value, ranges)}"
+    >
+      ${
+        Number.isFinite(value)
+          ? html`<b>${value}</b><span class="unit">${unit}</span>`
+          : html`<b>–</b>`
+      }
+    </div>`;
+    return html`<div
+      class="parameter"
+      style=${zone === null ? "" : `--rp-zone:${colors[zone]}`}
+    >
       <div class="head">
         <span class="name">${this._name(followed)}</span>
         ${source ? html`<span class="src">${source}</span>` : nothing}
       </div>
-      <div class="value ${ReefParametersCard.zone(value, ranges)}">
-        ${
-          Number.isFinite(value)
-            ? html`<b>${value}</b><span class="unit">${unit}</span>`
-            : html`<b>–</b>`
-        }
-      </div>
-      ${ranges ? this._gauge(value, ranges) : nothing}
+      ${
+        ranges && this._config.display_style === "gauge"
+          ? this._dial(value, ranges, colors, reading)
+          : html`${reading}
+            ${ranges ? this._gauge(value, ranges, colors) : nothing}`
+      }
+      ${state ? this._stats(followed, ranges) : nothing}
       <div class="foot">
         ${state ? html`<div class="feed">${this.chart(followed, ranges)}</div>` : nothing}
         ${state ? this._sparkline(followed, ranges) : nothing}
@@ -1064,12 +1326,13 @@ export class ReefParametersCard extends LitElement {
 
   override render() {
     const parameters = this.parameters();
+    const water = config_water(this._hass, this._config);
     return html`<ha-card>
       <h1>${this._title()}</h1>
       ${
         parameters.length
           ? html`<div class="grid">
-              ${parameters.map((p) => this._render_parameter(p))}
+              ${parameters.map((p) => this._render_parameter(p, water))}
             </div>`
           : html`<div class="empty">${i18n._("parameters_none")}</div>`
       }

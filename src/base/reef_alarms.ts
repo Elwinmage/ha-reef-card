@@ -30,6 +30,7 @@
 import { LitElement, css, html, nothing } from "lit";
 
 import i18n from "../translations/myi18n.js";
+import { watch_card_update } from "../utils/card_update";
 
 //----------------------------------------------------------------------------//
 
@@ -312,6 +313,9 @@ export class ReefAlarms extends LitElement {
 
 /** The common alarm as a Lovelace card of its own. */
 export class ReefAlarmsCard extends LitElement {
+  /** Offers to reload the page when the card was updated. */
+  readonly card_update = watch_card_update(this);
+
   static override styles = css`
     ha-card {
       display: flex;

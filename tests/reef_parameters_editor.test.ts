@@ -85,7 +85,7 @@ describe("reef-parameters-card-editor, following one aquarium", () => {
     editor.remove();
     // No aquarium known: no picker at all
     const plain = await makeEditor({});
-    expect(plain.shadowRoot!.querySelector(".field select")).toBeNull();
+    expect(plain.shadowRoot!.querySelector("#aquarium")).toBeNull();
     plain.remove();
   });
 
@@ -334,7 +334,7 @@ describe("reef-parameters-card-editor", () => {
       r.textContent.trim().startsWith("KH"),
     );
     const entry = kh.closest(".entry");
-    const bounds = entry.querySelectorAll(".bounds input");
+    const bounds = entry.querySelectorAll(".bounds input[type=number]");
     expect(bounds).toHaveLength(4);
     const pending = nextConfig(editor);
     bounds[0].value = "7.2";
@@ -346,7 +346,7 @@ describe("reef-parameters-card-editor", () => {
     // A blank value leaves the bound untouched
     const kept = nextConfig(editor);
     const again = editor.shadowRoot!.querySelector(
-      ".entry .bounds input",
+      ".entry .bounds input[type=number]",
     ) as HTMLInputElement;
     again.value = "";
     again.dispatchEvent(new Event("input"));
@@ -366,7 +366,9 @@ describe("reef-parameters-card-editor", () => {
     );
     const entry = kh.closest(".entry");
     expect(entry.querySelector(".bounds.note")).toBeTruthy();
-    expect(entry.querySelectorAll(".bounds input")).toHaveLength(0);
+    expect(entry.querySelectorAll(".bounds input[type=number]")).toHaveLength(
+      0,
+    );
     editor.remove();
   });
 
@@ -511,6 +513,109 @@ describe("reef-parameters-card-editor, order of the chemistries", () => {
       "ph",
       "kh",
     ]);
+    editor.remove();
+  });
+});
+
+describe("look, water and colours (issues #136, #140)", () => {
+  const conf = (over: any = {}) => ({
+    parameters: [{ chemistry: "kh", source: KH }],
+    ...over,
+  });
+  const change = async (editor: any, el: any, value: any) => {
+    const pending = nextConfig(editor);
+    if (typeof value === "boolean") el.checked = value;
+    else el.value = value;
+    el.dispatchEvent(new Event("change"));
+    const config = await pending;
+    await editor.updateComplete;
+    return config;
+  };
+  const click = async (editor: any, el: any) => {
+    const pending = nextConfig(editor);
+    el.click();
+    const config = await pending;
+    await editor.updateComplete;
+    return config;
+  };
+  const q = (editor: any, sel: string) => editor.shadowRoot.querySelector(sel);
+
+  it("writes the options of the card, not their defaults", async () => {
+    const editor: any = await makeEditor(conf());
+    const style = q(editor, "#display_style");
+    expect((await change(editor, style, "gauge")).display_style).toBe("gauge");
+    expect(await change(editor, style, "bar")).not.toHaveProperty(
+      "display_style",
+    );
+    const water = q(editor, "#water");
+    expect((await change(editor, water, "freshwater")).water).toBe(
+      "freshwater",
+    );
+    // The bounds shown follow the water
+    expect(q(editor, ".entry .bounds input[type=number]").value).toBe("1");
+    expect(await change(editor, water, "")).not.toHaveProperty("water");
+    const stats = q(editor, "#stats");
+    expect((await change(editor, stats, false)).stats).toBe(false);
+    expect(await change(editor, stats, true)).not.toHaveProperty("stats");
+    editor.remove();
+  });
+
+  it("sets the colours of the card, then forgets them", async () => {
+    const editor: any = await makeEditor(conf());
+    const first = q(editor, ".colors input[type=color]");
+    const config = await change(editor, first, "#0000ff");
+    expect(config.colors).toEqual(["#0000ff", null, null, null, null]);
+    // The swatches of a chemistry start from the card's
+    expect(q(editor, ".bounds input[type=color]").value).toBe("#0000ff");
+    expect(await click(editor, q(editor, ".colors .reset"))).not.toHaveProperty(
+      "colors",
+    );
+    editor.remove();
+  });
+
+  it("sets the colours of one chemistry, and resets it", async () => {
+    const editor: any = await makeEditor(conf());
+    const last = editor.shadowRoot.querySelectorAll(
+      ".bounds input[type=color]",
+    )[4];
+    let config = await change(editor, last, "#ff00ff");
+    expect(config.parameters[0].colors).toEqual([
+      null,
+      null,
+      null,
+      null,
+      "#ff00ff",
+    ]);
+    config = await click(editor, q(editor, ".bounds .reset"));
+    expect(config.parameters[0]).toEqual({ chemistry: "kh", source: KH });
+    // Nothing happens for a chemistry that is not followed
+    editor._color("zz", 0, "#000000");
+    editor._reset("zz");
+    expect(editor._config.parameters).toHaveLength(1);
+    editor.remove();
+  });
+
+  it("says when the bounds are not in order", async () => {
+    const editor: any = await makeEditor(
+      conf({
+        parameters: [{ chemistry: "kh", source: KH, ranges: [9, 7, 8, 10] }],
+      }),
+    );
+    expect(q(editor, ".bounds.invalid")).toBeTruthy();
+    expect(q(editor, ".bounds.note").textContent).toContain("lowest");
+    editor.remove();
+  });
+
+  it("starts from nothing for a light reading, which has no usual band", async () => {
+    const editor: any = await makeEditor(
+      conf({ parameters: [{ chemistry: "par", source: KH }] }),
+    );
+    const input = q(editor, ".bounds input[type=number]");
+    expect(input.value).toBe("");
+    const pending = nextConfig(editor);
+    input.value = "50";
+    input.dispatchEvent(new Event("input"));
+    expect((await pending).parameters[0].ranges).toEqual([50, 0, 0, 0]);
     editor.remove();
   });
 });

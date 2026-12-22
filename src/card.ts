@@ -16,6 +16,7 @@ import DeviceList, {
   find_main_device,
   resolve_device_model,
 } from "./utils/common";
+import { watch_card_update } from "./utils/card_update";
 import { has_maintenance_entities } from "./utils/maintenance";
 import { MAINTENANCE_DEVICE_ID, MAINTENANCE_TAG } from "./utils/constants";
 
@@ -29,6 +30,9 @@ import style_card from "./card.styles";
 
 export class ReefCard extends LitElement {
   static override styles = [style_card, style_dialog];
+
+  /** Offers to reload the page when the card was updated. */
+  readonly card_update = watch_card_update(this);
 
   // Public reactive properties
   //  @property({ attribute: false })

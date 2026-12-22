@@ -21,6 +21,9 @@ const UNITS: Record<string, string> = {
   celsius: "°C",
   ph: "pH",
   mv: "mV",
+  umol_m2_s: "µmol/s·m²",
+  lux: "lx",
+  kelvin: "K",
 };
 
 /** The zones [acceptable low, desired low, desired high, acceptable high]. */
@@ -53,7 +56,11 @@ export function apply_parameters_catalog(
   for (const [id, entry] of Object.entries<any>(items)) {
     const unit = UNITS[String(entry?.unit)];
     if (!unit) continue;
-    const chemistry: Chemistry = { unit };
+    // The catalog does not know the other spellings of a unit: kept
+    const pattern = chemistries[id]?.unit_pattern;
+    const chemistry: Chemistry = pattern
+      ? { unit, unit_pattern: pattern }
+      : { unit };
     if (typeof entry.device_class === "string")
       chemistry.device_class = entry.device_class;
     chemistries[id] = chemistry;

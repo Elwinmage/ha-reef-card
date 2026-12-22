@@ -12,6 +12,13 @@
  */
 
 import type { HassConfig } from "../types/index";
+import {
+  ANY_WATER,
+  ascending,
+  convert_ranges,
+  water_ranges,
+  type Water,
+} from "./parameter_zones";
 import { device_entity_ids } from "./vson_feeder";
 
 /**
@@ -78,13 +85,6 @@ export const SENEYE_PARAMETERS: Partial<Record<SeneyeKey, string>> = {
   nh4: "nh4",
   o2: "o2",
 };
-
-/**
- * Readings whose band holds for any water: the others (temperature, pH,
- * O2) are reef bands, so a freshwater or pond monitor reads its own
- * `status` for them instead.
- */
-const ANY_WATER = new Set(["nh3", "nh4"]);
 
 /**
  * Object id suffix Home Assistant derives from an entity name.
@@ -187,30 +187,48 @@ export function level_of(
   return code === 0 ? "ok" : "bad";
 }
 
+/** Readings whose bands can be set, in the order of the editor. */
+export const RANGED_READINGS = [
+  "temperature",
+  "ph",
+  "nh3",
+  "nh4",
+  "o2",
+] as const;
+
 /**
  * Zones a reading is judged by.
  * @param key: the reading
- * @param ranges: the reference zones by catalog parameter
- * @param marine: the monitor is a Reef
- * @param user: zones set in the card configuration, by reading
- * @return the zones, or null when the reading has none for this water
+ * @param ranges: the reference zones (reef) by catalog parameter
+ * @param water: the water of the monitor, null when unknown: only the bands
+ *               that hold in any water are then used
+ * @param user: zones set in the card configuration, by reading, in the unit
+ *              of the entity
+ * @param unit: unit of the parameter in the reference tables, and
+ * @param entity_unit: unit the entity reads in (NH4 comes in ppb or ppm)
+ * @return the zones in the unit of the entity, or null when the reading has
+ *         none for this water
  */
 export function zones_of(
   key: SeneyeKey,
   ranges: Record<string, number[]>,
-  marine: boolean,
+  water: Water | null,
   user?: Record<string, unknown>,
+  unit?: string,
+  entity_unit?: string,
 ): number[] | null {
   const own = user?.[key];
   if (
     Array.isArray(own) &&
     own.length === 4 &&
-    own.every((v) => typeof v === "number" && Number.isFinite(v))
+    own.every((v) => typeof v === "number" && Number.isFinite(v)) &&
+    ascending(own)
   )
     return own as number[];
   const parameter = SENEYE_PARAMETERS[key];
-  if (!parameter || (!marine && !ANY_WATER.has(key))) return null;
-  return ranges[parameter] ?? null;
+  if (!parameter || (!water && !ANY_WATER.has(parameter))) return null;
+  const zones = water_ranges(parameter, water ?? "marine", ranges);
+  return zones && convert_ranges(zones, unit, entity_unit);
 }
 
 /**

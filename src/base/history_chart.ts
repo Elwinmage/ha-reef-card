@@ -115,6 +115,9 @@ import { BAR_ZONES, entity_ranges, parse_ranges } from "../utils/levels";
 export interface HistoryPoint {
   t: number;
   v: number;
+  /** Extremes of the period the sample sums up (statistics, `extremes`). */
+  min?: number;
+  max?: number;
 }
 
 /** One curve: the entity it came from, how to draw it, and its samples. */
@@ -145,6 +148,12 @@ const LABEL_GAP = 3;
 const NARROW_WIDTH = 160;
 /** Above this many hours, read statistics rather than every state change. */
 const STATISTICS_ABOVE_HOURS = 48;
+
+/**
+ * Above this many hours, read hourly statistics: Home Assistant only keeps
+ * the five-minute ones for ten days.
+ */
+const HOURLY_ABOVE_HOURS = 240;
 
 /** Most y ticks ever drawn: a safety cap on the tick loops. */
 const MAX_TICKS = 50;
@@ -633,8 +642,9 @@ export class HistoryChart extends MyElement {
   }
 
   /**
-   * Read the five-minute statistics of a long window: a week of every state
-   * change would be thousands of points per curve.
+   * Read the statistics of a long window (every five minutes, or every hour
+   * past what the recorder keeps of those): a week of every state change
+   * would be thousands of points per curve.
    *
    * @return the samples of each entity
    */
@@ -649,8 +659,8 @@ export class HistoryChart extends MyElement {
       start_time: start.toISOString(),
       end_time: end.toISOString(),
       statistic_ids: ids,
-      period: "5minute",
-      types: ["mean"],
+      period: this.hours > HOURLY_ABOVE_HOURS ? "hour" : "5minute",
+      types: this.conf?.extremes ? ["mean", "min", "max"] : ["mean"],
     });
     return ids.map((id) => HistoryChart.parse_statistics(answer, id));
   }
@@ -672,7 +682,10 @@ export class HistoryChart extends MyElement {
       const t = new Date(row?.start).getTime();
       const v = row?.mean;
       if (Number.isFinite(t) && typeof v === "number") {
-        points.push({ t, v });
+        const point: HistoryPoint = { t, v };
+        if (typeof row.min === "number") point.min = row.min;
+        if (typeof row.max === "number") point.max = row.max;
+        points.push(point);
       }
     }
     return points.sort((a, b) => a.t - b.t);

@@ -432,6 +432,10 @@ Der Karteneditor speichert dort die stabile Kennung des Geräts (seine Hardware-
 
 # FAQ
 
+## Eine neue Version der Karte ist installiert: Muss ich den Cache leeren?
+
+Nein. Ein offenes Dashboard sucht alle paar Minuten danach und zeigt unten auf der Seite die Schaltfläche **Neue Version von Reef Card**: _Neu laden_ lädt die neue Version herunter und dann die Seite neu. ✕ blendet die Schaltfläche bis zum nächsten Laden der Seite aus. Die erste Version mit dieser Schaltfläche muss noch wie gewohnt geladen werden.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

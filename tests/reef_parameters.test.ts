@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "../src/base/index";
 import {
+  config_water,
   DEFAULT_RANGES,
   ReefParametersCard,
   aquarium_name,
@@ -515,7 +516,7 @@ describe("reef-parameters-card", () => {
   });
 
   it("labels each tile with its source and shows a trend once data loads", async () => {
-    const card = await makeCard({});
+    const card = await makeCard({ stats: false });
     const chips = Array.from(card.shadowRoot!.querySelectorAll(".src")).map(
       (c: any) => c.textContent.trim(),
     );
@@ -682,5 +683,228 @@ describe("reef-parameters-card", () => {
     proto.showModal = show;
     proto.close = close;
     card.remove();
+  });
+});
+
+describe("light readings (issue #139)", () => {
+  const hass: any = {
+    states: {
+      "sensor.reef_par": {
+        state: "13",
+        attributes: { unit_of_measurement: "\u03bcmol/m²/s" },
+      },
+      "sensor.reef_lux": {
+        state: "499",
+        attributes: { unit_of_measurement: "lx", device_class: "illuminance" },
+      },
+      "sensor.hall": {
+        state: "20",
+        attributes: { unit_of_measurement: "lx", device_class: "illuminance" },
+      },
+      "sensor.reef_kelvin": {
+        state: "11333",
+        attributes: { unit_of_measurement: "K" },
+      },
+      // "par" is a word too: not a PAR sensor
+      "sensor.energie_par_jour": {
+        state: "3",
+        attributes: { unit_of_measurement: "kWh" },
+      },
+      "sensor.no_unit": { state: "3", attributes: {} },
+    },
+  };
+  hass.entities = Object.fromEntries(
+    Object.keys(hass.states).map((id) => [id, { platform: "seneye" }]),
+  );
+
+  it("finds the PAR, lux and colour temperature sensors", () => {
+    expect(compatible_entities(hass, "par")).toEqual(["sensor.reef_par"]);
+    expect(compatible_entities(hass, "lux")).toEqual([
+      "sensor.reef_lux",
+      "sensor.hall",
+    ]);
+    expect(compatible_entities(hass, "kelvin")).toEqual(["sensor.reef_kelvin"]);
+  });
+
+  it("shows them without zones, unless bounds are configured", async () => {
+    const card = await makeCard(
+      {
+        display_style: "gauge",
+        parameters: [
+          { chemistry: "par", source: "sensor.reef_par" },
+          {
+            chemistry: "lux",
+            source: "sensor.reef_lux",
+            ranges: [100, 200, 600, 900],
+          },
+        ],
+      },
+      hass,
+    );
+    const tiles = card.shadowRoot!.querySelectorAll(".parameter");
+    expect(tiles[0]!.querySelector(".name")!.textContent).toBe("PAR");
+    expect(tiles[0]!.querySelector(".dial, .gauge")).toBeNull();
+    expect(tiles[0]!.querySelector(".value")!.textContent).toContain("13");
+    expect(tiles[1]!.querySelector(".dial")).toBeTruthy();
+    card.remove();
+  });
+});
+
+describe("water and units of the bounds (issue #136)", () => {
+  it("takes the usual bounds of the water, in the unit of the source", () => {
+    const hass = makeHass();
+    hass.states[TEMP].attributes.unit_of_measurement = "°F";
+    hass.states["sensor.nh4"] = {
+      state: "69.63",
+      attributes: { unit_of_measurement: "ppb" },
+    };
+    const of = (chemistry: string, source: string, water?: any) =>
+      parameter_ranges(hass, { chemistry, source }, water);
+    expect(of("nh4", "sensor.nh4", "freshwater")).toEqual([0, 0, 100, 250]);
+    expect(of("temperature", TEMP)![1]).toBeCloseTo(75.2);
+    expect(of("ph", "sensor.x", "freshwater")).toEqual([6, 6.5, 7.8, 8.2]);
+    expect(of("ca", CA, "freshwater")).toBeNull();
+    // Bounds being typed, not in order yet: no zones
+    expect(
+      parameter_ranges(hass, {
+        chemistry: "kh",
+        source: KH,
+        ranges: [9, 7, 8, 10],
+      }),
+    ).toBeNull();
+  });
+
+  it("reads the water of the aquarium followed, unless configured", () => {
+    const hass = makeHass();
+    hass.entities[KH].device_id = "tank";
+    hass.states["sensor.volume"] = {
+      state: "300",
+      attributes: { water_type: "freshwater" },
+    };
+    hass.entities["sensor.volume"] = {
+      platform: "reeftank",
+      device_id: "tank",
+    };
+    expect(config_water(hass, { aquarium: "a1b2" })).toBe("freshwater");
+    expect(config_water(hass, { aquarium: "a1b2", water: "marine" })).toBe(
+      "marine",
+    );
+    expect(config_water(hass, { aquarium: "other" })).toBe("marine");
+    expect(config_water(hass, {})).toBe("marine");
+  });
+});
+
+describe("gauge, colours, gradient and statistics (issue #140)", () => {
+  const feed = async (card: any, points: any[]) => {
+    for (const chart of card._charts.values()) chart.series = [{ points }];
+    card.requestUpdate();
+    await card.updateComplete;
+  };
+
+  it("draws a dial with the colours of the parameter, then the card's", async () => {
+    const card = await makeCard({
+      display_style: "gauge",
+      colors: ["#000001", "#000002", null, null, null],
+      parameters: [
+        {
+          chemistry: "kh",
+          source: KH,
+          colors: ["#0000ff", null, "red;} evil", null, null],
+        },
+      ],
+    });
+    const arcs = [...card.shadowRoot!.querySelectorAll(".dial path")].map(
+      (p) => p.getAttribute("style") ?? "",
+    );
+    // Five zones and the needle
+    expect(arcs).toHaveLength(6);
+    expect(arcs[0]).toContain("#0000ff");
+    expect(arcs[1]).toContain("#000002");
+    expect(arcs[2]).toContain("--success-color");
+    expect(card.shadowRoot!.querySelector(".gauge")).toBeNull();
+    expect(card.shadowRoot!.querySelector(".dial .value")).toBeTruthy();
+    card.remove();
+  });
+
+  it("draws no needle nor zone colour without a value", async () => {
+    const hass = makeHass();
+    hass.states[KH].state = "unknown";
+    const conf = { parameters: [{ chemistry: "kh", source: KH }] };
+    const card = await makeCard({ ...conf, display_style: "gauge" }, hass);
+    expect(card.shadowRoot!.querySelector(".needle")).toBeNull();
+    card.remove();
+    const bar = await makeCard(conf, hass);
+    expect(bar.shadowRoot!.querySelector(".gauge")).toBeTruthy();
+    expect(bar.shadowRoot!.querySelector(".marker")).toBeNull();
+    bar.remove();
+  });
+
+  it("colours the curve by its values", async () => {
+    const card: any = await makeCard({
+      parameters: [{ chemistry: "kh", source: KH }],
+    });
+    await feed(card, [
+      { t: 1, v: 7 },
+      { t: 2, v: 13 },
+    ]);
+    const root = card.shadowRoot!;
+    const gradient = root.querySelector("linearGradient")!;
+    expect(root.querySelector("polyline")!.getAttribute("stroke")).toBe(
+      `url(#${gradient.id})`,
+    );
+    const stops = [...gradient.querySelectorAll("stop")] as Element[];
+    const offsets = stops.map((s) => Number(s.getAttribute("offset")));
+    expect(offsets[0]).toBe(0);
+    expect(offsets.at(-1)).toBe(1);
+    expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
+    // The low values are at the bottom
+    expect(Number(gradient.getAttribute("y1"))).toBeGreaterThan(
+      Number(gradient.getAttribute("y2")),
+    );
+    card.remove();
+  });
+
+  it("gives the minimum, the average and the maximum, dated", async () => {
+    const card: any = await makeCard({
+      parameters: [{ chemistry: "kh", source: KH }],
+    });
+    expect(card.shadowRoot.querySelector(".stats")).toBeNull();
+    const now = Date.now();
+    await feed(card, [
+      { t: now - 3000, v: 7 },
+      { t: now - 2000, v: 8 },
+      { v: 9 },
+    ]);
+    const cells = [...card.shadowRoot.querySelectorAll(".stats b")].map(
+      (b: any) => b.textContent,
+    );
+    expect(cells).toEqual(["7", "8", "9"]);
+    expect(card.shadowRoot.querySelectorAll(".stats time")).toHaveLength(2);
+    // The bounds of the curve are not written twice
+    expect(card.shadowRoot.querySelector(".spark-scale")).toBeNull();
+    expect(
+      [0.0123, 6.984, 27.74, 432.4].map((v) => ReefParametersCard.precise(v)),
+    ).toEqual([0.012, 6.98, 27.7, 432]);
+    card.remove();
+  });
+
+  it("follows the recorder for a tank sensor fed by a monitor", async () => {
+    const hass = makeHass();
+    hass.states[KH].attributes.source_entity = "sensor.seneye";
+    const card: any = await makeCard(
+      { parameters: [{ chemistry: "kh", source: KH }] },
+      hass,
+    );
+    const chart = card.shadowRoot.querySelector("history-chart");
+    expect(chart.conf.points_attribute).toBeUndefined();
+    card.remove();
+  });
+
+  it("merges the colours of an override", () => {
+    const [kh] = resolve_parameters(makeHass(), {
+      aquarium: "a1b2",
+      parameters: [{ chemistry: "kh", colors: ["#fff"] }],
+    });
+    expect(kh).toMatchObject({ source: KH, colors: ["#fff"] });
   });
 });

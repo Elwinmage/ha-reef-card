@@ -61,10 +61,11 @@ Las medidas que no tienen sitio en el frontal, cuando el modelo las tiene (Reef)
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Opción          | Valores                            | Efecto                                                                                                                                                     |
-| --------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (por defecto), `gauges`    | `rings`: el icono dentro de un anillo de su color. `gauges`: cada dial es un indicador del rango, con el valor en el centro y una aguja donde se encuentra |
-| `ranges`        | `{medida: [min, bajo, alto, max]}` | Tus propios rangos, para `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona aceptable, bajo/alto: rango de referencia)                                 |
+| Opción          | Valores                                          | Efecto                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (por defecto), `gauges`                  | `rings`: el icono dentro de un anillo de su color. `gauges`: cada dial es un indicador del rango, con el valor en el centro y una aguja donde se encuentra                                                                  |
+| `water`         | automático (por defecto), `marine`, `freshwater` | Agua para la que se toman los rangos predeterminados. Automático: la del acuario ReefTank donde está colocado el monitor, si no arrecife para un Seneye Reef; un Home o Pond en un agua desconocida usa la alerta de Seneye |
+| `ranges`        | `{medida: [min, bajo, alto, max]}`               | Tus propios rangos, para `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona aceptable, bajo/alto: rango de referencia)                                                                                                  |
 
 El aspecto se elige en el editor de la tarjeta (_Diales_). En YAML:
 

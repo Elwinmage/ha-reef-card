@@ -61,10 +61,11 @@ Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Opcja           | Wartości                          | Efekt                                                                                                                                        |
-| --------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (domyślnie), `gauges`     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje |
-| `ranges`        | `{pomiar: [min, dół, góra, max]}` | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                     |
+| Opcja           | Wartości                                          | Efekt                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (domyślnie), `gauges`                     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje                                                                            |
+| `water`         | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są zakresy domyślne. Automatycznie: woda akwarium ReefTank, w którym umieszczono monitor, w przeciwnym razie rafa dla Seneye Reef; Home lub Pond w nieznanej wodzie odczytuje alert Seneye |
+| `ranges`        | `{pomiar: [min, dół, góra, max]}`                 | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                                                                                                |
 
 Wygląd wybiera się w edytorze karty (_Tarcze_). W YAML:
 

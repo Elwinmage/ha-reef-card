@@ -61,10 +61,11 @@ Die Messwerte ohne Platz auf der Vorderseite, wenn das Modell sie hat (Reef): NH
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option          | Werte                                 | Wirkung                                                                                                                                                          |
-| --------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (Standard), `gauges`          | `rings`: das Symbol in einem Ring seiner Farbe. `gauges`: jede Anzeige ist eine Skala des Bereichs, mit dem Wert in der Mitte und einer Nadel an seiner Position |
-| `ranges`        | `{messwert: [min, unten, oben, max]}` | Eigene Bereiche für `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: akzeptabler Bereich, unten/oben: Referenzbereich)                                          |
+| Option          | Werte                                          | Wirkung                                                                                                                                                                                                                                |
+| --------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (Standard), `gauges`                   | `rings`: das Symbol in einem Ring seiner Farbe. `gauges`: jede Anzeige ist eine Skala des Bereichs, mit dem Wert in der Mitte und einer Nadel an seiner Position                                                                       |
+| `water`         | automatisch (Standard), `marine`, `freshwater` | Wasser, für das die Standardbereiche gelten. Automatisch: das Wasser des ReefTank-Aquariums, in dem der Monitor platziert ist, sonst Riff für einen Seneye Reef; ein Home oder Pond in unbekanntem Wasser liest die Warnung von Seneye |
+| `ranges`        | `{messwert: [min, unten, oben, max]}`          | Eigene Bereiche für `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: akzeptabler Bereich, unten/oben: Referenzbereich)                                                                                                                |
 
 Das Aussehen wird im Karteneditor gewählt (_Anzeigen_). In YAML:
 

@@ -432,6 +432,10 @@ Edytor karty zapisuje tam stały identyfikator urządzenia (jego identyfikator s
 
 # FAQ
 
+## Zainstalowano nową wersję karty: czy muszę wyczyścić pamięć podręczną?
+
+Nie. Otwarty pulpit szuka jej co kilka minut i pokazuje na dole strony przycisk **Nowa wersja Reef Card**: _Odśwież_ pobiera nową wersję, a potem przeładowuje stronę. ✕ ukrywa przycisk do następnego wczytania strony. Pierwszą wersję z tym przyciskiem trzeba jeszcze wczytać w zwykły sposób.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

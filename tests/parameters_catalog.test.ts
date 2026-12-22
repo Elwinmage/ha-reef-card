@@ -45,6 +45,26 @@ describe("ranges_of", () => {
 });
 
 describe("apply_parameters_catalog", () => {
+  it("reads the light parameters, keeping the spellings of a unit", () => {
+    const pattern = /mol/;
+    const chemistries: Record<string, any> = {
+      par: { unit: "?", unit_pattern: pattern },
+    };
+    const ranges = {};
+    const items = {
+      par: { unit: "umol_m2_s" },
+      lux: { unit: "lux", device_class: "illuminance" },
+      kelvin: { unit: "kelvin" },
+    };
+    expect(apply_parameters_catalog({ items }, chemistries, ranges)).toBe(3);
+    expect(chemistries).toEqual({
+      par: { unit: "µmol/s·m²", unit_pattern: pattern },
+      lux: { unit: "lx", device_class: "illuminance" },
+      kelvin: { unit: "K" },
+    });
+    expect(ranges).toEqual({});
+  });
+
   it("completes the tables in place and keeps their order", () => {
     const chemistries: Record<string, any> = {
       kh: { unit: "dKH" },

@@ -61,10 +61,11 @@ Les mesures qui n'ont pas de place sur la face, quand le modèle les a (Reef) : 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option          | Valeurs                           | Effet                                                                                                                                                     |
-| --------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (par défaut), `gauges`    | `rings` : l'icône dans un anneau de sa couleur. `gauges` : chaque cadran est une jauge de la plage, la valeur au centre et une aiguille où elle se trouve |
-| `ranges`        | `{mesure: [min, bas, haut, max]}` | Vos propres plages, pour `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max : zone acceptable, bas/haut : plage de référence)                               |
+| Option          | Valeurs                                          | Effet                                                                                                                                                                                                                         |
+| --------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (par défaut), `gauges`                   | `rings` : l'icône dans un anneau de sa couleur. `gauges` : chaque cadran est une jauge de la plage, la valeur au centre et une aiguille où elle se trouve                                                                     |
+| `water`         | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les plages par défaut sont prises. Automatique : l'eau de l'aquarium ReefTank où le moniteur est placé, sinon récifal pour un Seneye Reef ; un Home ou un Pond dans une eau inconnue lit l'alerte de Seneye |
+| `ranges`        | `{mesure: [min, bas, haut, max]}`                | Vos propres plages, pour `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max : zone acceptable, bas/haut : plage de référence)                                                                                                   |
 
 L'aspect se choisit dans l'éditeur de la carte (_Cadrans_). En YAML :
 

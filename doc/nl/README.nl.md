@@ -442,6 +442,10 @@ De kaarteditor bewaart daar de stabiele identificatie van het apparaat (zijn har
 
 # FAQ
 
+## Er is een nieuwe versie van de kaart geïnstalleerd: moet ik de cache wissen?
+
+Nee. Een dashboard dat open staat zoekt er om de paar minuten naar en toont onderaan de pagina een knop voor de nieuwe versie van Reef Card (**New version of Reef Card**): _Reload_ downloadt de nieuwe versie en herlaadt dan de pagina. ✕ verbergt de knop tot de pagina opnieuw wordt geladen. De eerste versie met deze knop moet nog op de gebruikelijke manier worden geladen.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

@@ -61,10 +61,11 @@ As medições que não têm lugar na frente, quando o modelo as tem (Reef): NH4 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Opção           | Valores                              | Efeito                                                                                                                                 |
-| --------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (padrão), `gauges`           | `rings`: o ícone num anel da sua cor. `gauges`: cada mostrador é um medidor da faixa, com o valor no centro e uma agulha onde ele está |
-| `ranges`        | `{medição: [min, baixo, alto, max]}` | As suas próprias faixas, para `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona aceitável, baixo/alto: faixa de referência)       |
+| Opção           | Valores                                     | Efeito                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (padrão), `gauges`                  | `rings`: o ícone num anel da sua cor. `gauges`: cada mostrador é um medidor da faixa, com o valor no centro e uma agulha onde ele está                                                                              |
+| `water`         | automático (padrão), `marine`, `freshwater` | Água para a qual são usadas as faixas predefinidas. Automático: a do aquário ReefTank onde o monitor está colocado, senão recife para um Seneye Reef; um Home ou Pond numa água desconhecida usa o alerta do Seneye |
+| `ranges`        | `{medição: [min, baixo, alto, max]}`        | As suas próprias faixas, para `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona aceitável, baixo/alto: faixa de referência)                                                                                    |
 
 O aspeto escolhe-se no editor do cartão (_Mostradores_). Em YAML:
 

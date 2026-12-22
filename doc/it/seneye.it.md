@@ -61,10 +61,11 @@ Le misure che non hanno posto sul frontale, quando il modello le ha (Reef): NH4 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Opzione         | Valori                              | Effetto                                                                                                                                                |
-| --------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `display_style` | `rings` (predefinito), `gauges`     | `rings`: l'icona in un anello del suo colore. `gauges`: ogni quadrante è un indicatore dell'intervallo, con il valore al centro e un ago dove si trova |
-| `ranges`        | `{misura: [min, basso, alto, max]}` | I tuoi intervalli, per `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona accettabile, basso/alto: intervallo di riferimento)                      |
+| Opzione         | Valori                                           | Effetto                                                                                                                                                                                                                     |
+| --------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (predefinito), `gauges`                  | `rings`: l'icona in un anello del suo colore. `gauges`: ogni quadrante è un indicatore dell'intervallo, con il valore al centro e un ago dove si trova                                                                      |
+| `water`         | automatico (predefinito), `marine`, `freshwater` | Acqua per cui valgono gli intervalli predefiniti. Automatico: quella dell'acquario ReefTank in cui è posto il monitor, altrimenti marino per un Seneye Reef; un Home o Pond in un'acqua sconosciuta usa l'allarme di Seneye |
+| `ranges`        | `{misura: [min, basso, alto, max]}`              | I tuoi intervalli, per `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona accettabile, basso/alto: intervallo di riferimento)                                                                                           |
 
 L'aspetto si sceglie nell'editor della card (_Quadranti_). In YAML:
 

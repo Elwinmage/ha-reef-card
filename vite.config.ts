@@ -1,8 +1,16 @@
 import { defineConfig } from "vite";
 
 import { resolve } from "path";
-import { copyFileSync, mkdirSync, existsSync, readdirSync, statSync } from "fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+} from "fs";
 import { join } from "path";
+import { createHash } from "crypto";
 
 import del from "rollup-plugin-delete";
 
@@ -40,6 +48,34 @@ function timestampPlugin() {
       console.log(
         `🕒 ${clock(new Date())} - build terminé en ${(ms / 1000).toFixed(2)}s`,
       );
+    },
+  };
+}
+
+// Writes the fingerprint of the bundle in the bundle (in place of the text of
+// MY_BUILD, src/utils/card_update.ts) and at its end, with the version: a
+// running card compares its own with the end of the file on the server to know
+// it was updated. Same length as the text and nothing added before the code,
+// so the source map stays right.
+function buildIdPlugin() {
+  const PLACEHOLDER = "@@REEFCARDBUILD@";
+  return {
+    name: "build-id",
+    generateBundle(_options, bundle) {
+      const chunk = bundle["ha-reef-card.js"];
+      const { version } = JSON.parse(
+        readFileSync(resolve(import.meta.dirname, "package.json"), "utf8"),
+      );
+      if (!chunk.code.includes(PLACEHOLDER))
+        throw new Error("build-id: no placeholder in the bundle");
+      // The version too: a release is a new build, even of the same code
+      const id = createHash("sha256")
+        .update(version + chunk.code)
+        .digest("hex")
+        .slice(0, PLACEHOLDER.length);
+      chunk.code =
+        chunk.code.replaceAll(PLACEHOLDER, id).trimEnd() +
+        `\n/* ha-reef-card build:${id} version:${version} */\n`;
     },
   };
 }
@@ -187,6 +223,7 @@ export default defineConfig(({ mode }) => ({
   // les autres messages du build.
   plugins: [
     timestampPlugin(),
+    buildIdPlugin(),
     copyPlugin(),
     del({ targets: "dist/*", runOnce: true }),
   ],

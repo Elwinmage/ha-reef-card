@@ -440,6 +440,10 @@ The card editor stores the stable identifier of the device there (its hardware i
 
 # FAQ
 
+## A new version of the card is installed: do I have to clear the cache?
+
+No. A dashboard left open looks for it every few minutes, and shows a **New version of Reef Card** button at the bottom of the page: _Reload_ downloads the new version, then reloads the page. ✕ hides the button until the next load of the page. The first version with this button still has to be loaded the usual way.
+
 ---
 
 [buymecoffee]: https://paypal.me/Elwinmage

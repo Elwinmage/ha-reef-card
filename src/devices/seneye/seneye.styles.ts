@@ -46,6 +46,12 @@ export default css`
     width: 100%;
     max-width: 160px;
     container-type: inline-size;
+    /* The monitor is white whatever the theme: what is written on it cannot
+       take the text colours of a dark one. */
+    --sn-ink: #424242;
+    --sn-muted: #424242;
+    --sn-off: #757575;
+    --sn-line: rgba(0, 0, 0, 0.12);
   }
 
   .sn-img {
@@ -104,7 +110,7 @@ export default css`
 
   .sn-dial.gauges .sn-label {
     font-size: 8cqw;
-    color: var(--primary-text-color, #212121);
+    color: var(--sn-ink);
   }
 
   .sn-dial.gauges .sn-label.lv-off {
@@ -212,5 +218,39 @@ export default css`
 
   .sn-editor select {
     margin-left: 8px;
+  }
+
+  .sn-option {
+    margin: 8px 0;
+  }
+
+  .sn-bounds {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 0;
+    --sn-ok: var(--success-color, #43a047);
+    --sn-warn: var(--warning-color, #ffa000);
+    --sn-bad: var(--error-color, #db4437);
+  }
+
+  .sn-bounds span {
+    flex: 0 0 130px;
+  }
+
+  .sn-bounds input {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .sn-bounds button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--secondary-text-color, #727272);
+  }
+
+  .sn-bounds button:disabled {
+    visibility: hidden;
   }
 `;

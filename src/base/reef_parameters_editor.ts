@@ -12,6 +12,11 @@
  * handle, as in the entities card editor) when the frontend has loaded it,
  * with up and down buttons otherwise.
  *
+ * The look (bar or gauge), the water the usual bounds are taken for, the
+ * minimum / average / maximum and the colours of the zones are set for the
+ * whole card; the bounds and the colours of one chemistry on its own row,
+ * where each colour stands between the bounds of its zone.
+ *
  * An aquarium can be picked first: the chemistries it backs are then ticked
  * by themselves and only what differs from them is written to the
  * configuration (another source, other bounds, or an unticked chemistry as
@@ -28,8 +33,10 @@ import { mdiArrowDown, mdiArrowUp, mdiDrag } from "@mdi/js";
 import i18n from "../translations/myi18n.js";
 import {
   CHEMISTRIES,
-  DEFAULT_RANGES,
+  DISPLAY_STYLES,
+  config_water,
   load_catalog,
+  type DisplayStyle,
   type FollowedParameter,
   type ParameterOverride,
   type ParametersConfig,
@@ -37,7 +44,10 @@ import {
   auto_follow,
   compatible_entities,
   resolve_parameters,
+  usual_ranges,
 } from "./reef_parameters";
+import { parse_ranges } from "../utils/levels";
+import { WATERS, ZONE_HEX, ascending } from "../utils/parameter_zones";
 
 //----------------------------------------------------------------------------//
 
@@ -83,12 +93,41 @@ export class ReefParametersCardEditor extends LitElement {
     }
     .bounds {
       display: flex;
-      gap: 6px;
-      margin-left: 150px;
+      gap: 4px;
+      margin-left: 24px;
     }
-    .bounds input {
+    .bounds input[type="number"] {
       width: 100%;
       min-width: 0;
+    }
+    .bounds.invalid input[type="number"] {
+      outline: 1px solid var(--error-color, #db4437);
+    }
+    .bounds,
+    .colors {
+      align-items: center;
+    }
+    .colors {
+      display: flex;
+      flex: 1;
+      gap: 6px;
+    }
+    input[type="color"] {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    .reset {
+      border: none;
+      background: none;
+      padding: 0 2px;
+      cursor: pointer;
+      color: var(--secondary-text-color);
+      font-size: 14px;
     }
     .handle {
       cursor: grab;
@@ -196,7 +235,8 @@ export class ReefParametersCardEditor extends LitElement {
         from_aquarium !== undefined &&
         from_aquarium.source === entry.source &&
         entry.name === undefined &&
-        entry.ranges === undefined;
+        entry.ranges === undefined &&
+        entry.colors === undefined;
       if (!same) overrides.push(entry);
     }
     for (const chemistry of base.keys())
@@ -304,13 +344,68 @@ export class ReefParametersCardEditor extends LitElement {
     const followed = this._followed();
     const current = followed.get(chemistry);
     if (!current) return;
-    const base = (current.ranges ??
-      DEFAULT_RANGES[chemistry] ?? [0, 0, 0, 0]) as number[];
+    const base = current.ranges ?? this._usual(current) ?? [0, 0, 0, 0];
     const ranges = [...base];
     const n = Number(value);
     if (Number.isFinite(n)) ranges[index] = n;
     followed.set(chemistry, { ...current, ranges });
     this._commit_followed(followed);
+  }
+
+  /** The usual bounds of a chemistry, for the water of the card. */
+  private _usual(followed: FollowedParameter): number[] | null {
+    return usual_ranges(
+      this._hass,
+      followed.chemistry,
+      followed.source,
+      config_water(this._hass, this._config),
+    );
+  }
+
+  /** Set one of the five zone colours of a chemistry. */
+  private _color(chemistry: string, index: number, color: string): void {
+    const followed = this._followed();
+    const current = followed.get(chemistry);
+    if (!current) return;
+    const colors = ReefParametersCardEditor.with_color(
+      current.colors,
+      index,
+      color,
+    );
+    followed.set(chemistry, { ...current, colors });
+    this._commit_followed(followed);
+  }
+
+  /** Back to the usual bounds and to the colours of the card. */
+  private _reset(chemistry: string): void {
+    const followed = this._followed();
+    const current = followed.get(chemistry);
+    if (!current) return;
+    const { ranges: _ranges, colors: _colors, ...rest } = current;
+    followed.set(chemistry, rest);
+    this._commit_followed(followed);
+  }
+
+  /** A list of five colours with one changed, the others left as they are. */
+  static with_color(
+    colors: Array<string | null> | undefined,
+    index: number,
+    color: string,
+  ): Array<string | null> {
+    return ZONE_HEX.map((_, i) =>
+      i === index ? color : (colors?.[i] ?? null),
+    );
+  }
+
+  /** Set an option of the whole card; its default value is not written. */
+  private _set_option(
+    key: "display_style" | "water" | "stats" | "colors",
+    value: unknown,
+  ): void {
+    const config: ParametersConfig = { ...this._config };
+    if (value === undefined) delete config[key];
+    else Object.assign(config, { [key]: value });
+    this._commit(config);
   }
 
   private _name(chemistry: string): string {
@@ -374,35 +469,172 @@ export class ReefParametersCardEditor extends LitElement {
     </select>`;
   }
 
+  /** The swatch of a zone; it only takes plain #rrggbb colours. */
+  private _swatch(
+    index: number,
+    colors: Array<Array<string | null> | undefined>,
+    set: (color: string) => void,
+  ) {
+    const color = colors
+      .map((list) => list?.[index])
+      .find((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c));
+    return html`<input
+      type="color"
+      .value=${color ?? (ZONE_HEX[index] as string)}
+      @change=${(e: Event) => set((e.target as HTMLInputElement).value)}
+    />`;
+  }
+
   /**
-   * The four editable bounds of a chemistry, or a note when the integration
-   * provides them (a ReefControl probe exposes its own `ranges`, which win).
+   * The four editable bounds of a chemistry between the colours of the zones
+   * they part, or a note when the integration provides the bounds (a
+   * ReefControl probe exposes its own `ranges`, which win).
    */
   private _bounds(chemistry: string, followed: Map<string, FollowedParameter>) {
     const current = followed.get(chemistry);
     if (!current) return nothing;
+    const swatch = (index: number) =>
+      this._swatch(index, [current.colors, this._config.colors], (color) =>
+        this._color(chemistry, index, color),
+      );
+    const reset =
+      current.ranges || current.colors
+        ? html`<button
+            class="reset"
+            title=${i18n._("parameters_editor_reset")}
+            @click=${() => this._reset(chemistry)}
+          >
+            ↺
+          </button>`
+        : nothing;
     if (
       Array.isArray(this._hass?.states?.[current.source]?.attributes?.ranges)
     ) {
       return html`<div class="bounds note">
-        ${i18n._("parameters_editor_bounds_auto")}
-      </div>`;
+          ${i18n._("parameters_editor_bounds_auto")}
+        </div>
+        <div class="bounds">${ZONE_HEX.map((_, i) => swatch(i))}${reset}</div>`;
     }
-    const ranges = (current.ranges ??
-      DEFAULT_RANGES[chemistry] ??
-      []) as number[];
-    return html`<div class="bounds">
-      ${[0, 1, 2, 3].map(
-        (i) =>
-          html`<input
-            type="number"
-            step="any"
-            .value=${ranges[i] !== undefined ? String(ranges[i]) : ""}
-            @input=${(e: Event) =>
-              this._bound(chemistry, i, (e.target as HTMLInputElement).value)}
-          />`,
-      )}
-    </div>`;
+    const ranges = current.ranges ?? this._usual(current) ?? [];
+    const invalid = parse_ranges(ranges) !== null && !ascending(ranges);
+    return html`<div class="bounds ${invalid ? "invalid" : ""}">
+        ${[0, 1, 2, 3].map(
+          (i) =>
+            html`${swatch(i)}<input
+                type="number"
+                step="any"
+                .value=${ranges[i] !== undefined ? String(ranges[i]) : ""}
+                @input=${(e: Event) =>
+                  this._bound(
+                    chemistry,
+                    i,
+                    (e.target as HTMLInputElement).value,
+                  )}
+              />`,
+        )}${swatch(4)}${reset}
+      </div>
+      ${
+        invalid
+          ? html`<div class="bounds note">
+              ${i18n._("parameters_editor_bounds_order")}
+            </div>`
+          : nothing
+      }`;
+  }
+
+  /** The look, the water, the statistics and the colours of the card. */
+  private _options() {
+    const style = this._config.display_style ?? "bar";
+    const water = this._config.water ?? "";
+    const styles: Record<DisplayStyle, string> = {
+      bar: i18n._("parameters_editor_style_bar"),
+      gauge: i18n._("parameters_editor_style_gauge"),
+    };
+    const waters: Record<string, string> = {
+      "": i18n._("water_auto"),
+      marine: i18n._("water_marine"),
+      freshwater: i18n._("water_freshwater"),
+    };
+    return html`<label class="field">
+        <span>${i18n._("parameters_editor_style")}</span>
+        <select
+          id="display_style"
+          @change=${(e: Event) => {
+            const value = (e.target as HTMLSelectElement).value;
+            this._set_option(
+              "display_style",
+              value === "bar" ? undefined : value,
+            );
+          }}
+        >
+          ${DISPLAY_STYLES.map(
+            (s) =>
+              html`<option value=${s} ?selected=${s === style}>
+                ${styles[s]}
+              </option>`,
+          )}
+        </select>
+      </label>
+      <label class="field">
+        <span>${i18n._("water_bands")}</span>
+        <select
+          id="water"
+          @change=${(e: Event) =>
+            this._set_option(
+              "water",
+              (e.target as HTMLSelectElement).value || undefined,
+            )}
+        >
+          ${["", ...WATERS].map(
+            (w) =>
+              html`<option value=${w} ?selected=${w === water}>
+                ${waters[w]}
+              </option>`,
+          )}
+        </select>
+      </label>
+      <label class="field">
+        <span>${i18n._("parameters_editor_stats")}</span>
+        <input
+          id="stats"
+          type="checkbox"
+          style="flex:none"
+          .checked=${this._config.stats !== false}
+          @change=${(e: Event) =>
+            this._set_option(
+              "stats",
+              (e.target as HTMLInputElement).checked ? undefined : false,
+            )}
+        />
+      </label>
+      <div class="field">
+        <span>${i18n._("parameters_editor_colors")}</span>
+        <div class="colors">
+          ${ZONE_HEX.map((_, i) =>
+            this._swatch(i, [this._config.colors], (color) =>
+              this._set_option(
+                "colors",
+                ReefParametersCardEditor.with_color(
+                  this._config.colors,
+                  i,
+                  color,
+                ),
+              ),
+            ),
+          )}
+          ${
+            this._config.colors
+              ? html`<button
+                  class="reset"
+                  title=${i18n._("parameters_editor_reset")}
+                  @click=${() => this._set_option("colors", undefined)}
+                >
+                  ↺
+                </button>`
+              : nothing
+          }
+        </div>
+      </div>`;
   }
 
   /** The aquarium picker, shown only when reeftank backs one. */
@@ -413,6 +645,7 @@ export class ReefParametersCardEditor extends LitElement {
     return html`<label class="field">
       <span>${i18n._("parameters_editor_aquarium")}</span>
       <select
+        id="aquarium"
         @change=${(e: Event) =>
           this._set_aquarium((e.target as HTMLSelectElement).value)}
       >
@@ -507,7 +740,7 @@ export class ReefParametersCardEditor extends LitElement {
             this._set_meta("days", (e.target as HTMLInputElement).value)}
         />
       </label>
-      ${this._followed_rows(followed)}
+      ${this._options()} ${this._followed_rows(followed)}
       ${Object.keys(CHEMISTRIES)
         .filter((chemistry) => !followed.has(chemistry))
         .map((chemistry) => this._row(chemistry, followed))}

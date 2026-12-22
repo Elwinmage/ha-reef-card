@@ -61,10 +61,11 @@ De metingen zonder plaats op de voorkant, als het model ze heeft (Reef): NH4 en 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Optie           | Waarden                            | Effect                                                                                                                                                            |
-| --------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (standaard), `gauges`      | `rings`: het pictogram in een ring van zijn kleur. `gauges`: elke wijzerplaat is een meter van het bereik, met de waarde in het midden en een naald waar ze staat |
-| `ranges`        | `{meting: [min, laag, hoog, max]}` | Je eigen bereiken, voor `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: aanvaardbare zone, laag/hoog: referentiebereik)                                         |
+| Optie           | Waarden                                         | Effect                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (standaard), `gauges`                   | `rings`: het pictogram in een ring van zijn kleur. `gauges`: elke wijzerplaat is een meter van het bereik, met de waarde in het midden en een naald waar ze staat                                                                 |
+| `water`         | automatisch (standaard), `marine`, `freshwater` | Water waarvoor de standaardbereiken gelden. Automatisch: het water van het ReefTank-aquarium waarin de monitor is geplaatst, anders rif voor een Seneye Reef; een Home of Pond in onbekend water leest de waarschuwing van Seneye |
+| `ranges`        | `{meting: [min, laag, hoog, max]}`              | Je eigen bereiken, voor `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: aanvaardbare zone, laag/hoog: referentiebereik)                                                                                                         |
 
 Het uiterlijk kies je in de kaarteditor (_Wijzerplaten_). In YAML:
 

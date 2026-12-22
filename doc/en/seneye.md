@@ -61,10 +61,11 @@ The readings that have no place on the face, when the model has them (Reef): NH4
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option          | Values                             | Effect                                                                                                                                       |
-| --------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (default), `gauges`        | `rings`: the icon in a ring of its colour. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands |
-| `ranges`        | `{reading: [min, low, high, max]}` | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: acceptable range, low/high: reference band)                            |
+| Option          | Values                                      | Effect                                                                                                                                                                                                  |
+| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `rings` (default), `gauges`                 | `rings`: the icon in a ring of its colour. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands                                                            |
+| `water`         | automatic (default), `marine`, `freshwater` | Water the default bands are taken for. Automatic: the water of the ReefTank aquarium the monitor is placed in, else reef for a Seneye Reef; a Home or Pond in an unknown water reads Seneye's own alert |
+| `ranges`        | `{reading: [min, low, high, max]}`          | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: acceptable range, low/high: reference band)                                                                                       |
 
 The look is chosen in the card editor (_Dials_). In YAML:
 

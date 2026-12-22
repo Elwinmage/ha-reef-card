@@ -154,18 +154,19 @@ describe("seneye helpers", () => {
     expect(level_of(7.1, null)).toBe("ok");
   });
 
-  it("uses reef bands on a Reef only, and the user's first", () => {
-    expect(zones_of("ph", DEFAULT_RANGES, true)).toEqual(DEFAULT_RANGES.ph);
-    expect(zones_of("ph", DEFAULT_RANGES, false)).toBeNull();
+  it("uses the bands of the water, and the user's first", () => {
+    const R = DEFAULT_RANGES;
+    expect(zones_of("ph", R, "marine")).toEqual(R.ph);
+    expect(zones_of("ph", R, "freshwater")).toEqual([6, 6.5, 7.8, 8.2]);
+    expect(zones_of("ph", R, null)).toBeNull();
     // Ammonia is toxic in any water
-    expect(zones_of("nh3", DEFAULT_RANGES, false)).toEqual(DEFAULT_RANGES.nh3);
-    expect(
-      zones_of("ph", DEFAULT_RANGES, false, { ph: [6, 6.5, 7.5, 8] }),
-    ).toEqual([6, 6.5, 7.5, 8]);
-    expect(zones_of("ph", DEFAULT_RANGES, true, { ph: [1, 2] })).toEqual(
-      DEFAULT_RANGES.ph,
-    );
-    expect(zones_of("par", DEFAULT_RANGES, true)).toBeNull();
+    expect(zones_of("nh3", R, null)).toEqual(R.nh3);
+    expect(zones_of("ph", R, null, { ph: [6, 6.5, 7.5, 8] })).toEqual([
+      6, 6.5, 7.5, 8,
+    ]);
+    expect(zones_of("ph", R, "marine", { ph: [1, 2] })).toEqual(R.ph);
+    expect(zones_of("ph", R, "marine", { ph: [4, 3, 2, 1] })).toEqual(R.ph);
+    expect(zones_of("par", R, "marine")).toBeNull();
   });
 
   it("reads trends, gauges, slide levels and numbers", () => {
@@ -530,5 +531,99 @@ describe("Seneye corner cases", () => {
     el.requestUpdate();
     await el.updateComplete;
     expect(el.shadowRoot.querySelector("#display_style")).toBeNull();
+  });
+});
+
+// ── Water, bands and units (issue #136) ─────────────────────────────────────
+
+describe("Seneye bands", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+  const option = (options: any) => ({
+    conf: { "Seneye Reef": { devices: { acct_100001: options } } },
+  });
+
+  it("judges an NH4 given in ppb by a band in ppm", async () => {
+    const hass = make_hass();
+    hass.states["sensor.reef_ammonium_nh4"] = {
+      state: "69.63",
+      attributes: { unit_of_measurement: "ppb" },
+    };
+    const el = await mount(hass);
+    const row = el.shadowRoot.querySelector(".row-nh4");
+    expect(row.textContent).toContain("69.6 ppb");
+    expect(row.querySelector(".sn-dot").className).toContain("lv-ok");
+  });
+
+  it("takes the water of its option, else of its aquarium, else its model", async () => {
+    const hass = make_hass({ ph: "7.1" });
+    expect((await mount(hass)).water()).toBe("marine");
+    hass.entities["sensor.volume"] = { platform: "reeftank", device_id: "t" };
+    hass.states["sensor.volume"] = {
+      state: "300",
+      attributes: { water_type: "freshwater", device_ids: ["dev_sen"] },
+    };
+    const el = await mount(hass);
+    expect(el.water()).toBe("freshwater");
+    expect(el.shadowRoot.querySelector(".dial-ph").className).toContain(
+      "level-ok",
+    );
+    expect((await mount(hass, option({ water: "marine" }))).water()).toBe(
+      "marine",
+    );
+  });
+
+  it("edits the water and the bounds of each reading", async () => {
+    const el: any = await mount(make_hass());
+    el.isEditorMode = true;
+    let saved: any = null;
+    el.addEventListener("config-changed", (e: any) => {
+      saved = e.detail.config.conf["Seneye Reef"].devices.acct_100001;
+      el.setConfig(e.detail.config);
+    });
+    el.requestUpdate();
+    await el.updateComplete;
+    const set = async (sel: string, value: string, pos = 0) => {
+      const input = el.shadowRoot.querySelectorAll(sel)[pos];
+      input.value = value;
+      input.dispatchEvent(new Event("change"));
+      el.requestUpdate();
+      await el.updateComplete;
+    };
+    await set("#water", "freshwater");
+    expect(saved.water).toBe("freshwater");
+    const ph = ".bounds-ph input";
+    expect(el.shadowRoot.querySelector(ph).value).toBe("6");
+    await set(ph, "7.6", 2);
+    expect(saved.ranges.ph).toEqual([6, 6.5, 7.6, 8.2]);
+    // A bound moved past the next ones pushes them
+    await set(ph, "9", 1);
+    expect(saved.ranges.ph).toEqual([6, 9, 9, 9]);
+    await set(ph, "", 0);
+    expect(saved.ranges.ph).toEqual([6, 9, 9, 9]);
+    el.shadowRoot.querySelector(".bounds-ph button").click();
+    await el.updateComplete;
+    expect(saved.ranges).toEqual({});
+    expect(el.shadowRoot.querySelectorAll(ph)[1].value).toBe("6.5");
+  });
+
+  it("offers empty bounds for a reading with no band", async () => {
+    const hass = make_hass({ model: "Seneye Home" });
+    // No unit either
+    hass.states["sensor.reef_temperature"].attributes = {};
+    const el: any = await mount(hass);
+    el.isEditorMode = true;
+    let saved: any = null;
+    el.addEventListener("config-changed", (e: any) => {
+      saved = e.detail.config.conf["Seneye Home"].devices.acct_100001;
+    });
+    el.requestUpdate();
+    await el.updateComplete;
+    const input = el.shadowRoot.querySelector(".bounds-temperature input");
+    expect(input.value).toBe("");
+    input.value = "24";
+    input.dispatchEvent(new Event("change"));
+    expect(saved.ranges.temperature).toEqual([24, 24, 24, 24]);
   });
 });

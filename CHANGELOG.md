@@ -2,6 +2,28 @@
 
 ## MODIFICATIONS
 
+### Update of the card
+
+- A page left open tells when another build of the card is on the server, with
+  a button to reload on it (HACS update, or a file copied by hand). The build
+  writes a fingerprint in the bundle and at its end; the running card reads the
+  last bytes of the file every 5 minutes, and when the page is shown again.
+
+### Water parameters card (#139, #140)
+
+- The value can be shown on a dial (`display_style: gauge`) instead of the bar.
+- The colours of the five zones can be set, for the card or for one parameter
+  (`colors`), next to the bounds in the editor.
+- The curve is coloured by its values (a gradient between the zones) and no
+  longer by the last one.
+- Minimum, average and maximum over the window, with the date of the extremes
+  (`stats: false` hides them).
+- New light parameters: PAR, lux and colour temperature, without usual bounds.
+  They are also read from the parameters catalog (units `umol_m2_s`, `lux`,
+  `kelvin`).
+- Freshwater bounds (`water: freshwater`), taken by themselves when the
+  ReefTank aquarium followed is a freshwater one.
+
 ### Seneye monitors (#136)
 
 - New view for the Seneye Reef, Home and Pond monitors, read through the
@@ -25,6 +47,11 @@
   `third_party.json`) and checks the names the card lists (`names` on the
   consumer, `--update` writes a new one).
 - The `mg_l` unit of the parameters catalog now shows as mg/L (O2).
+- What is written on the monitor is dark grey whatever the theme: it could not
+  be read with a dark one.
+- The default bands can be the freshwater ones (`water`, by default the water
+  of the ReefTank aquarium the monitor is in), and the bounds of each reading
+  are set in the editor.
 
 ### Chihiros dosing pumps (#135)
 
@@ -55,6 +82,14 @@
   renamed upstream).
 
 ## FIXES
+
+- NH4 given in ppb (the default of the seneye integration since 0.3.5) was
+  judged by bounds in ppm, so always in alert. Default bounds are now converted
+  to the unit of the sensor (ppb, ppm, mg/L, °C, °F).
+- Charts over more than 10 days only showed the last 10, the time Home
+  Assistant keeps its 5-minute statistics: they read the hourly ones.
+- The curve of a ReefTank parameter measured by a monitor (Seneye) stayed empty
+  without a manual test: it is read from the recorder.
 
 - Dragging in the aquarium editor (decor, lasso, zones, sand line, plants),
   the sliders and the ReefLed editors no longer breaks when the browser
