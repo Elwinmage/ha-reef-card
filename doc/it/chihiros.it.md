@@ -40,6 +40,10 @@ La pompa è riconosciuta dal produttore e dal modello (`Chihiros` / `Dosing Pump
 - **Programma**: l'editor della ReefDose — singolo, 24 ore, timer, personalizzato, i giorni — con i tipi e il numero di dosi o periodi che l'integrazione della testa accetta. _Salva_ lo invia alla pompa tramite ReefTank (`reeftank.doser_schedule`), prima non le arriva nulla.
 - **Dosaggio assistito**: come su una ReefDose (vedi [dosaggio assistito](reefdose.it.md)): ReefTank propone una dose giornaliera dai vostri test, registrati nell'acquario su cui è posta la pompa (o l'unico acquario), letti con un test del catalogo o inseriti. Applicarla scrive la dose giornaliera (o riscala le dosi del timer) e salva il programma. I test sono quelli dell'acquario: basta correggerne o eliminarne uno lì.
 
+  Dal test dell'acqua alla pompa: il KH per titolazione, lo iodio con una scala di colori, poi con [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), che legge la provetta al posto dell'occhio e invia il valore (valori di esempio):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosaggio assistito su una ReefDose, una Reefdoser EVO e una pompa Chihiros"/>
+
 ### 4. Coda
 
 Le dosi ancora da fare oggi, dai programmi singolo, 24 ore e timer delle teste il cui programma è attivo (un programma personalizzato lo ripartisce la pompa stessa: non è elencato).

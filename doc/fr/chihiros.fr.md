@@ -40,6 +40,10 @@ La pompe est reconnue par son fabricant et son modèle (`Chihiros` / `Dosing Pum
 - **Programme** : l'éditeur de la ReefDose — unique, 24 heures, minuterie, personnalisé, les jours — avec les types et le nombre de doses ou de périodes que l'intégration de la tête accepte. _Enregistrer_ l'envoie à la pompe par ReefTank (`reeftank.doser_schedule`), rien n'y part avant.
 - **Dosage assisté** : comme sur une ReefDose (voir [dosage assisté](reefdose.fr.md)) : ReefTank propose une dose du jour à partir de vos tests, enregistrés dans l'aquarium où la pompe est placée (ou le seul aquarium), lus avec un test du catalogue ou saisis. L'appliquer écrit la dose du jour (ou remet à l'échelle les doses de la minuterie) et enregistre le programme. Les tests sont ceux de l'aquarium : en corriger ou en supprimer un là-bas suffit.
 
+  Du test d'eau à la pompe : le KH par titrage, l'iode avec une carte de couleurs, puis avec [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), qui lit la fiole à la place de l'œil et envoie la valeur (valeurs d'exemple) :
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosage assisté sur une ReefDose, une Reefdoser EVO et une pompe Chihiros"/>
+
 ### 4. File d'attente
 
 Les doses encore à venir aujourd'hui, d'après les programmes unique, 24 heures et minuterie des têtes dont le programme tourne (la pompe répartit elle-même un programme personnalisé : il n'est pas listé).

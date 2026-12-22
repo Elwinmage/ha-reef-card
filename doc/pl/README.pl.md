@@ -133,8 +133,14 @@ Projekty ReefTech uzupełniają się: integracje wprowadzają sprzęt do Home As
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><a href="https://github.com/Elwinmage/reef-colorimeter"><b>reef-colorimeter</b></a></td>
-    <td>Komora wydrukowana w 3D i kamera ESP32-S3, które zamiast oka odczytują kolorymetryczne testy wody (azotany, azotyny, jod…), samodzielnie lub z Home Assistant. Wartości zapisywane w ha-reeftank-component, z trendem i dawką, którą proponuje z nich ReefDose lub Reefdoser EVO w dozowaniu wspomaganym, stosowaną po twoim „tak”.</td>
-    <td>ha-reeftank-component, oraz ha-reefbeat-component lub ha-aquamedic-component do dozowania wspomaganego</td>
+    <td>🚧 <b>W trakcie tworzenia.</b> Komora wydrukowana w 3D i kamera ESP32-S3, które zamiast oka odczytują kolorymetryczne testy wody (azotany, azotyny, jod…), samodzielnie lub z Home Assistant. Wartości zapisywane w ha-reeftank-component, z trendem i dawką, którą proponuje z nich ReefDose, Reefdoser EVO lub pompa Chihiros w dozowaniu wspomaganym, stosowaną po twoim „tak”.</td>
+    <td>ha-reeftank-component, oraz ha-reefbeat-component lub ha-aquamedic-component do dozowania wspomaganego (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>W trakcie tworzenia.</b> Wydrukowany w 3D pochłaniacz CO₂ z recyrkulacją (wapno sodowane): powietrze z kubka odpieniacza wraca przez wapno sodowane, zamiast trafiać do pokoju. Z łapaczem wody i nadzorem w Home Assistant: zużycie wapna sodowanego widziane przez kamerę, przepływ powietrza i poziom łapacza, własna karta Lovelace i blueprint trzech alertów.</td>
+    <td>samodzielnie: karta Lovelace i blueprint są w zestawie</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>
@@ -285,7 +291,7 @@ Wszystkie są udokumentowane razem na [stronie projektu ReefTech](https://elwinm
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/skimmer.png" width="120"/></td>
   </tr>
   <tr>
-    <td>Reefdoser EVO 1<br />(pompa dozująca)</td><td>✅</td>
+    <td>Reefdoser EVO 1<br />(pompa dozująca)</td><td>🧪</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/src/img/aquamedic/am-reefdoser-evo1.png" width="90"/></td>
   </tr>
   <tr>
@@ -390,6 +396,7 @@ Wszystkie są udokumentowane razem na [stronie projektu ReefTech](https://elwinm
 - [Karmnik VSON (przerobiony)](vsonfeeder.pl.md#karmnik-vson-przerobiony)
 - [Pompy dozujące Chihiros](chihiros.pl.md#pompy-dozujące-chihiros)
 - [Monitory Seneye](seneye.pl.md#monitory-seneye)
+- [Alarm wspólny i parametry wody](alarms-parameters.pl.md#alarm-wspólny-i-parametry-wody)
 - [Widok akwarium](aquarium.pl.md#widok-akwarium)
 - [FAQ](#faq)
 

@@ -40,6 +40,10 @@ Pompa jest rozpoznawana po producencie i modelu (`Chihiros` / `Dosing Pump`); la
 - **Harmonogram**: edytor ReefDose — pojedynczy, 24 godziny, timer, własny, dni — z typami i liczbą dawek lub okresów, które przyjmuje integracja głowicy. _Zapisz_ wysyła go do pompy przez ReefTank (`reeftank.doser_schedule`), wcześniej nic do niej nie trafia.
 - **Dozowanie wspomagane**: jak w ReefDose (zob. [dozowanie wspomagane](reefdose.pl.md)): ReefTank proponuje dawkę dzienną na podstawie Twoich testów, zapisanych w akwarium, na którym umieszczono pompę (lub w jedynym akwarium), odczytanych testem z katalogu lub wpisanych. Zastosowanie zapisuje dawkę dzienną (lub przeskalowuje dawki timera) i zapisuje harmonogram. Testy to testy akwarium: wystarczy tam poprawić lub usunąć któryś.
 
+  Od testu wody do pompy: KH przez miareczkowanie, jod za pomocą karty kolorów, a potem z [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), który odczytuje fiolkę zamiast oka i wysyła wartość (wartości przykładowe):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Dozowanie wspomagane na ReefDose, Reefdoser EVO i pompie Chihiros"/>
+
 ### 4. Kolejka
 
 Dawki, które zostały na dziś, z programów pojedynczy, 24 godziny i timer głowic z działającym harmonogramem (program własny pompa rozkłada sama: nie jest wyświetlany).

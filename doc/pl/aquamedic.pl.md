@@ -167,6 +167,20 @@ mL. **Zapisz** przepisuje tabelę kanału przez `aquamedic.set_doser_schedule`.
 > Przy interwale pompa dozuje jeden dzień na interwał + 1, w wybrane przez
 > siebie dni: objętość pobrana z butelki jest rozkładana na wszystkie dni.
 
+### Dozowanie wspomagane
+
+Tak jak głowica ReefDose, kanał może zaproponować dawkę dzienną na podstawie
+wyników Twoich testów ([ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component)):
+w konfiguracji głowicy wybierz **Dozowanie wspomagane** w regulacji dawki, a
+następnie otwórz **Dozowanie wspomagane**. Okno, ustawienia i historia testów
+są takie jak w [ReefDose](reefdose.pl.md#regulacja-dozowania). Test zapisany w
+akwarium ReefTank pompy trafia od razu do kanału. Zastosowana dawka przeskalowuje
+tabelę dawek o tych samych godzinach, w pełnych mL.
+
+Od testu wody do pompy: KH przez miareczkowanie, jod za pomocą karty kolorów, a potem z [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), który odczytuje fiolkę zamiast oka i wysyła wartość (wartości przykładowe):
+
+<img src="../img/demo/assisted-dosing.webp" width="800" alt="Dozowanie wspomagane na ReefDose, Reefdoser EVO i pompie Chihiros"/>
+
 ## Układ
 
 Każdy widok ma własną ramkę i własne rozmieszczenie, w stałych `PICTURE` i

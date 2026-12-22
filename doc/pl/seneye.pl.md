@@ -39,7 +39,7 @@ Każda tarcza przyjmuje kolor swojego pomiaru:
 | Czerwony     | Poza strefą dopuszczalną (tarcza miga)                                       |
 | Szary        | Brak wartości: brak karty, karta wygasła lub niewłaściwa, poza wodą, offline |
 
-Zakresy pochodzą z parametrów wody [katalogu ReefTech](https://github.com/Elwinmage/reeftech-catalog), tak samo jak w [karcie parametrów](../en/alarms-parameters.md): NH3 powyżej 0,02 ppm jest poza zakresem w każdej wodzie. Zakresy temperatury i pH dotyczą akwarium rafowego, więc Seneye Home lub Pond odczytuje dla tych dwóch alert, który sam Seneye wysyła z każdym pomiarem (czerwony, gdy go zgłasza). Własne zakresy można ustawić w opcjach (patrz niżej).
+Zakresy pochodzą z parametrów wody [katalogu ReefTech](https://github.com/Elwinmage/reeftech-catalog), tak samo jak w [karcie parametrów](alarms-parameters.pl.md): NH3 powyżej 0,02 ppm jest poza zakresem w każdej wodzie. Zakresy temperatury i pH dotyczą akwarium rafowego, więc Seneye Home lub Pond odczytuje dla tych dwóch alert, który sam Seneye wysyła z każdym pomiarem (czerwony, gdy go zgłasza). Własne zakresy można ustawić w opcjach (patrz niżej).
 
 Strzałka obok tarczy to trend, który Seneye wylicza z ostatnich pomiarów. Dotknięcie tarczy otwiera jej historię.
 

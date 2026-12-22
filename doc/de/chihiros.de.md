@@ -40,6 +40,10 @@ Die Pumpe wird an Hersteller und Modell erkannt (`Chihiros` / `Dosing Pump`); La
 - **Zeitplan**: der Editor der ReefDose — einmalig, 24 Stunden, Timer, benutzerdefiniert, die Tage — mit den Typen und der Zahl der Dosen oder Zeiträume, die die Integration des Kopfes annimmt. _Speichern_ sendet ihn über ReefTank an die Pumpe (`reeftank.doser_schedule`), vorher erreicht nichts die Pumpe.
 - **Assistierte Dosierung**: wie bei einer ReefDose (siehe [assistierte Dosierung](reefdose.de.md)): ReefTank schlägt aus Ihren Tests eine Tagesdosis vor, erfasst im Aquarium, auf dem die Pumpe platziert ist (oder im einzigen Aquarium), mit einem Test des Katalogs abgelesen oder eingegeben. Beim Anwenden wird die Tagesdosis geschrieben (oder die Timer-Dosen skaliert) und der Zeitplan gespeichert. Die Tests sind die des Aquariums: dort einen zu korrigieren oder zu löschen genügt.
 
+  Vom Wassertest bis zur Pumpe: KH per Titration, Iod mit einer Farbkarte, dann mit [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), das die Küvette anstelle des Auges abliest und den Wert sendet (Beispielwerte):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Assistierte Dosierung an einer ReefDose, einem Reefdoser EVO und einer Chihiros-Pumpe"/>
+
 ### 4. Warteschlange
 
 Die heute noch anstehenden Dosen aus den Programmen einmalig, 24 Stunden und Timer der Köpfe mit laufendem Zeitplan (ein benutzerdefiniertes Programm verteilt die Pumpe selbst: es wird nicht aufgeführt).

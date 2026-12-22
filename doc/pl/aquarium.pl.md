@@ -26,6 +26,14 @@ Nie ma stałych stref jak w widokach urządzeń: umieszczasz urządzenia i encje
 4. **Urządzenia** i **Światło i przepływ**: umieść urządzenia i encje na obrazie, ustaw lampy.
 5. **Obsada**: dodaj ryby, bezkręgowce, koralowce i rośliny, potem zapisz.
 
+Od zdjęcia do żywego akwarium, każde w około dwie minuty: obrysowanie wody i skał, dodanie obsady i urządzeń, światło podążające za lampami, a na koniec akwarium w House View. Akwarium słodkowodne:
+
+<img src="../img/demo/aquarium-freshwater.webp" width="800" alt="Akwarium słodkowodne utworzone ze zdjęcia"/>
+
+… oraz rafa o pojemności 2000 L:
+
+<img src="../img/demo/aquarium-reef.webp" width="800" alt="Akwarium rafowe 2000 L utworzone ze zdjęcia"/>
+
 Konfiguracja karty zawiera tylko id akwarium; resztę przechowuje integracja:
 
 ```yaml

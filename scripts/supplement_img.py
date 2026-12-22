@@ -102,6 +102,14 @@ LANG_CONFIG: dict[str, tuple[str, str]] = {
             "[qui](" + CATALOG_ISSUES + ")."
         ),
     ),
+    "nl": (
+        "### Supplementen",
+        (
+            "Hier is de lijst van de ondersteunde afbeeldingen van supplementen, gegroepeerd per merk. "
+            "Staat er bij het uwe een ❌, dan kunt u de toevoeging ervan "
+            "[hier](" + CATALOG_ISSUES + ") aanvragen."
+        ),
+    ),
     "pl": (
         "### Suplementy",
         (

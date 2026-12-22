@@ -39,7 +39,7 @@ Cada mostrador assume a cor da sua medição:
 | Vermelho | Além da zona aceitável (o mostrador pisca)                              |
 | Cinza    | Sem valor: sem cartão, cartão expirado ou errado, fora da água, offline |
 
-As faixas são as dos parâmetros da água do [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), as mesmas do [cartão de parâmetros](../en/alarms-parameters.md): um NH3 acima de 0,02 ppm está fora da faixa em qualquer água. As faixas de temperatura e pH são de recife, por isso um Seneye Home ou Pond usa para essas duas o alerta que o próprio Seneye envia com cada medição (vermelho quando há um). As suas próprias faixas podem ser definidas nas opções (ver abaixo).
+As faixas são as dos parâmetros da água do [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), as mesmas do [cartão de parâmetros](alarms-parameters.pt.md): um NH3 acima de 0,02 ppm está fora da faixa em qualquer água. As faixas de temperatura e pH são de recife, por isso um Seneye Home ou Pond usa para essas duas o alerta que o próprio Seneye envia com cada medição (vermelho quando há um). As suas próprias faixas podem ser definidas nas opções (ver abaixo).
 
 A seta ao lado de um mostrador é a tendência que o Seneye calcula nas últimas medições. Tocar num mostrador abre o seu histórico.
 

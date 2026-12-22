@@ -176,6 +176,21 @@ delle dosi**: fino a 24 dosi, ognuna con un'ora e un numero intero di mL.
 > Con un intervallo, la pompa dosa un giorno su intervallo + 1, nei giorni che
 > sceglie: il volume tolto dal flacone è ripartito su tutti i giorni.
 
+### Dosaggio assistito
+
+Come una testa ReefDose, un canale può proporre la sua dose giornaliera a
+partire dai risultati dei vostri test ([ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component)):
+scegliete **Dosaggio assistito** nella regolazione della dose della
+configurazione della testa, poi aprite **Dosaggio assistito**. La finestra,
+le impostazioni e lo storico dei test sono quelli della
+[ReefDose](reefdose.it.md#regolazione-del-dosaggio). Un test registrato nell'acquario
+ReefTank della pompa arriva subito al canale. Una dose applicata riscala la
+tabella delle dosi agli stessi orari, in mL interi.
+
+Dal test dell'acqua alla pompa: il KH per titolazione, lo iodio con una scala di colori, poi con [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), che legge la provetta al posto dell'occhio e invia il valore (valori di esempio):
+
+<img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosaggio assistito su una ReefDose, una Reefdoser EVO e una pompa Chihiros"/>
+
 ## Disposizione
 
 Ogni vista ha il proprio riquadro e il proprio posizionamento, nelle

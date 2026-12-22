@@ -39,7 +39,7 @@ Jede Anzeige nimmt die Farbe ihres Messwerts an:
 | Rot    | Jenseits des akzeptablen Bereichs (die Anzeige blinkt)                                         |
 | Grau   | Kein Wert: keine Messkarte, abgelaufene oder falsche Messkarte, außerhalb des Wassers, offline |
 
-Die Bereiche sind die der Wasserwerte des [ReefTech-Katalogs](https://github.com/Elwinmage/reeftech-catalog), dieselben wie bei der [Parameterkarte](../en/alarms-parameters.md): NH3 über 0,02 ppm liegt in jedem Wasser außerhalb. Die Bereiche für Temperatur und pH gelten für Riffaquarien, daher liest ein Seneye Home oder Pond für diese beiden die Warnung, die Seneye selbst mit jedem Messwert sendet (rot, wenn eine vorliegt). Eigene Bereiche lassen sich in den Optionen festlegen (siehe unten).
+Die Bereiche sind die der Wasserwerte des [ReefTech-Katalogs](https://github.com/Elwinmage/reeftech-catalog), dieselben wie bei der [Parameterkarte](alarms-parameters.de.md): NH3 über 0,02 ppm liegt in jedem Wasser außerhalb. Die Bereiche für Temperatur und pH gelten für Riffaquarien, daher liest ein Seneye Home oder Pond für diese beiden die Warnung, die Seneye selbst mit jedem Messwert sendet (rot, wenn eine vorliegt). Eigene Bereiche lassen sich in den Optionen festlegen (siehe unten).
 
 Der Pfeil neben einer Anzeige ist der Trend, den Seneye aus seinen letzten Messungen berechnet. Ein Tippen auf eine Anzeige öffnet ihren Verlauf.
 

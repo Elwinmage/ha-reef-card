@@ -187,6 +187,10 @@ Un test enregistré dans l'aquarium ReefTank de la pompe arrive aussitôt sur le
 canal. Une dose appliquée remet la table des doses à l'échelle, aux mêmes
 heures, en mL entiers.
 
+Du test d'eau à la pompe : le KH par titrage, l'iode avec une carte de couleurs, puis avec [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), qui lit la fiole à la place de l'œil et envoie la valeur (valeurs d'exemple) :
+
+<img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosage assisté sur une ReefDose, une Reefdoser EVO et une pompe Chihiros"/>
+
 ## Disposition
 
 Chaque vue a sa propre boîte et son propre placement, dans les constantes

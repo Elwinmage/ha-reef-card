@@ -26,6 +26,14 @@ Pas de zones fixes comme sur les vues des appareils : vous placez vos appareils 
 4. **Appareils** et **Lumière et brassage** : posez vos appareils et entités sur l'image, placez vos lampes.
 5. **Population** : ajoutez vos poissons, invertébrés, coraux et plantes, puis enregistrez.
 
+De la photo au bac vivant, en deux minutes environ chacune : détourer l'eau et les roches, ajouter la population et les appareils, suivre les lampes, puis le bac dans House View. Un bac d'eau douce :
+
+<img src="../img/demo/aquarium-freshwater.webp" width="800" alt="Un bac d'eau douce créé à partir d'une photo"/>
+
+… et un récifal de 2000 L :
+
+<img src="../img/demo/aquarium-reef.webp" width="800" alt="Un récifal de 2000 L créé à partir d'une photo"/>
+
 La configuration de la carte ne contient que l'identifiant de l'aquarium ; tout le reste est stocké par l'intégration :
 
 ```yaml

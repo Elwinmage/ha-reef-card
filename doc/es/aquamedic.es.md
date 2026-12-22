@@ -176,6 +176,20 @@ la tabla del canal con `aquamedic.set_doser_schedule`.
 > que ella elige: el volumen retirado de la botella se reparte sobre todos los
 > días.
 
+### Dosificación asistida
+
+Como un cabezal de ReefDose, un canal puede proponer su dosis diaria a partir
+de los resultados de sus tests ([ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component)):
+elija **Dosificación asistida** en la regulación de dosis de la configuración
+del cabezal y abra después **Dosificación asistida**. La ventana, los ajustes y
+el historial de tests son los de la [ReefDose](reefdose.es.md#regulación-de-dosificación).
+Un test registrado en el acuario ReefTank de la bomba llega enseguida al canal.
+Una dosis aplicada ajusta la tabla de dosis a las mismas horas, en mL enteros.
+
+Del test de agua a la bomba: el KH por titulación, el yodo con una carta de colores y después con [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), que lee el vial en lugar del ojo y envía el valor (valores de ejemplo):
+
+<img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosificación asistida en una ReefDose, una Reefdoser EVO y una bomba Chihiros"/>
+
 ## Disposición
 
 Cada vista tiene su propia caja y su propia colocación, en las constantes

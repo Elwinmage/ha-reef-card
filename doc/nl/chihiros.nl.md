@@ -38,7 +38,11 @@ De pomp wordt herkend aan fabrikant en model (`Chihiros` / `Dosing Pump`); lampe
 ### 3. Kopconfiguratie
 
 - **Schema**: de editor van de ReefDose — enkel, 24 uur, timer, aangepast, de dagen — met de types en het aantal doses of periodes dat de integratie van de kop aanneemt. _Opslaan_ stuurt het via ReefTank naar de pomp (`reeftank.doser_schedule`), daarvoor bereikt niets de pomp.
-- **Geassisteerde dosering**: zoals op een ReefDose (zie [geassisteerde dosering](../en/reefdose.md)): ReefTank stelt een dagdosis voor op basis van uw tests, vastgelegd in het aquarium waarop de pomp staat (of het enige aquarium), afgelezen met een test uit de catalogus of ingetypt. Toepassen schrijft de dagdosis (of herschaalt de timerdoses) en slaat het schema op. De tests zijn die van het aquarium: er daar een corrigeren of verwijderen volstaat.
+- **Geassisteerde dosering**: zoals op een ReefDose (zie [geassisteerde dosering](reefdose.nl.md)): ReefTank stelt een dagdosis voor op basis van uw tests, vastgelegd in het aquarium waarop de pomp staat (of het enige aquarium), afgelezen met een test uit de catalogus of ingetypt. Toepassen schrijft de dagdosis (of herschaalt de timerdoses) en slaat het schema op. De tests zijn die van het aquarium: er daar een corrigeren of verwijderen volstaat.
+
+  Van de watertest tot de pomp: KH door titratie, jodium met een kleurenkaart, daarna met [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), die het flesje in plaats van het oog afleest en de waarde doorstuurt (voorbeeldwaarden):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Geassisteerd doseren op een ReefDose, een Reefdoser EVO en een Chihiros-pomp"/>
 
 ### 4. Wachtrij
 

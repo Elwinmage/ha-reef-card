@@ -26,6 +26,14 @@ There are no fixed zones as on the device views: you put your devices and entiti
 4. **Devices** and **Light & flow**: drop your devices and entities on the picture, place your lamps.
 5. **Livestock**: add your fish, invertebrates, corals and plants, then save.
 
+From the photo to the living tank, each in about two minutes: outlining the water and the rocks, adding livestock and devices, following the lamps, then the tank in House View. A freshwater tank:
+
+<img src="../img/demo/aquarium-freshwater.webp" width="800" alt="A freshwater tank set up from a photo"/>
+
+… and a 2000 L reef:
+
+<img src="../img/demo/aquarium-reef.webp" width="800" alt="A 2000 L reef tank set up from a photo"/>
+
 The card configuration only holds the aquarium id; everything else is stored by the integration:
 
 ```yaml

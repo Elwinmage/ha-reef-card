@@ -178,6 +178,21 @@ Tabelle des Kanals über `aquamedic.set_doser_schedule` neu.
 > Tagen ihrer Wahl: die der Flasche entnommene Menge wird auf alle Tage
 > verteilt.
 
+### Assistierte Dosierung
+
+Wie ein ReefDose-Kopf kann ein Kanal seine Tagesdosis aus Ihren
+Testergebnissen vorschlagen ([ha-aquamedic-component](https://github.com/Elwinmage/ha-aquamedic-component)):
+Wählen Sie in der Kopfkonfiguration bei der Dosierregelung **Assistierte Dosierung**
+und öffnen Sie dann **Assistierte Dosierung**. Dialog, Einstellungen und
+Testverlauf sind die der [ReefDose](reefdose.de.md#dosierregelung). Ein
+im ReefTank-Aquarium der Pumpe erfasster Test erreicht den Kanal sofort. Eine
+angewendete Dosis passt die Dosiertabelle zu denselben Uhrzeiten an, in ganzen
+mL.
+
+Vom Wassertest bis zur Pumpe: KH per Titration, Iod mit einer Farbkarte, dann mit [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), das die Küvette anstelle des Auges abliest und den Wert sendet (Beispielwerte):
+
+<img src="../img/demo/assisted-dosing.webp" width="800" alt="Assistierte Dosierung an einer ReefDose, einem Reefdoser EVO und einer Chihiros-Pumpe"/>
+
 ## Anordnung
 
 Jede Ansicht hat ihren eigenen Rahmen und ihre eigene Platzierung, in den

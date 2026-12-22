@@ -39,7 +39,7 @@ Cada dial toma el color de su medida:
 | Rojo    | Más allá de lo aceptable (el dial parpadea)                                         |
 | Gris    | Sin valor: sin tarjeta, tarjeta caducada o incorrecta, fuera del agua, sin conexión |
 
-Los rangos son los de los parámetros del agua del [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), los mismos que la [tarjeta de parámetros](../en/alarms-parameters.md): un NH3 por encima de 0,02 ppm está fuera de rango en cualquier agua. Los rangos de temperatura y pH son de arrecife, así que un Seneye Home o Pond usa para esos dos la alerta que el propio Seneye envía con cada medida (rojo cuando la emite). Puedes definir tus propios rangos en las opciones (ver más abajo).
+Los rangos son los de los parámetros del agua del [catálogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), los mismos que la [tarjeta de parámetros](alarms-parameters.es.md): un NH3 por encima de 0,02 ppm está fuera de rango en cualquier agua. Los rangos de temperatura y pH son de arrecife, así que un Seneye Home o Pond usa para esos dos la alerta que el propio Seneye envía con cada medida (rojo cuando la emite). Puedes definir tus propios rangos en las opciones (ver más abajo).
 
 La flecha junto a un dial es la tendencia que Seneye calcula sobre sus últimas medidas. Al tocar un dial se abre su historial.
 

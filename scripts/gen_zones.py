@@ -119,10 +119,15 @@ ZONE_SETS = {
         # 5 pumps: above and below the aquarium
         [(270, 68, 500, 172), (270, 298, 500, 414)],
     ],
-    # Seneye monitor: to measure on the first capture (rings.png). Zones:
-    # 1 power and cloud, 2 temperature/NH3/pH dials, 3 slide, 4 out of the
-    # water / maintenance, 5 the panel beside the monitor
-    "seneye": [],
+    # 840x1106 Seneye Reef render (rings.png, a double density capture: draw
+    # it with --scale 1.8)
+    "seneye": [
+        (112, 446, 340, 494),  # 1 power and cloud
+        (160, 500, 340, 852),  # 2 temperature, NH3 and pH dials, their trends
+        (160, 872, 294, 996),  # 3 slide
+        (196, 386, 260, 440),  # 4 out of the water / maintenance (icon shown then)
+        (426, 34, 820, 638),  # 5 the panel beside the monitor
+    ],
 }
 DEFAULT_DEVICE = "rsrun"
 
@@ -134,6 +139,7 @@ ZONE_SIZES = {
     "rswave": (688, 800),
     "aquamedic": (591, 768),
     "energybackup": (510, 427),
+    "seneye": (840, 1106),
 }
 
 BADGE_RADIUS = 13

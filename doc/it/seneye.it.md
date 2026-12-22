@@ -39,7 +39,7 @@ Ogni quadrante assume il colore della sua misura:
 | Rosso     | Oltre la zona accettabile (il quadrante lampeggia)                                      |
 | Grigio    | Nessun valore: nessuna cartuccia, cartuccia scaduta o errata, fuori dall'acqua, offline |
 
-Gli intervalli sono quelli dei parametri dell'acqua del [catalogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), gli stessi della [card dei parametri](../en/alarms-parameters.md): un NH3 sopra 0,02 ppm è fuori intervallo in qualsiasi acqua. Gli intervalli di temperatura e pH sono da reef, quindi un Seneye Home o Pond usa per questi due l'allarme che Seneye stesso invia con ogni misura (rosso quando ne segnala uno). I tuoi intervalli possono essere impostati nelle opzioni (vedi sotto).
+Gli intervalli sono quelli dei parametri dell'acqua del [catalogo ReefTech](https://github.com/Elwinmage/reeftech-catalog), gli stessi della [card dei parametri](alarms-parameters.it.md): un NH3 sopra 0,02 ppm è fuori intervallo in qualsiasi acqua. Gli intervalli di temperatura e pH sono da reef, quindi un Seneye Home o Pond usa per questi due l'allarme che Seneye stesso invia con ogni misura (rosso quando ne segnala uno). I tuoi intervalli possono essere impostati nelle opzioni (vedi sotto).
 
 La freccia accanto a un quadrante è la tendenza che Seneye calcola sulle ultime misure. Un tocco su un quadrante ne apre lo storico.
 

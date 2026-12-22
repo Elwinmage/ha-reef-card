@@ -96,6 +96,10 @@ La configurazione della testa contiene la **Regolazione del dosaggio** dell'[int
 
   La finestra mostra la dose in vigore (sola lettura) subito sopra quella proposta. Un risultato si inserisce a mano o si legge sulla siringa di un kit: scegliere il kit (Red Sea, Salifert, Colombo…) e inserire il reagente utilizzato oppure ciò che resta nella siringa da 1 mL (restano 0,35 mL = 0,65 mL utilizzati), il risultato viene calcolato. Il pulsante **Risultati dei test** elenca i risultati per aggiungerne uno a una data passata, correggerlo o eliminarlo; il grafico si aggiorna subito. Un integratore che nessun test guida (Red Sea NO3:PO4-X, alimenti) non offre il dosaggio assistito e la sua potenza è in grigio. Una dose applicata compare nel programma della testa tornandoci.
 
+  Dal test dell'acqua alla pompa: il KH per titolazione, lo iodio con una scala di colori, poi con [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), che legge la provetta al posto dell'occhio e invia il valore (valori di esempio):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosaggio assistito su una ReefDose, una Reefdoser EVO e una pompa Chihiros"/>
+
 - **Salamoia**: la testa è gestita dal solo Home Assistant, con dosi manuali, quindi la sua configurazione mostra la salamoia al posto del programma: salinità dell'ultima settimana, stato e allarme, salamoia prevista, controllo con rifrattometro e impostazioni. Nella vista principale, l'anello e l'etichetta centrale mostrano la salamoia dosata oggi rispetto a quella prevista, e l'etichetta in basso la salinità.
 
   <img src="../img/rsdose/brine_head.png" width="300"/> <img src="../img/rsdose/brine_status.png" width="300"/> <img src="../img/rsdose/brine_settings.png" width="300"/>

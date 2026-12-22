@@ -38,7 +38,7 @@ hun onderhoudstaken verschijnen in diezelfde weergave.
 
 De energiestromen van [reefbeatEnergyBackup](https://github.com/Elwinmage/reefbeatEnergyBackup) (net, accu, pompen) krijgen ook een eigen weergave, getekend met [Power Flow Card Plus](https://github.com/flixlix/power-flow-card-plus).
 
-Een tweede kaart brengt uw bak tot leven met [ha-reeftank-component](https://github.com/Elwinmage/ha-reeftank-component): zie de [aquariumweergave](../en/aquarium.md#aquarium-view).
+Een tweede kaart brengt uw bak tot leven met [ha-reeftank-component](https://github.com/Elwinmage/ha-reeftank-component): zie de [aquariumweergave](aquarium.nl.md#aquariumweergave).
 
 > De interface van de kaart en de pagina's per apparaat zijn nog niet in het Nederlands vertaald: de links op deze pagina leiden naar de Engelse versie.
 
@@ -135,8 +135,14 @@ De ReefTech-projecten grijpen in elkaar: de integraties brengen uw apparatuur in
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-colorimeter/main/icon.png" width="64" alt="reef-colorimeter" /></td>
     <td>🧪<br /><a href="https://github.com/Elwinmage/reef-colorimeter"><b>reef-colorimeter</b></a></td>
-    <td>Een 3D-geprinte kamer en een ESP32-S3-camera die colorimetrische watertests (nitraat, nitriet, jodium…) lezen in plaats van het oog, zelfstandig of vanuit Home Assistant. Waarden vastgelegd in ha-reeftank-component, met hun trend en de dosis die een ReefDose of Reefdoser EVO in geassisteerd doseren ervan voorstelt, toegepast na uw ja.</td>
-    <td>ha-reeftank-component, en ha-reefbeat-component of ha-aquamedic-component voor geassisteerd doseren</td>
+    <td>🚧 <b>In ontwikkeling.</b> Een 3D-geprinte kamer en een ESP32-S3-camera die colorimetrische watertests (nitraat, nitriet, jodium…) lezen in plaats van het oog, zelfstandig of vanuit Home Assistant. Waarden vastgelegd in ha-reeftank-component, met hun trend en de dosis die een ReefDose, Reefdoser EVO of Chihiros-pomp in geassisteerd doseren ervan voorstelt, toegepast na uw ja.</td>
+    <td>ha-reeftank-component, en ha-reefbeat-component of ha-aquamedic-component voor geassisteerd doseren (Red Sea, Aqua Medic)</td>
+  </tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/Elwinmage/reef-co2-scrubber/main/icon.png" width="64" alt="reef-co2-scrubber" /></td>
+    <td>🫧<br /><a href="https://github.com/Elwinmage/reef-co2-scrubber"><b>reef-co2-scrubber</b></a></td>
+    <td>🚧 <b>In ontwikkeling.</b> Een 3D-geprinte CO₂-scrubber met recirculatie (natronkalk): de lucht uit de beker van de afschuimer gaat weer door de natronkalk in plaats van de kamer in. Met een waterafscheider en opvolging in Home Assistant: verbruik van de natronkalk gezien door een camera, luchtstroom en niveau van de afscheider, een eigen Lovelace-kaart en een blueprint voor de drie meldingen.</td>
+    <td>zelfstandig: de Lovelace-kaart en de blueprint zitten erbij</td>
   </tr>
   <tr>
     <td><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-blueprints/main/icon.png" width="64" alt="ha-reef-blueprints" /></td>
@@ -174,7 +180,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td><b>Issues</b>  <br/>📆(Gepland) <br/> 🐛(Bugs)</td>
   </th>
   <tr>
-    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefato.md#reefato">ReefATO+</a></td>
+    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefato.nl.md#reefato">ReefATO+</a></td>
     <td>RSATO+</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSATO+.png"/></td>
     <td>
@@ -183,7 +189,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     </td>
   </tr>
   <tr>
-    <td rowspan="2"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefcontrol.md#reefcontrol">ReefControl</a></td>
+    <td rowspan="2"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefcontrol.nl.md#reefcontrol">ReefControl</a></td>
     <td>RSCONTROLPRO</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSCONTROLPRO.png"/></td>
     <td rowspan="2">
@@ -196,7 +202,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSCONTROLLITE.png"/></td>
   </tr>
   <tr>
-    <td rowspan="2"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefcontrol-power.md#reefcontrol-power">ReefControl-Power</a></td>
+    <td rowspan="2"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefcontrol-power.nl.md#reefcontrol-power">ReefControl-Power</a></td>
     <td>RSPOWER6</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSPOWER6.png"/></td>
     <td rowspan="2">
@@ -209,7 +215,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSPOWER8.png"/></td>
   </tr>
   <tr>
-    <td rowspan="2"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefdose.md#reefdose">ReefDose</a></td>
+    <td rowspan="2"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefdose.nl.md#reefdose">ReefDose</a></td>
     <td>RSDOSE2</td>
     <td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSDOSE2.png"/></td>
@@ -223,7 +229,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSDOSE4.png"/></td>
     </tr>
   <tr>
-    <td rowspan="2"> <a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefled.md#reefled">ReefLed</a></td>
+    <td rowspan="2"> <a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefled.nl.md#reefled">ReefLed</a></td>
     <td>G1</td>
     <td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/rsled_g1.png"/></td>
@@ -238,7 +244,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/rsled_g2.png"/></td>
   </tr>
   <tr>
-    <td rowspan="3"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefmat.md#reefmat">ReefMat</a></td>
+    <td rowspan="3"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefmat.nl.md#reefmat">ReefMat</a></td>
     <td>RSMAT250</td>
     <td>✅</td>
     <td rowspan="3" width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSMAT.png"/></td>
@@ -256,7 +262,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td>✅</td>
   </tr>
   <tr>
-    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefrun.md#reefrun">ReefRun</a></td>
+    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefrun.nl.md#reefrun">ReefRun</a></td>
     <td>RSRUN</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSRUN.png"/></td>
     <td>
@@ -265,7 +271,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     </td>
   </tr>
   <tr>
-    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefwave.md#reefwave">ReefWave</a></td>
+    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefwave.nl.md#reefwave">ReefWave</a></td>
     <td>RSWAVE25<br />RSWAVE45</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reefbeat-component/main/doc/img/RSWAVE.png"/></td>
     <td>
@@ -277,7 +283,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td colspan="5"><b>Aqua Medic</b> — via <a href="https://github.com/Elwinmage/ha-aquamedic-component">ha-aquamedic-component</a></td>
   </tr>
   <tr>
-    <td rowspan="6"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/aquamedic.md#aqua-medic">Aqua Medic</a></td>
+    <td rowspan="6"><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/aquamedic.nl.md#aqua-medic">Aqua Medic</a></td>
     <td>EcoDrift / SmartDrift x.1 / x.3<br />(stromingspomp)</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/drift.png" width="120"/></td>
     <td rowspan="6">
@@ -294,7 +300,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-aquamedic-component/main/doc/img/skimmer.png" width="120"/></td>
   </tr>
   <tr>
-    <td>Reefdoser EVO 1<br />(doseerpomp)</td><td>✅</td>
+    <td>Reefdoser EVO 1<br />(doseerpomp)</td><td>🧪</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reef-card/main/src/img/aquamedic/am-reefdoser-evo1.png" width="90"/></td>
   </tr>
   <tr>
@@ -309,7 +315,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td colspan="5"><b>reefbeatEnergyBackup</b> — via <a href="https://github.com/Elwinmage/reefbeatEnergyBackup">reefbeatEnergyBackup</a></td>
   </tr>
   <tr>
-    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/energybackup.md#energy-backup">Noodstroomvoorziening</a></td>
+    <td><a href="https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/energybackup.nl.md#noodstroomvoorziening">Noodstroomvoorziening</a></td>
     <td>Energy Backup System<br />(noodstroomaccu)</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/reefbeatEnergyBackup/main/icon.png" width="64"/></td>
     <td>
@@ -321,7 +327,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td colspan="5"><b>ESPHome</b> — gehackte apparaten met <a href="https://esphome.io">ESPHome</a></td>
   </tr>
   <tr>
-    <td><a href="../en/vsonfeeder.md#fish-feeder-vson-hacked">Voederautomaat</a></td>
+    <td><a href="vsonfeeder.nl.md#vson-voederautomaat-gehackt">Voederautomaat</a></td>
     <td>VSON-voederautomaat (gehackt)</td><td>✅</td>
     <td width="200px"><img src="../../src/img/esphome/VSONFEEDER/closed_full.webp" width="100"/></td>
     <td>
@@ -367,7 +373,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     <td colspan="5"><b>ReefTank</b> — via <a href="https://github.com/Elwinmage/ha-reeftank-component">ha-reeftank-component</a></td>
   </tr>
   <tr>
-    <td><a href="../en/aquarium.md#aquarium-view">Aquariumweergave</a></td>
+    <td><a href="aquarium.nl.md#aquariumweergave">Aquariumweergave</a></td>
     <td>Uw aquarium<br />(foto, lampen, bewoners)</td><td>✅</td>
     <td width="200px"><img src="https://raw.githubusercontent.com/Elwinmage/ha-reeftank-component/main/icon.png" width="64"/></td>
     <td>
@@ -385,22 +391,22 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
 - [Installatie](#installatie)
 - [Configuratie](#configuratie)
 - [Gemeenschappelijk voor de Red Sea-apparaten](#gemeenschappelijk-voor-de-red-sea-apparaten)
-- [ReefATO+](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefato.md#reefato)
-- [ReefControl](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefcontrol.md#reefcontrol)
-- [ReefControl-Power](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefcontrol-power.md#reefcontrol-power)
-- [ReefDose](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefdose.md#reefdose)
-- [ReefLED](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefled.md#reefled)
-- [ReefMat](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefmat.md#reefmat)
-- [ReefRun](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefrun.md#reefrun)
-- [ReefWave](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/reefwave.md#reefwave)
-- [Aqua Medic](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/aquamedic.md#aqua-medic)
-- [Onderhoud](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/maintenance.md#maintenance)
-- [Noodstroomvoorziening](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/energybackup.md#energy-backup)
-- [VSON-voederautomaat (gehackt)](../en/vsonfeeder.md#fish-feeder-vson-hacked)
+- [ReefATO+](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefato.nl.md#reefato)
+- [ReefControl](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefcontrol.nl.md#reefcontrol)
+- [ReefControl-Power](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefcontrol-power.nl.md#reefcontrol-power)
+- [ReefDose](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefdose.nl.md#reefdose)
+- [ReefLED](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefled.nl.md#reefled)
+- [ReefMat](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefmat.nl.md#reefmat)
+- [ReefRun](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefrun.nl.md#reefrun)
+- [ReefWave](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/reefwave.nl.md#reefwave)
+- [Aqua Medic](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/aquamedic.nl.md#aqua-medic)
+- [Onderhoud](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/maintenance.nl.md#onderhoud)
+- [Noodstroomvoorziening](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/energybackup.nl.md#noodstroomvoorziening)
+- [VSON-voederautomaat (gehackt)](vsonfeeder.nl.md#vson-voederautomaat-gehackt)
 - [Chihiros-doseerpompen](chihiros.nl.md#chihiros-doseerpompen)
 - [Seneye-monitors](seneye.nl.md#seneye-monitors)
-- [Aquariumweergave](../en/aquarium.md#aquarium-view)
-- [Gemeenschappelijke alarmen en waterparameters](../en/alarms-parameters.md#common-alarm-and-water-parameters)
+- [Aquariumweergave](aquarium.nl.md#aquariumweergave)
+- [Gemeenschappelijke alarmen en waterparameters](alarms-parameters.nl.md#gemeenschappelijk-alarm-en-waterparameters)
 - [FAQ](#faq)
 
 # Installatie

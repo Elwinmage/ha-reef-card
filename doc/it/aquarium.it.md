@@ -26,6 +26,14 @@ Non ci sono zone fisse come nelle viste dei dispositivi: posiziona i tuoi dispos
 4. **Dispositivi** e **Luce e corrente**: posate dispositivi ed entità sull'immagine, posizionate le lampade.
 5. **Fauna**: aggiungete pesci, invertebrati, coralli e piante, poi salvate.
 
+Dalla foto alla vasca viva, circa due minuti ciascuno: contornare l'acqua e le rocce, aggiungere fauna e dispositivi, seguire le lampade, poi la vasca in House View. Una vasca d'acqua dolce:
+
+<img src="../img/demo/aquarium-freshwater.webp" width="800" alt="Una vasca d'acqua dolce creata da una foto"/>
+
+… e una vasca di barriera da 2000 L:
+
+<img src="../img/demo/aquarium-reef.webp" width="800" alt="Una vasca di barriera da 2000 L creata da una foto"/>
+
 La configurazione della scheda contiene solo l'id dell'acquario; tutto il resto è conservato dall'integrazione:
 
 ```yaml

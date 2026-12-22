@@ -26,6 +26,14 @@ No hay zonas fijas como en las vistas de los dispositivos: coloque sus dispositi
 4. **Dispositivos** y **Luz y corriente**: coloque sus dispositivos y entidades en la imagen, sitúe sus lámparas.
 5. **Fauna**: añada sus peces, invertebrados, corales y plantas, y guarde.
 
+De la foto al acuario vivo, unos dos minutos cada uno: contornear el agua y las rocas, añadir la fauna y los dispositivos, seguir las lámparas y, por último, el acuario en House View. Un acuario de agua dulce:
+
+<img src="../img/demo/aquarium-freshwater.webp" width="800" alt="Un acuario de agua dulce creado a partir de una foto"/>
+
+… y un arrecife de 2000 L:
+
+<img src="../img/demo/aquarium-reef.webp" width="800" alt="Un arrecife de 2000 L creado a partir de una foto"/>
+
 La configuración de la tarjeta solo contiene el id del acuario; todo lo demás lo guarda la integración:
 
 ```yaml

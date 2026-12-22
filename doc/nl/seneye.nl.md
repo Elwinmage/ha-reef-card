@@ -39,7 +39,7 @@ Elke wijzerplaat krijgt de kleur van zijn meting:
 | Rood   | Voorbij de aanvaardbare zone (de wijzerplaat knippert)                                  |
 | Grijs  | Geen waarde: geen meetkaart, verlopen of verkeerde meetkaart, buiten het water, offline |
 
-De bereiken zijn die van de waterwaarden van de [ReefTech-catalogus](https://github.com/Elwinmage/reeftech-catalog), dezelfde als bij de [parameterkaart](../en/alarms-parameters.md): NH3 boven 0,02 ppm valt in elk water buiten het bereik. De bereiken voor temperatuur en pH zijn die van een rifaquarium, dus een Seneye Home of Pond leest voor die twee de waarschuwing die Seneye zelf met elke meting meestuurt (rood als er een is). Je eigen bereiken kun je in de opties instellen (zie hieronder).
+De bereiken zijn die van de waterwaarden van de [ReefTech-catalogus](https://github.com/Elwinmage/reeftech-catalog), dezelfde als bij de [parameterkaart](alarms-parameters.nl.md): NH3 boven 0,02 ppm valt in elk water buiten het bereik. De bereiken voor temperatuur en pH zijn die van een rifaquarium, dus een Seneye Home of Pond leest voor die twee de waarschuwing die Seneye zelf met elke meting meestuurt (rood als er een is). Je eigen bereiken kun je in de opties instellen (zie hieronder).
 
 Het pijltje naast een wijzerplaat is de trend die Seneye over zijn laatste metingen berekent. Tik op een wijzerplaat voor de geschiedenis.
 

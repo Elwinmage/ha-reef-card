@@ -26,6 +26,14 @@ Anders als bei den Geräteansichten gibt es keine festen Zonen: Sie platzieren I
 4. **Geräte** und **Licht & Strömung**: Geräte und Entitäten auf das Bild ziehen, Lampen platzieren.
 5. **Besatz**: Fische, Wirbellose, Korallen und Pflanzen hinzufügen, dann speichern.
 
+Vom Foto zum lebendigen Becken, jeweils in etwa zwei Minuten: Wasser und Steine umranden, Besatz und Geräte hinzufügen, den Lampen folgen, dann das Becken in House View. Ein Süßwasserbecken:
+
+<img src="../img/demo/aquarium-freshwater.webp" width="800" alt="Ein Süßwasserbecken, aus einem Foto erstellt"/>
+
+… und ein Riffbecken mit 2000 L:
+
+<img src="../img/demo/aquarium-reef.webp" width="800" alt="Ein Riffbecken mit 2000 L, aus einem Foto erstellt"/>
+
 Die Kartenkonfiguration enthält nur die Aquarium-ID; alles andere speichert die Integration:
 
 ```yaml

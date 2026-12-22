@@ -40,6 +40,10 @@ A bomba é reconhecida pelo fabricante e pelo modelo (`Chihiros` / `Dosing Pump`
 - **Programa**: o editor da ReefDose — único, 24 horas, temporizador, personalizado, os dias — com os tipos e o número de doses ou períodos que a integração da cabeça aceita. _Guardar_ envia-o para a bomba através do ReefTank (`reeftank.doser_schedule`); antes nada lhe chega.
 - **Dosagem assistida**: como numa ReefDose (ver [dosagem assistida](reefdose.pt.md)): o ReefTank propõe uma dose diária a partir dos seus testes, registados no aquário onde a bomba está colocada (ou no único aquário), lidos com um teste do catálogo ou introduzidos. Aplicá-la escreve a dose diária (ou reescala as doses do temporizador) e guarda o programa. Os testes são os do aquário: basta corrigir ou apagar um lá.
 
+  Do teste de água à bomba: o KH por titulação, o iodo com uma carta de cores e depois com o [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), que lê o frasco no lugar do olho e envia o valor (valores de exemplo):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Dosagem assistida numa ReefDose, num Reefdoser EVO e numa bomba Chihiros"/>
+
 ### 4. Fila
 
 As doses que ainda faltam hoje, dos programas único, 24 horas e temporizador das cabeças cujo programa está ativo (um programa personalizado é a própria bomba que o reparte: não é listado).

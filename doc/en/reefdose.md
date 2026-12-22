@@ -96,6 +96,10 @@ The head configuration holds the **Dose regulation** of the [redsea integration]
 
   The dialog shows the dose in force (read only) right above the proposed one. A test result can be typed in, or read on the syringe of a test kit: pick the kit (Red Sea, Salifert, Colombo…) and type either the reagent used or what is left in the 1 mL syringe (0.35 mL left = 0.65 mL used), the result is computed. The **Test results** button lists the results to add one at a past date, correct or delete one; the chart follows at once. A supplement no test drives (Red Sea NO3:PO4-X, foods) offers no assisted dosing and its potency is greyed. A dose applied shows in the schedule of the head when going back to it.
 
+  From the water test to the pump: KH by titration, iodine with a colour card, then with [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), which reads the vial in place of the eye and sends the value (example values):
+
+  <img src="../img/demo/assisted-dosing.webp" width="800" alt="Assisted dosing on a ReefDose, a Reefdoser EVO and a Chihiros pump"/>
+
 - **Brine**: the head is driven by Home Assistant alone, with manual doses, so its configuration shows the brine instead of the schedule: salinity over the last week, state and alarm, brine planned, refractometer check and settings. On the main view, the ring and the middle label show the brine dosed today against the brine planned, and the bottom label the salinity.
 
   <img src="../img/rsdose/brine_head.png" width="300"/> <img src="../img/rsdose/brine_status.png" width="300"/> <img src="../img/rsdose/brine_settings.png" width="300"/>

@@ -178,6 +178,10 @@ test history are those of the
 aquarium of the pump reaches the channel at once. An applied dose rescales
 the dose table at its times, in whole mL.
 
+From the water test to the pump: KH by titration, iodine with a colour card, then with [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), which reads the vial in place of the eye and sends the value (example values):
+
+<img src="../img/demo/assisted-dosing.webp" width="800" alt="Assisted dosing on a ReefDose, a Reefdoser EVO and a Chihiros pump"/>
+
 ## Layout
 
 Each view has its own box and its own placement, in the `PICTURE` and
