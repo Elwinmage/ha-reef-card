@@ -1,6 +1,6 @@
 {
   "name": "ha-reef-card",
-  "version": "v3.1.0",
+  "version": "v3.2.0",
   "type": "module",
   "description": "Home Assistant Reef Tank Card - TypeScript Strict Version",
   "scripts": {
