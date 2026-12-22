@@ -37,6 +37,8 @@ jobs:
           npm run build
           git config --global user.email "moranderic31@gmail.com"
           git config --global user.name "Elwinmage"
+          # The images have a hash in their name: new files, old ones removed
+          git add -A dist
           git commit -a -m "Update version"
           git push origin HEAD:main
           SHA=`git rev-parse HEAD`
@@ -67,6 +69,13 @@ jobs:
           case "$magic" in
             504b|1f8b) echo "::error::$f is an archive, not JavaScript"; exit 1 ;;
           esac
+          # The images are assets of the release too: HACS installs them next
+          # to the bundle. None may be missing.
+          images=$(grep -oE '[a-z0-9-]+-[0-9a-f]{8}\.(webp|png|jpe?g)' "$f" | sort -u)
+          test -n "$images" || { echo "::error::no image in $f"; exit 1; }
+          for i in $images; do
+            test -s "dist/$i" || { echo "::error::dist/$i missing"; exit 1; }
+          done
           ls -la dist/
 
       - name: Create Release with Assets
@@ -74,8 +83,9 @@ jobs:
         with:
           prerelease: true
           tag: ${{ github.event.inputs.tag }}
-          # Plain JS bundle, uploaded under the name HACS looks for.
-          artifacts: "dist/ha-reef-card.js"
+          # Plain JS bundle, uploaded under the name HACS looks for, and its
+          # images: HACS downloads every asset of the release.
+          artifacts: "dist/ha-reef-card.js,dist/*.webp,dist/*.png,dist/*.jpg"
           allowUpdates: true
           # Overwrite a previously uploaded (zipped) asset with the same name.
           replacesArtifacts: true

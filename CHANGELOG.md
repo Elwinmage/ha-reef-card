@@ -2,6 +2,23 @@
 
 ## MODIFICATIONS
 
+### Assisted dosing
+
+- A titration can be typed in as what is left in the 1 mL syringe, next to the
+  reagent used (needs the matching version of ha-reefbeat-component,
+  ha-reeftank-component or ha-aquamedic-component; the row is absent before).
+
+### Lighter card
+
+- The images are no longer embedded in `ha-reef-card.js`, which goes from 29 MB
+  to about 2 MB: they are files next to it, still on your own server, and the
+  browser only loads those of the devices displayed. The smallest ones stay in
+  the file.
+- They are now WebP, 7 times lighter. The build does the conversion
+  (`vite.config.webp.ts`); the originals in `src/img` do not change.
+- HACS installs them with the card. For a manual installation, copy all the
+  files of the release, not only `ha-reef-card.js`.
+
 ### Update of the card
 
 - A page left open tells when another build of the card is on the server, with

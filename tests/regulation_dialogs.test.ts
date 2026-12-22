@@ -49,6 +49,7 @@ const BACKEND_KEYS = new Set([
   "regulation_alarm",
   "regulation_test_kit",
   "regulation_reagent",
+  "regulation_reagent_left",
   "schedule_enabled",
 ]);
 
@@ -180,7 +181,11 @@ describe("regulation dialogs", () => {
     expect(keys.indexOf("regulation_test_kit")).toBeLessThan(
       keys.indexOf("regulation_reagent"),
     );
-    expect(keys.indexOf("regulation_reagent")).toBeLessThan(
+    // Either the volume used or what is left in the syringe, side by side
+    expect(keys.indexOf("regulation_reagent_left")).toBe(
+      keys.indexOf("regulation_reagent") + 1,
+    );
+    expect(keys.indexOf("regulation_reagent_left")).toBeLessThan(
       keys.indexOf("regulation_measurement"),
     );
   });

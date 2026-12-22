@@ -221,9 +221,11 @@ export const dialogs_regulation = {
         row("regulation_proposed_dose"),
         divider,
         // A water test of the catalog: the amount of reagent used gives the
-        // result (typed in otherwise)
+        // result (typed in otherwise). Either of the two rows sets it: the
+        // volume used, or what is left in the 1 mL syringe
         row("regulation_test_kit"),
         row("regulation_reagent"),
+        row("regulation_reagent_left"),
       ]),
       // A test whose table was not checked against its manual: it works, the
       // result is to be checked

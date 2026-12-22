@@ -14,6 +14,8 @@ import { createHash } from "crypto";
 
 import del from "rollup-plugin-delete";
 
+import { imagesPlugin } from "./vite.config.webp.ts";
+
 // ============================================================================
 // Configuration : Dossier de copie automatique
 // ============================================================================
@@ -223,6 +225,7 @@ export default defineConfig(({ mode }) => ({
   // les autres messages du build.
   plugins: [
     timestampPlugin(),
+    imagesPlugin(),
     buildIdPlugin(),
     copyPlugin(),
     del({ targets: "dist/*", runOnce: true }),

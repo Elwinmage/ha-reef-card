@@ -2,14 +2,15 @@
  * @file Static UI images of the card
  * @module base.ui_images
  *
- * HACS installs a dashboard card as a single file: it never extracts an
- * archive nor installs a sibling `img/` folder for this category. These
- * images are therefore referenced through `new URL(..., import.meta.url)`,
- * which Vite inlines into the bundle in library mode, like every device
- * image of the card. No `/hacsfiles/...` path must be used for card assets.
+ * These images are referenced through `new URL(..., import.meta.url)`, like
+ * every device image of the card. The build (vite.config.webp.ts) turns them
+ * into WebP: the small ones are embedded in the bundle, the others are files
+ * next to it, all of them assets of the release, which is what HACS installs
+ * (no archive, no sub-folder). No `/hacsfiles/...` path must be used for card
+ * assets: the address of the bundle gives theirs.
  *
- * Each `new URL()` keeps a literal path written inline: Vite only resolves
- * the pattern statically, a helper taking the path as a variable would not
+ * Each `new URL()` keeps a literal path written inline: the build only
+ * resolves the pattern statically, a helper taking the path as a variable would not
  * be bundled.
  *
  * `.href` is exported (not the URL object) because these values end up in
