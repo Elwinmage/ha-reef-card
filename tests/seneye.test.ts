@@ -12,6 +12,7 @@ import {
   number_state,
   resolve_seneye_entities,
   slide_level,
+  spectrum_entities,
   trend_of,
   zones_of,
 } from "../src/utils/seneye";
@@ -259,6 +260,86 @@ describe("Seneye view", () => {
     expect(root.querySelector(".dial-slide").className).toContain("level-warn");
     expect(root.querySelector(".dial-ph").className).toContain("level-off");
     expect(root.querySelector(".dial-ph .sn-trend")).toBeNull();
+  });
+
+  it("draws the light spectrum as reported, from its own source", async () => {
+    const hass = make_hass();
+    const add = (id: string, state: string, attributes: any = {}) => {
+      hass.entities[id] = { entity_id: id, device_id: "dev_sen" };
+      hass.states[id] = { entity_id: id, state, attributes };
+    };
+    // Without them: no bars, and no option
+    const none = await mount(hass);
+    expect(none.shadowRoot.querySelector(".sn-spectrum")).toBeNull();
+    const at = { measured_at: "2026-12-23T08:00:00+00:00" };
+    // Named when their source was not known yet, the green one renamed
+    add("sensor.reef_light_red", "20.4", { widget: "par", ...at });
+    add("sensor.my_green", "130", {
+      widget: "par",
+      friendly_name: "Reef PAR light green",
+    });
+    add("sensor.reef_light_blue", "unavailable");
+    add("sensor.reef_lux_light_red", "10", { widget: "lux" });
+    add("sensor.reef_lux_light_green_2", "60", {
+      widget: "lux",
+      measured_at: "?",
+    });
+    add("sensor.reef_lux_light_blue", "30", { widget: "lux", stale: true });
+    hass.entities = { ...hass.entities };
+    const el = await mount(hass);
+    const root = el.shadowRoot;
+    // "PAR light green" is not the PAR
+    expect(root.querySelector(".row-par .sn-value").textContent).toContain(
+      "250",
+    );
+    const bars = (source: string) =>
+      [...root.querySelectorAll(`.spectrum-${source} .sn-channel`)].map(
+        (row: any) => [
+          row.querySelector(".sn-value").textContent.trim(),
+          row.querySelector("i").style.width,
+        ],
+      );
+    // Over 100, the scale follows
+    expect(bars("par")[1]).toEqual(["130.0 %", "100%"]);
+    expect(bars("par")[2]).toEqual(["—", "0%"]);
+    expect(bars("lux")).toEqual([
+      ["10.0 %", "10%"],
+      ["60.0 %", "60%"],
+      ["—", "0%"],
+    ]);
+    expect(root.querySelector(".spectrum-par").title).not.toBe("");
+    expect(root.querySelector(".spectrum-lux").title).toBe("");
+    let opened = "";
+    el.addEventListener(
+      "hass-more-info",
+      (e: any) => (opened = e.detail.entityId),
+    );
+    root.querySelector(".spectrum-par .channel-blue").click();
+    expect(opened).toBe("");
+    root.querySelector(".spectrum-par .channel-green").click();
+    expect(opened).toBe("sensor.my_green");
+    // A new value is drawn
+    el.hass = {
+      ...hass,
+      states: {
+        ...hass.states,
+        "sensor.reef_light_blue": { state: "55", attributes: {} },
+      },
+    };
+    await el.updateComplete;
+    expect(root.querySelector(".spectrum-light").textContent).toContain("55.0");
+    // Its option
+    el.isEditorMode = true;
+    el.requestUpdate();
+    await el.updateComplete;
+    expect(root.querySelector("#show_spectrum").checked).toBe(true);
+    const off = await mount(hass, {
+      conf: {
+        "Seneye Reef": { devices: { acct_100001: { show_spectrum: false } } },
+      },
+    });
+    expect(off.shadowRoot.querySelector(".sn-spectrum")).toBeNull();
+    expect(spectrum_entities(undefined, ["dev_sen"])).toEqual([]);
   });
 
   it("draws gauges when the option says so", async () => {

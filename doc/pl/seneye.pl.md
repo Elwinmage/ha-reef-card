@@ -56,6 +56,8 @@ Pierścień pustoszeje w miarę starzenia się karty (pełny pierścień: 30 dni
 
 Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 i O2 (z kropką ich zakresu), PAR, luksy, temperatura barwowa i światło, każdy z trendem; oraz pozostałe dni karty. Stan monitora wyświetla się jako etykiety obok jego nazwy (rozłączony, nieaktualne pomiary, poza wodą, niewłaściwa lub wygasła karta, konserwacja).
 
+**Widmo światła**: udziały czerwieni, zieleni i błękitu, zatytułowane PAR lub Lux zależnie od widżetu seneye.me, z którego pochodzą (Home lub Pond ma tylko Lux). Te trzy wartości procentowe to wszystko, co podaje Seneye: nie mierzy się długości fali. Nie ma ich w oficjalnym API: integracja odczytuje je ze strony seneye.me, najwyżej co 30 minut (opcja _Light spectrum_), i znikają z karty, gdy brak świeżej wartości.
+
 ## Opcje
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 
 | `display_style` | `rings` (domyślnie), `gauges`                     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje                                                                            |
 | `show_icons`    | tak (domyślnie), `false`                          | Z `gauges`: symbol nadrukowany na monitorze obok każdego wskaźnika (termometr, NH3, pH, karta pomiarowa)                                                                                                                |
 | `show_units`    | tak (domyślnie), `false`                          | Z `gauges`: jednostka obok każdego wskaźnika (°C, ppm, pH), sama lub pod symbolem; dni karty pomiarowej                                                                                                                 |
+| `show_spectrum` | tak (domyślnie), `false`                          | Udziały czerwieni, zieleni i błękitu w świetle obok monitora, gdy integracja je ma                                                                                                                                      |
 | `water`         | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są zakresy domyślne. Automatycznie: woda akwarium ReefTank, w którym umieszczono monitor, w przeciwnym razie rafa dla Seneye Reef; Home lub Pond w nieznanej wodzie odczytuje alert Seneye |
 | `ranges`        | `{pomiar: [min, dół, góra, max]}`                 | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                                                                                                |
 

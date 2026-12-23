@@ -56,6 +56,8 @@ Der Ring leert sich mit dem Alter der Messkarte (voller Ring: 30 Tage): orange i
 
 Die Messwerte ohne Platz auf der Vorderseite, wenn das Modell sie hat (Reef): NH4 und O2 (mit dem Punkt ihres Bereichs), PAR, Lux, Farbtemperatur und Licht, jeweils mit Trend; dazu die verbleibenden Tage der Messkarte. Der Zustand des Monitors erscheint als Chips neben seinem Namen (getrennt, veraltete Messwerte, außerhalb des Wassers, falsche oder abgelaufene Messkarte, Wartung).
 
+**Lichtspektrum**: die Anteile von Rot, Grün und Blau, mit PAR oder Lux betitelt, je nach dem Widget von seneye.me, aus dem sie stammen (ein Home oder Pond hat nur Lux). Mehr als diese drei Prozentwerte liefert Seneye nicht: Es wird keine Wellenlänge gemessen. Sie fehlen in der offiziellen API: Die Integration liest sie höchstens alle 30 Minuten von der Website seneye.me (Option _Light spectrum_), und sie verschwinden aus der Karte, wenn kein aktueller Wert vorliegt.
+
 ## Optionen
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ Die Messwerte ohne Platz auf der Vorderseite, wenn das Modell sie hat (Reef): NH
 | `display_style` | `rings` (Standard), `gauges`                   | `rings`: das Symbol in einem Ring seiner Farbe. `gauges`: jede Anzeige ist eine Skala des Bereichs, mit dem Wert in der Mitte und einer Nadel an seiner Position                                                                       |
 | `show_icons`    | ja (Standard), `false`                         | Mit `gauges`: das auf dem Gerät gedruckte Symbol neben jeder Skala (Thermometer, NH3, pH, Messkarte)                                                                                                                                   |
 | `show_units`    | ja (Standard), `false`                         | Mit `gauges`: die Einheit neben jeder Skala (°C, ppm, pH), allein oder unter dem Symbol; die Tage der Messkarte                                                                                                                        |
+| `show_spectrum` | ja (Standard), `false`                         | Die Anteile von Rot, Grün und Blau am Licht neben dem Gerät, wenn die Integration sie hat                                                                                                                                              |
 | `water`         | automatisch (Standard), `marine`, `freshwater` | Wasser, für das die Standardbereiche gelten. Automatisch: das Wasser des ReefTank-Aquariums, in dem der Monitor platziert ist, sonst Riff für einen Seneye Reef; ein Home oder Pond in unbekanntem Wasser liest die Warnung von Seneye |
 | `ranges`        | `{messwert: [min, unten, oben, max]}`          | Eigene Bereiche für `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: akzeptabler Bereich, unten/oben: Referenzbereich)                                                                                                                |
 

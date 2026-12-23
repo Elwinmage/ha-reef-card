@@ -190,7 +190,7 @@
   "seneye": {
     "repo": "https://github.com/krisrice1990-alt/seneye",
     "branch": "main",
-    "commit": "06dc9712ce6c16ccebf88b8f433d7e65c64f1b73",
+    "commit": "14a9f452bce8f1e044bbfae5fceb1a2ccf138294",
     "keys": {
       "binary_sensor": {
         "disconnected": "Disconnected",
@@ -204,7 +204,13 @@
         "kelvin": "Kelvin",
         "last_reading": "Last reading",
         "light": "Light",
+        "light_blue": "Light blue",
+        "light_green": "Light green",
+        "light_red": "Light red",
         "lux": "Lux",
+        "lux_light_blue": "Lux light blue",
+        "lux_light_green": "Lux light green",
+        "lux_light_red": "Lux light red",
         "maintenance_ends": "Maintenance ends",
         "nh3": "Ammonia (NH3)",
         "nh4": "Ammonium (NH4)",

@@ -56,6 +56,8 @@ L'anello si svuota man mano che la cartuccia invecchia (anello pieno: 30 giorni)
 
 Le misure che non hanno posto sul frontale, quando il modello le ha (Reef): NH4 e O2 (con il punto del loro intervallo), PAR, lux, temperatura colore e luce, ognuna con la sua tendenza; e i giorni rimanenti della cartuccia. Lo stato del monitor appare come etichette accanto al nome (disconnesso, letture non aggiornate, fuori dall'acqua, cartuccia errata o scaduta, manutenzione).
 
+**Spettro luminoso**: le quote di rosso, verde e blu, intitolate PAR o Lux secondo il widget di seneye.me da cui provengono (un Home o un Pond ha solo Lux). Queste tre percentuali sono tutto ciò che Seneye fornisce: nessuna lunghezza d'onda è misurata. Non sono nella sua API ufficiale: l'integrazione le legge dal sito seneye.me, al massimo ogni 30 minuti (la sua opzione _Light spectrum_), e spariscono dalla scheda quando non c'è un valore recente.
+
 ## Opzioni
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ Le misure che non hanno posto sul frontale, quando il modello le ha (Reef): NH4 
 | `display_style` | `rings` (predefinito), `gauges`                  | `rings`: l'icona in un anello del suo colore. `gauges`: ogni quadrante è un indicatore dell'intervallo, con il valore al centro e un ago dove si trova                                                                      |
 | `show_icons`    | sì (predefinito), `false`                        | Con `gauges`: il simbolo stampato sul monitor accanto a ogni indicatore (termometro, NH3, pH, cartuccia)                                                                                                                    |
 | `show_units`    | sì (predefinito), `false`                        | Con `gauges`: l'unità accanto a ogni indicatore (°C, ppm, pH), da sola o sotto il simbolo; i giorni della cartuccia                                                                                                         |
+| `show_spectrum` | sì (predefinito), `false`                        | Le quote di rosso, verde e blu della luce accanto al monitor, quando l'integrazione le ha                                                                                                                                   |
 | `water`         | automatico (predefinito), `marine`, `freshwater` | Acqua per cui valgono gli intervalli predefiniti. Automatico: quella dell'acquario ReefTank in cui è posto il monitor, altrimenti marino per un Seneye Reef; un Home o Pond in un'acqua sconosciuta usa l'allarme di Seneye |
 | `ranges`        | `{misura: [min, basso, alto, max]}`              | I tuoi intervalli, per `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona accettabile, basso/alto: intervallo di riferimento)                                                                                           |
 

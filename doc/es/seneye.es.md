@@ -56,6 +56,8 @@ El anillo se vacía a medida que la tarjeta envejece (anillo completo: 30 días)
 
 Las medidas que no tienen sitio en el frontal, cuando el modelo las tiene (Reef): NH4 y O2 (con el punto de su rango), PAR, lux, temperatura de color y luz, cada una con su tendencia; y los días que le quedan a la tarjeta. El estado del monitor aparece en etiquetas junto a su nombre (desconectado, medidas antiguas, fuera del agua, tarjeta incorrecta o caducada, mantenimiento).
 
+**Espectro de luz**: las proporciones de rojo, verde y azul, tituladas PAR o Lux según el widget de seneye.me del que proceden (un Home o un Pond solo tiene Lux). Estos tres porcentajes son todo lo que da Seneye: no se mide ninguna longitud de onda. No están en su API oficial: la integración los lee en el sitio seneye.me, como máximo cada 30 minutos (su opción _Light spectrum_), y desaparecen de la tarjeta cuando no hay un valor reciente.
+
 ## Opciones
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ Las medidas que no tienen sitio en el frontal, cuando el modelo las tiene (Reef)
 | `display_style` | `rings` (por defecto), `gauges`                  | `rings`: el icono dentro de un anillo de su color. `gauges`: cada dial es un indicador del rango, con el valor en el centro y una aguja donde se encuentra                                                                  |
 | `show_icons`    | sí (por defecto), `false`                        | Con `gauges`: el símbolo impreso en el monitor junto a cada indicador (termómetro, NH3, pH, tarjeta)                                                                                                                        |
 | `show_units`    | sí (por defecto), `false`                        | Con `gauges`: la unidad junto a cada indicador (°C, ppm, pH), sola o bajo el símbolo; los días de la tarjeta                                                                                                                |
+| `show_spectrum` | sí (por defecto), `false`                        | Las proporciones de rojo, verde y azul de la luz junto al monitor, cuando la integración las tiene                                                                                                                          |
 | `water`         | automático (por defecto), `marine`, `freshwater` | Agua para la que se toman los rangos predeterminados. Automático: la del acuario ReefTank donde está colocado el monitor, si no arrecife para un Seneye Reef; un Home o Pond en un agua desconocida usa la alerta de Seneye |
 | `ranges`        | `{medida: [min, bajo, alto, max]}`               | Tus propios rangos, para `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona aceptable, bajo/alto: rango de referencia)                                                                                                  |
 

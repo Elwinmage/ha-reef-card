@@ -247,6 +247,72 @@ export default css`
     color: var(--sn-muted);
   }
 
+  /* Light spectrum: three bars, as Seneye reports them */
+  .sn-spectrum {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 3px 0 6px;
+    border-bottom: 1px solid var(--sn-line);
+  }
+
+  .sn-spectrum-title {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sn-spectrum ha-icon {
+    --mdc-icon-size: 18px;
+  }
+
+  .sn-spectrum .sn-name {
+    color: var(--sn-muted);
+  }
+
+  .sn-channel {
+    display: contents;
+    cursor: pointer;
+  }
+
+  .sn-channel .sn-name {
+    padding-left: 26px;
+    font-size: 0.9em;
+  }
+
+  .sn-channel .sn-value {
+    font-size: 0.9em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sn-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--sn-line);
+    overflow: hidden;
+  }
+
+  .sn-bar i {
+    display: block;
+    height: 100%;
+    background: var(--sn-channel);
+  }
+
+  .channel-red {
+    --sn-channel: #e53935;
+  }
+
+  .channel-green {
+    --sn-channel: #43a047;
+  }
+
+  .channel-blue {
+    --sn-channel: #1e88e5;
+  }
+
   .sn-dot {
     width: 8px;
     height: 8px;

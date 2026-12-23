@@ -29,6 +29,8 @@ import { device_entity_ids } from "./vson_feeder";
 // check-third-party: uses status, slide_days_left, slide_expires, last_reading
 // check-third-party: uses disconnected, out_of_water, wrong_slide, stale_readings
 // check-third-party: uses slide_expired, maintenance_active
+// check-third-party: uses light_red, light_green, light_blue
+// check-third-party: uses lux_light_red, lux_light_green, lux_light_blue
 // check-third-party: names-begin
 export const SENEYE_ENTITIES = {
   temperature: "Temperature",
@@ -50,6 +52,13 @@ export const SENEYE_ENTITIES = {
   stale_readings: "Stale readings",
   slide_expired: "Slide expired",
   maintenance_active: "Maintenance active",
+  // Found apart, by resolve_spectrum(): their name follows their source
+  light_red: "Light red",
+  light_green: "Light green",
+  light_blue: "Light blue",
+  lux_light_red: "Lux light red",
+  lux_light_green: "Lux light green",
+  lux_light_blue: "Lux light blue",
 } as const;
 // check-third-party: names-end
 
@@ -101,6 +110,86 @@ export function name_suffix(name: string): string {
   );
 }
 
+/** Channels of the light spectrum, in the order they are drawn. */
+export const SPECTRUM_CHANNELS = ["red", "green", "blue"] as const;
+export type SpectrumChannel = (typeof SPECTRUM_CHANNELS)[number];
+/** Source of a spectrum: a widget of seneye.me, or not told. */
+export type SpectrumSource = "par" | "lux" | "light";
+
+const SPECTRUM_ID = /_light_(red|green|blue)(?:_\d+)?$/;
+const SPECTRUM_NAME = /\blight (red|green|blue)$/i;
+
+/** Channel of the light spectrum an entity gives, null for any other. */
+function spectrum_channel(
+  hass: HassConfig,
+  entity_id: string,
+): SpectrumChannel | null {
+  if (!entity_id.startsWith("sensor.")) return null;
+  const name = String(
+    hass.states?.[entity_id]?.attributes?.friendly_name ?? "",
+  );
+  const match = SPECTRUM_ID.exec(entity_id) ?? SPECTRUM_NAME.exec(name);
+  return match ? (match[1].toLowerCase() as SpectrumChannel) : null;
+}
+
+export interface SeneyeSpectrum {
+  source: SpectrumSource;
+  /** Entity of each channel that has a value, with this value (%). */
+  channels: Partial<
+    Record<SpectrumChannel, { entity_id: string; value: number }>
+  >;
+  /** When Seneye measured it (ISO date), if told. */
+  measured_at?: string;
+}
+
+/**
+ * Entities of the light spectrum of a Seneye: "Light red", "PAR light red" or
+ * "Lux light red", the integration naming them after the widget of seneye.me
+ * their value comes from, and changing it with the source.
+ * @param hass: the hass object
+ * @param device_ids: the hass devices behind the card device
+ */
+export function spectrum_entities(
+  hass: HassConfig | undefined,
+  device_ids: string[],
+): string[] {
+  if (!hass) return [];
+  return device_entity_ids(hass, device_ids).filter((entity_id) =>
+    spectrum_channel(hass, entity_id),
+  );
+}
+
+/**
+ * The spectra a Seneye has now (PAR, Lux or both): the percentages of red,
+ * green and blue it reports, nothing more is measured. A channel without a
+ * current value is left out, and so is a spectrum without any.
+ * @param hass: the hass object
+ * @param entity_ids: the entities found by spectrum_entities()
+ */
+export function read_spectra(
+  hass: HassConfig | undefined,
+  entity_ids: string[],
+): SeneyeSpectrum[] {
+  const found: Partial<Record<SpectrumSource, SeneyeSpectrum>> = {};
+  for (const entity_id of entity_ids) {
+    const channel = spectrum_channel(hass as HassConfig, entity_id);
+    const value = number_state(hass, entity_id);
+    const attributes = hass?.states?.[entity_id]?.attributes ?? {};
+    if (!channel || value === null || attributes.stale === true) continue;
+    const widget = attributes.widget;
+    const source: SpectrumSource =
+      widget === "par" || widget === "lux" ? widget : "light";
+    const spectrum = (found[source] ??= { source, channels: {} });
+    spectrum.channels[channel] ??= { entity_id, value };
+    if (attributes.measured_at) {
+      spectrum.measured_at ??= String(attributes.measured_at);
+    }
+  }
+  return (["par", "lux", "light"] as const).flatMap(
+    (source) => found[source] ?? [],
+  );
+}
+
 /** Tokens a renamed reading may still carry in its friendly name. */
 const TOKENS: Partial<Record<SeneyeKey, RegExp>> = {
   nh3: /\bnh3\b/i,
@@ -123,7 +212,10 @@ export function resolve_seneye_entities(
 ): SeneyeEntities {
   const found: SeneyeEntities = {};
   if (!hass) return found;
-  const ids = device_entity_ids(hass, device_ids);
+  // "PAR light red" is not the PAR
+  const ids = device_entity_ids(hass, device_ids).filter(
+    (entity_id) => !spectrum_channel(hass, entity_id),
+  );
   const keys = Object.keys(SENEYE_ENTITIES) as SeneyeKey[];
   // Longest suffixes first: "_slide_expired" must not take "_expired" ones
   const by_suffix = keys

@@ -56,6 +56,8 @@ De ring loopt leeg naarmate de meetkaart ouder wordt (volle ring: 30 dagen): ora
 
 De metingen zonder plaats op de voorkant, als het model ze heeft (Reef): NH4 en O2 (met het bolletje van hun bereik), PAR, lux, kleurtemperatuur en licht, elk met zijn trend; en de resterende dagen van de meetkaart. De toestand van de monitor verschijnt als labels naast zijn naam (verbroken, verouderde metingen, buiten het water, verkeerde of verlopen meetkaart, onderhoud).
 
+**Lichtspectrum**: de aandelen rood, groen en blauw, met PAR of Lux als titel naargelang de widget van seneye.me waar ze vandaan komen (een Home of Pond heeft alleen Lux). Deze drie percentages zijn alles wat Seneye geeft: er wordt geen golflengte gemeten. Ze zitten niet in de officiële API: de integratie leest ze van de website seneye.me, hoogstens elke 30 minuten (optie _Light spectrum_), en ze verdwijnen van de kaart als er geen recente waarde is.
+
 ## Opties
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ De metingen zonder plaats op de voorkant, als het model ze heeft (Reef): NH4 en 
 | `display_style` | `rings` (standaard), `gauges`                   | `rings`: het pictogram in een ring van zijn kleur. `gauges`: elke wijzerplaat is een meter van het bereik, met de waarde in het midden en een naald waar ze staat                                                                 |
 | `show_icons`    | ja (standaard), `false`                         | Met `gauges`: het op de monitor gedrukte symbool naast elke meter (thermometer, NH3, pH, slide)                                                                                                                                   |
 | `show_units`    | ja (standaard), `false`                         | Met `gauges`: de eenheid naast elke meter (°C, ppm, pH), alleen of onder het symbool; de dagen van de slide                                                                                                                       |
+| `show_spectrum` | ja (standaard), `false`                         | De aandelen rood, groen en blauw van het licht naast de monitor, als de integratie ze heeft                                                                                                                                       |
 | `water`         | automatisch (standaard), `marine`, `freshwater` | Water waarvoor de standaardbereiken gelden. Automatisch: het water van het ReefTank-aquarium waarin de monitor is geplaatst, anders rif voor een Seneye Reef; een Home of Pond in onbekend water leest de waarschuwing van Seneye |
 | `ranges`        | `{meting: [min, laag, hoog, max]}`              | Je eigen bereiken, voor `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: aanvaardbare zone, laag/hoog: referentiebereik)                                                                                                         |
 

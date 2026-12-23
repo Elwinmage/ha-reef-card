@@ -21,7 +21,8 @@
  * pH. `ranges` in the device options overrides the bands.
  *
  * NH4, O2 and the light readings of a Reef, which have no place on the
- * face, are listed beside it.
+ * face, are listed beside it, with the red, green and blue shares of the
+ * light (`show_spectrum`) when the integration reads them from seneye.me.
  */
 
 import { html, svg, TemplateResult } from "lit";
@@ -57,16 +58,20 @@ import {
   SENEYE_PARAMETERS,
   SIDE_READINGS,
   SLIDE_LIFE_DAYS,
+  SPECTRUM_CHANNELS,
   gauge_position,
   level_of,
   number_state,
+  read_spectra,
   resolve_seneye_entities,
   slide_level,
+  spectrum_entities,
   trend_of,
   zones_of,
   type Level,
   type SeneyeEntities,
   type SeneyeKey,
+  type SeneyeSpectrum,
 } from "../../utils/seneye";
 
 /** Icon of a reading, or its symbol when it has none. */
@@ -102,6 +107,7 @@ export class Seneye extends RSDevice {
   static override styles = [style_common, style_animations, style_seneye];
 
   private _entities: SeneyeEntities | null = null;
+  private _spectrum_ids: string[] = [];
   private _entities_registry: unknown = null;
   private _entities_devices = "";
   private _watched: unknown[] = [];
@@ -136,6 +142,7 @@ export class Seneye extends RSDevice {
       this._entities_devices !== devices
     ) {
       this._entities = resolve_seneye_entities(this._hass, this._device_ids());
+      this._spectrum_ids = spectrum_entities(this._hass, this._device_ids());
       this._entities_registry = registry;
       this._entities_devices = devices;
     }
@@ -176,9 +183,10 @@ export class Seneye extends RSDevice {
         if (changed) this.requestUpdate();
       });
     }
-    const watched = Object.values(this._get_entities()).map(
-      (entity_id) => obj.states?.[entity_id as string],
-    );
+    const watched = [
+      ...Object.values(this._get_entities()),
+      ...this._spectrum_ids,
+    ].map((entity_id) => obj.states?.[entity_id as string]);
     const same =
       watched.length === this._watched.length &&
       watched.every((state, pos) => state === this._watched[pos]);
@@ -196,8 +204,10 @@ export class Seneye extends RSDevice {
       : "rings";
   }
 
-  /** Whether the gauges show an option on their side (on by default). */
-  private _shows(option: "show_icons" | "show_units"): boolean {
+  /** Whether an option is on (it is by default). */
+  private _shows(
+    option: "show_icons" | "show_units" | "show_spectrum",
+  ): boolean {
     return (this.config as any)?.[option] !== false;
   }
 
@@ -231,7 +241,10 @@ export class Seneye extends RSDevice {
   }
 
   private _more_info(key: SeneyeKey): void {
-    const entity_id = this._get_entities()[key];
+    this._open(this._get_entities()[key]);
+  }
+
+  private _open(entity_id: string | undefined): void {
     if (!entity_id) return;
     this.dispatchEvent(
       new CustomEvent("hass-more-info", {
@@ -533,6 +546,40 @@ export class Seneye extends RSDevice {
     </div>`;
   }
 
+  /** Red, green and blue shares of the light, as Seneye reports them. */
+  private _spectrum(spectrum: SeneyeSpectrum): TemplateResult {
+    const { source, channels, measured_at } = spectrum;
+    const top = Math.max(
+      100,
+      ...Object.values(channels).map((channel) => channel.value),
+    );
+    const at = measured_at ? new Date(measured_at) : null;
+    return html`<div
+      class="sn-spectrum spectrum-${source}"
+      title="${at && !Number.isNaN(at.getTime()) ? at.toLocaleString() : ""}"
+    >
+      <div class="sn-spectrum-title">
+        <ha-icon icon="mdi:chart-bar"></ha-icon>
+        <span class="sn-name">${i18n._("seneye_spectrum_" + source)}</span>
+      </div>
+      ${SPECTRUM_CHANNELS.map((name) => {
+        const channel = channels[name];
+        return html`<div
+          class="sn-channel channel-${name}"
+          @click="${() => this._open(channel?.entity_id)}"
+        >
+          <span class="sn-name">${i18n._("seneye_" + name)}</span>
+          <span class="sn-bar"
+            ><i style="width:${((channel?.value ?? 0) * 100) / top}%"></i
+          ></span>
+          <span class="sn-value"
+            >${channel ? `${channel.value.toFixed(1)} %` : "—"}</span
+          >
+        </div>`;
+      })}
+    </div>`;
+  }
+
   private _chips(): TemplateResult[] {
     const chips: TemplateResult[] = [];
     const chip = (text: string, level: Level, key: SeneyeKey) =>
@@ -588,6 +635,13 @@ export class Seneye extends RSDevice {
           <span>${this.device?.name ?? ""}</span>${this._chips()}
         </div>
         ${SIDE_READINGS.map((key) => this._row(key))}
+        ${
+          this._shows("show_spectrum")
+            ? read_spectra(this._hass, this._spectrum_ids).map((spectrum) =>
+                this._spectrum(spectrum),
+              )
+            : ""
+        }
         <div
           class="sn-row row-slide"
           @click="${() => this._more_info("slide_days_left")}"
@@ -631,26 +685,35 @@ export class Seneye extends RSDevice {
       ${
         current === "gauges"
           ? html`<div class="sn-option">
-              ${(["show_icons", "show_units"] as const).map(
-                (option) =>
-                  html`<label class="sn-check"
-                    ><input
-                      type="checkbox"
-                      id="${option}"
-                      .checked="${this._shows(option)}"
-                      @change="${(e: Event) =>
-                        this.set_config_value(
-                          option,
-                          (e.target as HTMLInputElement).checked,
-                        )}"
-                    />${i18n._("seneye_" + option)}</label
-                  >`,
-              )}
+              ${this._check("show_icons")}${this._check("show_units")}
             </div>`
+          : ""
+      }
+      ${
+        spectrum_entities(this._hass, this._device_ids()).length
+          ? html`<div class="sn-option">${this._check("show_spectrum")}</div>`
           : ""
       }
       ${this._bands_editor()}
     </form>`;
+  }
+
+  /** Check box of an option that is on by default. */
+  private _check(
+    option: "show_icons" | "show_units" | "show_spectrum",
+  ): TemplateResult {
+    return html`<label class="sn-check"
+      ><input
+        type="checkbox"
+        id="${option}"
+        .checked="${this._shows(option)}"
+        @change="${(e: Event) =>
+          this.set_config_value(
+            option,
+            (e.target as HTMLInputElement).checked,
+          )}"
+      />${i18n._("seneye_" + option)}</label
+    >`;
   }
 
   /** The water of the monitor and the bounds of each of its readings. */

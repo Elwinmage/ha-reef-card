@@ -56,6 +56,8 @@ The ring empties as the slide gets older (a full ring is 30 days): orange in its
 
 The readings that have no place on the face, when the model has them (Reef): NH4 and O2 (with the dot of their band), PAR, lux, colour temperature and light, each with its trend; and the slide days left. The state of the monitor shows as chips next to its name (disconnected, stale readings, out of the water, wrong or expired slide, maintenance).
 
+**Light spectrum**: the shares of red, green and blue, titled PAR or Lux after the widget of seneye.me they come from (a Home or Pond has Lux only). These three percentages are all Seneye gives: no wavelength is measured. They are not in its official API: the integration reads them from the seneye.me website, at most every 30 minutes (its _Light spectrum_ option), and they disappear from the card when it has no recent value.
+
 ## Options
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ The readings that have no place on the face, when the model has them (Reef): NH4
 | `display_style` | `rings` (default), `gauges`                 | `rings`: the icon in a ring of its colour. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands                                                            |
 | `show_icons`    | yes (default), `false`                      | With `gauges`: the mark printed on the monitor beside each gauge (thermometer, NH3, pH, slide)                                                                                                          |
 | `show_units`    | yes (default), `false`                      | With `gauges`: the unit beside each gauge (°C, ppm, pH), alone or under the mark; the days of the slide                                                                                                 |
+| `show_spectrum` | yes (default), `false`                      | The red, green and blue shares of the light beside the monitor, when the integration has them                                                                                                           |
 | `water`         | automatic (default), `marine`, `freshwater` | Water the default bands are taken for. Automatic: the water of the ReefTank aquarium the monitor is placed in, else reef for a Seneye Reef; a Home or Pond in an unknown water reads Seneye's own alert |
 | `ranges`        | `{reading: [min, low, high, max]}`          | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: acceptable range, low/high: reference band)                                                                                       |
 

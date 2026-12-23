@@ -56,6 +56,8 @@ L'anneau se vide à mesure que la cartouche vieillit (anneau plein : 30 jours) :
 
 Les mesures qui n'ont pas de place sur la face, quand le modèle les a (Reef) : NH4 et O2 (avec la pastille de leur plage), PAR, lux, température de couleur et lumière, chacune avec sa tendance ; et les jours restants de la cartouche. L'état du moniteur s'affiche en pastilles à côté de son nom (déconnecté, mesures périmées, hors de l'eau, cartouche mauvaise ou expirée, maintenance).
 
+**Spectre lumineux** : les parts de rouge, vert et bleu, intitulées PAR ou Lux selon le widget de seneye.me dont elles viennent (un Home ou un Pond n'a que le Lux). Ces trois pourcentages sont tout ce que donne Seneye : aucune longueur d'onde n'est mesurée. Ils ne sont pas dans son API officielle : l'intégration les lit sur le site seneye.me, au plus toutes les 30 minutes (son option _Light spectrum_), et ils disparaissent de la carte quand elle n'a pas de valeur récente.
+
 ## Options
 
 <!-- capture: seneye-gauges -->
@@ -66,6 +68,7 @@ Les mesures qui n'ont pas de place sur la face, quand le modèle les a (Reef) : 
 | `display_style` | `rings` (par défaut), `gauges`                   | `rings` : l'icône dans un anneau de sa couleur. `gauges` : chaque cadran est une jauge de la plage, la valeur au centre et une aiguille où elle se trouve                                                                     |
 | `show_icons`    | oui (par défaut), `false`                        | Avec `gauges` : le symbole imprimé sur l'appareil à côté de chaque jauge (thermomètre, NH3, pH, cartouche)                                                                                                                    |
 | `show_units`    | oui (par défaut), `false`                        | Avec `gauges` : l'unité à côté de chaque jauge (°C, ppm, pH), seule ou sous le symbole ; les jours de la cartouche                                                                                                            |
+| `show_spectrum` | oui (par défaut), `false`                        | Les parts de rouge, vert et bleu de la lumière à côté de l'appareil, quand l'intégration les a                                                                                                                                |
 | `water`         | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les plages par défaut sont prises. Automatique : l'eau de l'aquarium ReefTank où le moniteur est placé, sinon récifal pour un Seneye Reef ; un Home ou un Pond dans une eau inconnue lit l'alerte de Seneye |
 | `ranges`        | `{mesure: [min, bas, haut, max]}`                | Vos propres plages, pour `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max : zone acceptable, bas/haut : plage de référence)                                                                                                   |
 

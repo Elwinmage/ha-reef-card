@@ -73,6 +73,9 @@
 - What each gauge measures is written beside it: its mark (thermometer, NH3,
   pH, slide), its unit, or both (`show_icons`, `show_units`, two check boxes in
   the editor). The slide icon is now `mdi:sim-outline`.
+- Light spectrum of a Seneye: the shares of red, green and blue as three bars
+  beside the monitor (`show_spectrum`), titled PAR or Lux after their source,
+  when the integration reads them from seneye.me.
 
 ### Chihiros dosing pumps (#135)
 
