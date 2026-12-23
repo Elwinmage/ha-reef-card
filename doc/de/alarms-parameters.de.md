@@ -66,12 +66,13 @@ parameters:
 
 Diese Optionen gelten für die ganze Karte und stehen alle im visuellen Editor:
 
-| Option          | Werte                                         | Wirkung                                                                                                                       |
-| --------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `bar` (Vorgabe), `gauge`                      | Ein Balken mit Markierung oder ein Zifferblatt mit Zeiger                                                                     |
-| `water`         | automatisch (Vorgabe), `marine`, `freshwater` | Wasser, für das die Standardgrenzen gelten. Automatisch: das Wasser des verfolgten Aquariums, ohne Aquarium Riff              |
-| `stats`         | `true` (Vorgabe), `false`                     | Minimum, Mittelwert und Maximum über das Zeitfenster, die Extremwerte mit Datum                                               |
-| `colors`        | fünf Farben                                   | Farben der Zonen: Gefahr unten, akzeptabel unten, gewünscht, akzeptabel oben, Gefahr oben. `null` behält die Farbe des Themes |
+| Option          | Werte                                         | Wirkung                                                                                                                           |
+| --------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `bar` (Vorgabe), `gauge`                      | Ein Balken mit Markierung oder ein Zifferblatt mit Zeiger                                                                         |
+| `columns`       | automatisch (Standard), `1` bis `6`           | Kacheln nebeneinander; weniger, wo die Karte zu schmal ist (mindestens 170 px je Kachel). Automatisch: zwei, eine auf dem Telefon |
+| `water`         | automatisch (Vorgabe), `marine`, `freshwater` | Wasser, für das die Standardgrenzen gelten. Automatisch: das Wasser des verfolgten Aquariums, ohne Aquarium Riff                  |
+| `stats`         | `true` (Vorgabe), `false`                     | Minimum, Mittelwert und Maximum über das Zeitfenster, die Extremwerte mit Datum                                                   |
+| `colors`        | fünf Farben                                   | Farben der Zonen: Gefahr unten, akzeptabel unten, gewünscht, akzeptabel oben, Gefahr oben. `null` behält die Farbe des Themes     |
 
 Ein Wert kann eigene `ranges` und `colors` haben: Im Editor steht jede Farbe zwischen den Grenzen ihrer Zone, und ↺ stellt die Vorgaben wieder her.
 

@@ -69,6 +69,7 @@ Deze opties gelden voor de hele kaart en staan allemaal in de visuele editor:
 | Optie           | Waarden                                         | Effect                                                                                                                               |
 | --------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `display_style` | `bar` (standaard), `gauge`                      | Een balk met een markering, of een wijzerplaat met een naald                                                                         |
+| `columns`       | automatisch (standaard), `1` tot `6`            | Tegels naast elkaar; minder waar de kaart te smal is (minstens 170 px per tegel). Automatisch: twee, één op een telefoon             |
 | `water`         | automatisch (standaard), `marine`, `freshwater` | Water waarvoor de standaardgrenzen gelden. Automatisch: het water van het gevolgde aquarium, zonder aquarium rif                     |
 | `stats`         | `true` (standaard), `false`                     | Minimum, gemiddelde en maximum over het venster, de uitersten met hun datum                                                          |
 | `colors`        | vijf kleuren                                    | Kleuren van de zones: gevaar laag, aanvaardbaar laag, gewenst, aanvaardbaar hoog, gevaar hoog. `null` behoudt de kleur van het thema |

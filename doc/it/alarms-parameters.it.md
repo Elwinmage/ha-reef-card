@@ -69,6 +69,7 @@ Queste opzioni valgono per tutta la scheda e sono tutte nell'editor visuale:
 | Opzione         | Valori                                           | Effetto                                                                                                                               |
 | --------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `display_style` | `bar` (predefinito), `gauge`                     | Una barra con un cursore, o un quadrante con una lancetta                                                                             |
+| `columns`       | automatico (predefinito), da `1` a `6`           | Riquadri affiancati; meno dove la scheda è troppo stretta (almeno 170 px per riquadro). Automatico: due, uno sul telefono             |
 | `water`         | automatico (predefinito), `marine`, `freshwater` | Acqua per cui valgono i limiti predefiniti. Automatico: l'acqua dell'acquario seguito; senza acquario, barriera                       |
 | `stats`         | `true` (predefinito), `false`                    | Minimo, media e massimo sulla finestra, gli estremi con la loro data                                                                  |
 | `colors`        | cinque colori                                    | Colori delle zone: pericolo basso, accettabile basso, desiderato, accettabile alto, pericolo alto. `null` mantiene il colore del tema |

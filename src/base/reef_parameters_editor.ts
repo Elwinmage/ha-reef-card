@@ -12,7 +12,7 @@
  * handle, as in the entities card editor) when the frontend has loaded it,
  * with up and down buttons otherwise.
  *
- * The look (bar or gauge), the water the usual bounds are taken for, the
+ * The look (bar or gauge), the number of columns, the water the usual bounds are taken for, the
  * minimum / average / maximum and the colours of the zones are set for the
  * whole card; the bounds and the colours of one chemistry on its own row,
  * where each colour stands between the bounds of its zone.
@@ -34,6 +34,8 @@ import i18n from "../translations/myi18n.js";
 import {
   CHEMISTRIES,
   DISPLAY_STYLES,
+  MAX_COLUMNS,
+  config_columns,
   config_water,
   load_catalog,
   type DisplayStyle,
@@ -399,7 +401,7 @@ export class ReefParametersCardEditor extends LitElement {
 
   /** Set an option of the whole card; its default value is not written. */
   private _set_option(
-    key: "display_style" | "water" | "stats" | "colors",
+    key: "display_style" | "columns" | "water" | "stats" | "colors",
     value: unknown,
   ): void {
     const config: ParametersConfig = { ...this._config };
@@ -545,6 +547,7 @@ export class ReefParametersCardEditor extends LitElement {
   /** The look, the water, the statistics and the colours of the card. */
   private _options() {
     const style = this._config.display_style ?? "bar";
+    const columns = config_columns(this._config);
     const water = this._config.water ?? "";
     const styles: Record<DisplayStyle, string> = {
       bar: i18n._("parameters_editor_style_bar"),
@@ -572,6 +575,25 @@ export class ReefParametersCardEditor extends LitElement {
               html`<option value=${s} ?selected=${s === style}>
                 ${styles[s]}
               </option>`,
+          )}
+        </select>
+      </label>
+      <label class="field">
+        <span>${i18n._("parameters_editor_columns")}</span>
+        <select
+          id="columns"
+          @change=${(e: Event) =>
+            this._set_option(
+              "columns",
+              Number((e.target as HTMLSelectElement).value) || undefined,
+            )}
+        >
+          <option value="" ?selected=${columns === null}>
+            ${i18n._("water_auto")}
+          </option>
+          ${Array.from({ length: MAX_COLUMNS }, (_, i) => i + 1).map(
+            (n) =>
+              html`<option value=${n} ?selected=${n === columns}>${n}</option>`,
           )}
         </select>
       </label>

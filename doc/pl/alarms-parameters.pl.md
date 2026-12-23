@@ -69,6 +69,7 @@ Te opcje dotyczą całej karty i wszystkie są dostępne w edytorze wizualnym:
 | Opcja           | Wartości                                          | Działanie                                                                                                                                 |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `display_style` | `bar` (domyślnie), `gauge`                        | Pasek ze znacznikiem lub tarcza ze wskazówką                                                                                              |
+| `columns`       | automatycznie (domyślnie), od `1` do `6`          | Kafelki obok siebie; mniej, gdy karta jest za wąska (co najmniej 170 px na kafelek). Automatycznie: dwa, jeden na telefonie               |
 | `water`         | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są granice domyślne. Automatycznie: woda śledzonego akwarium, bez akwarium rafa                              |
 | `stats`         | `true` (domyślnie), `false`                       | Minimum, średnia i maksimum w oknie, wartości skrajne z datą                                                                              |
 | `colors`        | pięć kolorów                                      | Kolory stref: niebezpieczna niska, dopuszczalna niska, pożądana, dopuszczalna wysoka, niebezpieczna wysoka. `null` zachowuje kolor motywu |

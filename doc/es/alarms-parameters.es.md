@@ -66,12 +66,13 @@ parameters:
 
 Estas opciones se aplican a toda la tarjeta y están todas en el editor visual:
 
-| Opción          | Valores                                             | Efecto                                                                                                                       |
-| --------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `bar` (predeterminado), `gauge`                     | Una barra con un marcador, o una esfera con una aguja                                                                        |
-| `water`         | automático (predeterminado), `marine`, `freshwater` | Agua para la que se toman los límites predeterminados. Automático: el agua del acuario seguido; sin acuario, arrecife        |
-| `stats`         | `true` (predeterminado), `false`                    | Mínimo, media y máximo en la ventana, con la fecha de los extremos                                                           |
-| `colors`        | cinco colores                                       | Colores de las zonas: peligro bajo, aceptable bajo, deseado, aceptable alto, peligro alto. `null` conserva el color del tema |
+| Opción          | Valores                                             | Efecto                                                                                                                                |
+| --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `bar` (predeterminado), `gauge`                     | Una barra con un marcador, o una esfera con una aguja                                                                                 |
+| `columns`       | automático (por defecto), de `1` a `6`              | Mosaicos por fila; menos donde la tarjeta es demasiado estrecha (170 px por mosaico como mínimo). Automático: dos, uno en el teléfono |
+| `water`         | automático (predeterminado), `marine`, `freshwater` | Agua para la que se toman los límites predeterminados. Automático: el agua del acuario seguido; sin acuario, arrecife                 |
+| `stats`         | `true` (predeterminado), `false`                    | Mínimo, media y máximo en la ventana, con la fecha de los extremos                                                                    |
+| `colors`        | cinco colores                                       | Colores de las zonas: peligro bajo, aceptable bajo, deseado, aceptable alto, peligro alto. `null` conserva el color del tema          |
 
 Un parámetro puede tener sus propios `ranges` y `colors`: en el editor, cada color aparece entre los límites de su zona, y ↺ vuelve a los valores predeterminados.
 

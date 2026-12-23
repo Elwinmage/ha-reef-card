@@ -41,6 +41,8 @@
 - Freshwater bounds (`water: freshwater`), taken by themselves when the
   ReefTank aquarium followed is a freshwater one.
 - On the bar, the zone the value is in is bright and the others dimmed (#141).
+- Number of columns (`columns`, 1 to 6, in the editor) for a wide card; fewer
+  are drawn where the card is too narrow (#142).
 
 ### Seneye monitors (#136)
 

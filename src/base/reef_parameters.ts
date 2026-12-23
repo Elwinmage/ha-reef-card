@@ -11,6 +11,7 @@
  *   aquarium: 01HX…             # optional, the id the editor writes for you
  *   order: [ph, kh]             # optional, order of the chemistries shown
  *   title: Water tests          # optional
+ *   columns: 4                  # tiles side by side, if they fit (default 2)
  *   days: 90                    # window of the charts (default 90)
  *   parameters:                 # default: every chemistry an integration backs
  *     - chemistry: kh           # kh ca mg k sr no2 no3 po4 i fe salinity temperature ph orp
@@ -220,6 +221,11 @@ export interface ParametersConfig {
   order?: string[];
   title?: string;
   days?: number;
+  /**
+   * Tiles side by side (1 to MAX_COLUMNS); fewer where the card is too narrow
+   * for them. Without it: two, one on a phone.
+   */
+  columns?: number;
   /** How a value is shown: `bar` (default) or `gauge`. */
   display_style?: DisplayStyle;
   /** Water the usual bounds are taken for; the aquarium's by default. */
@@ -229,6 +235,15 @@ export interface ParametersConfig {
   /** Colours of the five zones of every parameter. */
   colors?: Array<string | null>;
   parameters?: Array<FollowedParameter | ParameterOverride | LegacyParameter>;
+}
+
+/** Most tiles side by side. */
+export const MAX_COLUMNS = 6;
+
+/** The columns set, within bounds; null when automatic. */
+export function config_columns(config: ParametersConfig): number | null {
+  const n = Math.round(Number(config.columns ?? NaN));
+  return n >= 1 ? Math.min(n, MAX_COLUMNS) : null;
 }
 
 /** The entity-keyed shape earlier versions configured; still accepted. */
@@ -634,6 +649,20 @@ export class ReefParametersCard extends LitElement {
         grid-template-columns: 1fr;
       }
     }
+    /* As many columns as asked, fewer when a tile would be under 170px. The
+       half pixel keeps a rounding from dropping the last column. */
+    .grid.columns {
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(
+          max(
+            min(170px, 100%),
+            (100% - (var(--rp-columns) - 1) * 10px) / var(--rp-columns) - 0.5px
+          ),
+          1fr
+        )
+      );
+    }
     .parameter {
       position: relative;
       border: 1px solid var(--rp-hair);
@@ -755,7 +784,10 @@ export class ReefParametersCard extends LitElement {
     .stats time {
       font-size: 9px;
       color: var(--secondary-text-color);
-      white-space: nowrap;
+    }
+    /* In a narrow tile the dates go on two lines, not over each other */
+    .stats div:last-child time {
+      text-align: right;
     }
     .marker {
       position: absolute;
@@ -905,7 +937,8 @@ export class ReefParametersCard extends LitElement {
   }
 
   getCardSize(): number {
-    return 1 + 2 * Math.ceil(this.parameters().length / 2);
+    const columns = config_columns(this._config) ?? 2;
+    return 1 + 2 * Math.ceil(this.parameters().length / columns);
   }
 
   static getStubConfig(hass: any): ParametersConfig {
@@ -1334,11 +1367,15 @@ export class ReefParametersCard extends LitElement {
   override render() {
     const parameters = this.parameters();
     const water = config_water(this._hass, this._config);
+    const columns = config_columns(this._config);
     return html`<ha-card>
       <h1>${this._title()}</h1>
       ${
         parameters.length
-          ? html`<div class="grid">
+          ? html`<div
+              class="grid ${columns ? "columns" : ""}"
+              style=${columns ? `--rp-columns:${columns}` : ""}
+            >
               ${parameters.map((p) => this._render_parameter(p, water))}
             </div>`
           : html`<div class="empty">${i18n._("parameters_none")}</div>`

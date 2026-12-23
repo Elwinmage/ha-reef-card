@@ -880,6 +880,7 @@
   "parameter_lux": "Lux",
   "parameter_kelvin": "Temperatura de cor",
   "parameters_editor_style": "Visualização",
+  "parameters_editor_columns": "Colunas",
   "parameters_editor_style_bar": "Barra",
   "parameters_editor_style_gauge": "Medidor",
   "parameters_editor_stats": "Mín, média, máx",

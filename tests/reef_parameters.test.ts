@@ -450,6 +450,27 @@ async function makeCard(config: any, hass: any = makeHass()) {
 }
 
 describe("reef-parameters-card", () => {
+  it("lays out as many columns as asked (issue #142)", async () => {
+    const grid = async (config: any) => {
+      const card = await makeCard(config);
+      const el = card.shadowRoot!.querySelector(".grid") as HTMLElement;
+      const out = [
+        el.classList.contains("columns"),
+        el.style.getPropertyValue("--rp-columns"),
+        card.getCardSize(),
+      ];
+      card.remove();
+      return out;
+    };
+    // Automatic, or not a number of columns: the two usual ones
+    expect(await grid({})).toEqual([false, "", 3]);
+    expect(await grid({ columns: "x" })).toEqual([false, "", 3]);
+    expect(await grid({ columns: 0 })).toEqual([false, "", 3]);
+    expect(await grid({ columns: 1 })).toEqual([true, "1", 5]);
+    expect(await grid({ columns: 4 })).toEqual([true, "4", 3]);
+    expect(await grid({ columns: 40 })).toEqual([true, "6", 3]);
+  });
+
   it("draws the backed chemistries by default", async () => {
     const card = await makeCard({});
     const params = card.shadowRoot!.querySelectorAll(".parameter");
