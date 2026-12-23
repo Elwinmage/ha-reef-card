@@ -66,13 +66,13 @@ parameters:
 
 Estas opções aplicam-se a todo o cartão e estão todas no editor visual:
 
-| Opção           | Valores                                           | Efeito                                                                                                                           |
-| --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `bar` (predefinição), `gauge`                     | Uma barra com um marcador, ou um mostrador com um ponteiro                                                                       |
-| `columns`       | automático (predefinição), de `1` a `6`           | Mosaicos lado a lado; menos onde o cartão é demasiado estreito (170 px por mosaico no mínimo). Automático: dois, um no telemóvel |
-| `water`         | automático (predefinição), `marine`, `freshwater` | Água para a qual são tomados os limites predefinidos. Automático: a água do aquário seguido; sem aquário, recife                 |
-| `stats`         | `true` (predefinição), `false`                    | Mínimo, média e máximo na janela, os extremos com a sua data                                                                     |
-| `colors`        | cinco cores                                       | Cores das zonas: perigo baixo, aceitável baixo, desejado, aceitável alto, perigo alto. `null` mantém a cor do tema               |
+| Opção           | Valores                                           | Efeito                                                                                                                     |
+| --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `display_style` | `bar` (predefinição), `gauge`                     | Uma barra com um marcador, ou um mostrador com um ponteiro                                                                 |
+| `columns`       | automático (predefinição), de `1` a `6`           | Mosaicos lado a lado, simplificados quando são estreitos; no telemóvel, os que couberem. Automático: dois, um no telemóvel |
+| `water`         | automático (predefinição), `marine`, `freshwater` | Água para a qual são tomados os limites predefinidos. Automático: a água do aquário seguido; sem aquário, recife           |
+| `stats`         | `true` (predefinição), `false`                    | Mínimo, média e máximo na janela, os extremos com a sua data                                                               |
+| `colors`        | cinco cores                                       | Cores das zonas: perigo baixo, aceitável baixo, desejado, aceitável alto, perigo alto. `null` mantém a cor do tema         |
 
 Um parâmetro pode ter os seus próprios `ranges` e `colors`: no editor, cada cor fica entre os limites da sua zona, e ↺ repõe os valores predefinidos.
 

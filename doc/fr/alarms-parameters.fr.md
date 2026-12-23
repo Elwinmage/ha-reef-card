@@ -66,13 +66,13 @@ parameters:
 
 Ces options valent pour toute la carte et sont toutes dans l'éditeur visuel :
 
-| Option          | Valeurs                                          | Effet                                                                                                                           |
-| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `bar` (par défaut), `gauge`                      | Une barre avec un curseur, ou un cadran avec une aiguille                                                                       |
-| `columns`       | automatique (défaut), `1` à `6`                  | Tuiles côte à côte ; moins là où la carte est trop étroite (170 px par tuile au minimum). Automatique : deux, une sur téléphone |
-| `water`         | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les bornes par défaut sont prises. Automatique : l'eau de l'aquarium suivi, récifal sans aquarium             |
-| `stats`         | `true` (par défaut), `false`                     | Minimum, moyenne et maximum sur la fenêtre, les extrêmes avec leur date                                                         |
-| `colors`        | cinq couleurs                                    | Couleurs des zones : danger bas, acceptable bas, souhaité, acceptable haut, danger haut. `null` garde la couleur du thème       |
+| Option          | Valeurs                                          | Effet                                                                                                                                |
+| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `display_style` | `bar` (par défaut), `gauge`                      | Une barre avec un curseur, ou un cadran avec une aiguille                                                                            |
+| `columns`       | automatique (défaut), `1` à `6`                  | Tuiles côte à côte, allégées quand elles sont étroites ; sur téléphone, autant qu'il en tient. Automatique : deux, une sur téléphone |
+| `water`         | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les bornes par défaut sont prises. Automatique : l'eau de l'aquarium suivi, récifal sans aquarium                  |
+| `stats`         | `true` (par défaut), `false`                     | Minimum, moyenne et maximum sur la fenêtre, les extrêmes avec leur date                                                              |
+| `colors`        | cinq couleurs                                    | Couleurs des zones : danger bas, acceptable bas, souhaité, acceptable haut, danger haut. `null` garde la couleur du thème            |
 
 Un paramètre peut avoir ses propres `ranges` et `colors` : dans l'éditeur, chaque couleur est placée entre les bornes de sa zone, et ↺ revient aux valeurs par défaut.
 

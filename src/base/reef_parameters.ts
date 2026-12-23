@@ -11,7 +11,7 @@
  *   aquarium: 01HX…             # optional, the id the editor writes for you
  *   order: [ph, kh]             # optional, order of the chemistries shown
  *   title: Water tests          # optional
- *   columns: 4                  # tiles side by side, if they fit (default 2)
+ *   columns: 4                  # tiles side by side (default 2)
  *   days: 90                    # window of the charts (default 90)
  *   parameters:                 # default: every chemistry an integration backs
  *     - chemistry: kh           # kh ca mg k sr no2 no3 po4 i fe salinity temperature ph orp
@@ -222,8 +222,7 @@ export interface ParametersConfig {
   title?: string;
   days?: number;
   /**
-   * Tiles side by side (1 to MAX_COLUMNS); fewer where the card is too narrow
-   * for them. Without it: two, one on a phone.
+   * Tiles side by side (1 to MAX_COLUMNS); as many as fit on a phone. Without it: two, one on a phone.
    */
   columns?: number;
   /** How a value is shown: `bar` (default) or `gauge`. */
@@ -649,19 +648,29 @@ export class ReefParametersCard extends LitElement {
         grid-template-columns: 1fr;
       }
     }
-    /* As many columns as asked, fewer when a tile would be under 170px. The
-       half pixel keeps a rounding from dropping the last column. */
+    /* The columns asked for, whatever the width: the tiles get lighter when
+       they are narrow (container queries below). */
     .grid.columns {
-      grid-template-columns: repeat(
-        auto-fill,
-        minmax(
-          max(
-            min(170px, 100%),
-            (100% - (var(--rp-columns) - 1) * 10px) / var(--rp-columns) - 0.5px
-          ),
-          1fr
-        )
-      );
+      grid-template-columns: repeat(var(--rp-columns), minmax(0, 1fr));
+    }
+    /* On a phone, as many of them as fit. */
+    @media (max-width: 500px) {
+      .grid.columns {
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(
+            max(
+              min(150px, 100%),
+              (100% - (var(--rp-columns) - 1) * 10px) / var(--rp-columns) -
+                0.5px
+            ),
+            1fr
+          )
+        );
+      }
+    }
+    .grid.columns .parameter {
+      container-type: inline-size;
     }
     .parameter {
       position: relative;
@@ -874,6 +883,46 @@ export class ReefParametersCard extends LitElement {
       padding: 3px 9px;
       font-size: 12px;
       font-weight: 600;
+    }
+    /* Narrow tiles: no dates nor source, then no average nor target */
+    @container (max-width: 135px) {
+      .src,
+      .stats time {
+        display: none;
+      }
+      .value {
+        flex-wrap: wrap;
+      }
+      .value b {
+        font-size: 20px;
+      }
+      /* No room in the dial: the value goes under it */
+      .dial .value {
+        position: static;
+      }
+      .foot {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+    }
+    @container (max-width: 100px) {
+      .name {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+      .value b {
+        font-size: 17px;
+      }
+      .value .unit {
+        font-size: 10px;
+      }
+      .stats b {
+        font-size: 11px;
+      }
+      .stats div:nth-child(2),
+      .scale span:nth-child(2) {
+        display: none;
+      }
     }
     dialog {
       border: none;

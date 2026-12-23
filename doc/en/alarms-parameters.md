@@ -69,7 +69,7 @@ These options apply to the whole card and are all in the visual editor:
 | Option          | Values                                      | Effect                                                                                                                        |
 | --------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `display_style` | `bar` (default), `gauge`                    | A bar with a marker, or a dial with a needle                                                                                  |
-| `columns`       | automatic (default), `1` to `6`             | Tiles side by side; fewer where the card is too narrow (170 px a tile at least). Automatic: two, one on a phone               |
+| `columns`       | automatic (default), `1` to `6`             | Tiles side by side, lighter when they are narrow; on a phone, as many as fit. Automatic: two, one on a phone                  |
 | `water`         | automatic (default), `marine`, `freshwater` | Water the default bounds are taken for. Automatic: the water of the aquarium followed, reef without one                       |
 | `stats`         | `true` (default), `false`                   | Minimum, average and maximum over the window, the extremes with their date                                                    |
 | `colors`        | five colours                                | Colours of the zones: danger low, acceptable low, desired, acceptable high, danger high. `null` keeps the colour of the theme |
