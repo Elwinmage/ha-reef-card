@@ -40,6 +40,7 @@
   `kelvin`).
 - Freshwater bounds (`water: freshwater`), taken by themselves when the
   ReefTank aquarium followed is a freshwater one.
+- On the bar, the zone the value is in is bright and the others dimmed (#141).
 
 ### Seneye monitors (#136)
 
@@ -69,9 +70,18 @@
 - The default bands can be the freshwater ones (`water`, by default the water
   of the ReefTank aquarium the monitor is in), and the bounds of each reading
   are set in the editor.
+- What each gauge measures is written beside it: its mark (thermometer, NH3,
+  pH, slide), its unit, or both (`show_icons`, `show_units`, two check boxes in
+  the editor). The slide icon is now `mdi:sim-outline`.
 
 ### Chihiros dosing pumps (#135)
 
+- A head programmed in the Chihiros app was drawn off, with a daily dose it
+  does not have (the 1 mL default of the schedule editor). The pump cannot give
+  its program back: the head is now on, with what it doses, and, after a whole
+  day, the program ReefTank estimates from the doses counted, in the circle,
+  the queue and the schedule editor (needs the matching version of
+  ha-reeftank-component). The days left are no longer shown as "unknown".
 - New views for the Chihiros dosing pumps (2 and 4 heads), driven by either
   `chihiros` integration —
   [TheMicDiet's](https://github.com/TheMicDiet/chihiros-led-control) or

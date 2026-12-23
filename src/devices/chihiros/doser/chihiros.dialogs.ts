@@ -77,6 +77,11 @@ export const dialogs_chihiros = {
       // Assisted dosing: the mode, and its dialog
       ...regulation_content,
       entities([row("schedule_enabled")]),
+      // Set in the vendor's app: what is shown is an estimate, or nothing yet
+      {
+        ...text("chihiros_external_text"),
+        disabled_if: "!${entity.doser_schedule.attributes.external}",
+      },
       // The ReefDose schedule editor, through reeftank. Follows the head: a
       // dose applied from the assisted dosing shows at once
       { view: "extend", extend: EXT, re_render: true },

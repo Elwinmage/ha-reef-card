@@ -152,6 +152,17 @@ export class SensorTarget extends Sensor {
     );
   }
 
+  /** The entity holding the target has no value (yet). */
+  protected isTargetUnknown(): boolean {
+    const by_entity =
+      !(this.conf as any)?.target_attribute &&
+      typeof this.conf?.target !== "number";
+    return (
+      by_entity &&
+      ["unknown", "unavailable"].includes(this.stateObjTarget?.state ?? "")
+    );
+  }
+
   /** Target before any unit conversion. */
   protected getRawTargetValue(): number {
     const attrKey = (this.conf as any)?.target_attribute;
@@ -222,7 +233,10 @@ export class SensorTarget extends Sensor {
         id="${this.conf.name}"
         style="${style}${text_color ? `;color:${text_color}` : ""}"
       >
-        ${rounded_value}/${rounded_target}<span class="unit">${unit}</span>
+        ${rounded_value}${this.isTargetUnknown() ? "" : `/${rounded_target}`}<span
+          class="unit"
+          >${unit}</span
+        >
       </div>
     `;
   }

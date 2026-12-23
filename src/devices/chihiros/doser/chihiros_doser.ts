@@ -48,6 +48,9 @@ export const CHIHIROS_HEAD_ALIASES: Record<string, string[]> = {
   pump_container_remaining: ["container_volume"],
   pump_container_lasts: ["remaining_days"],
   doser_supplement: ["supplement", "supplements"],
+  // Filed after the entities of the pump: takes the place of its daily dose
+  // number, a draft until its schedule is saved
+  doser_daily_dose: ["daily_dose"],
 };
 
 // The keys of the map are those of TheMicDiet's integration (reeftank
@@ -144,15 +147,18 @@ export class ChihirosDoser extends AMEvoDoser {
   /**
    * The doses a head gives in a day, from its program as reeftank gives it
    * (`doser_schedule`): single, 24 hours and timer programs, on the days it
-   * doses; the pump splits a custom program itself, it is not listed.
+   * doses; the pump splits a custom program itself, it is not listed. For a
+   * program set in the vendor's app, the one reeftank observed.
    */
   head_slots(
     entities: Record<string, any>,
     weekday: number,
   ): { volume: number; time: number }[] {
-    const program =
-      this._hass?.states[entities["doser_schedule"]?.entity_id]?.attributes
-        ?.schedule;
+    const attributes =
+      this._hass?.states[entities["doser_schedule"]?.entity_id]?.attributes;
+    const program = attributes?.external
+      ? attributes.observed
+      : attributes?.schedule;
     if (!program?.type) return [];
     if (Array.isArray(program.days) && !program.days.includes(weekday)) {
       return [];
@@ -210,7 +216,12 @@ export class ChihirosDoser extends AMEvoDoser {
       const entities = this._heads[id]?.entities ?? {};
       const state = (name: string) =>
         entities[name] ? this._hass.states[entities[name].entity_id] : null;
-      if (state("schedule_enabled")?.state !== "on") continue;
+      if (
+        state("schedule_enabled")?.state !== "on" &&
+        !state("doser_schedule")?.attributes?.external
+      ) {
+        continue;
+      }
       const supplement = state("supplement")?.attributes?.supplement;
       // A head without supplement is drawn empty (add a supplement): its
       // doses leave the queue with its bottle, as on a ReefDose

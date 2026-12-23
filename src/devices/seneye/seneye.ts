@@ -12,7 +12,8 @@
  *
  * Two looks (device option `display_style`): `rings` (the icon in a ring of
  * its colour) and `gauges` (each dial a gauge of the reference range, the
- * value in the middle). The bands are those of the parameters catalog
+ * value in the middle, what it measures on its left: the mark printed on the
+ * monitor, `show_icons`, and the unit, `show_units`). The bands are those of the parameters catalog
  * (reeftank / redsea), the same as the parameters card, for the water the
  * monitor is in: the `water` device option, else the one of the reeftank
  * aquarium it is placed in, else marine for a Reef. A Home or Pond monitor
@@ -76,6 +77,7 @@ const SYMBOLS: Partial<Record<SeneyeKey, TemplateResult>> = {
   nh3: html`NH<sub>3</sub>`,
   ph: html`pH`,
 };
+const SLIDE_ICON = "mdi:sim-outline";
 const SIDE_ICONS: Record<string, string> = {
   nh4: "mdi:molecule",
   o2: "mdi:chart-bubble",
@@ -192,6 +194,11 @@ export class Seneye extends RSDevice {
     return (SENEYE_STYLES as readonly string[]).includes(value)
       ? (value as SeneyeStyle)
       : "rings";
+  }
+
+  /** Whether the gauges show an option on their side (on by default). */
+  private _shows(option: "show_icons" | "show_units"): boolean {
+    return (this.config as any)?.[option] !== false;
   }
 
   private _zones(key: SeneyeKey): number[] | null {
@@ -333,6 +340,23 @@ export class Seneye extends RSDevice {
     return value.toFixed(1);
   }
 
+  /** What a gauge measures, on its left: its mark, its unit, or both. */
+  private _mark(key: (typeof BODY_READINGS)[number]): TemplateResult | string {
+    // A pH has no unit to speak of: its symbol, once
+    const unit =
+      key === "ph" ? "pH" : this._state(key)?.attributes?.unit_of_measurement;
+    const icon = this._shows("show_icons")
+      ? FACE_ICONS[key]
+        ? html`<ha-icon icon="${FACE_ICONS[key]}"></ha-icon>`
+        : html`<b>${SYMBOLS[key]}</b>`
+      : "";
+    const text =
+      this._shows("show_units") && unit && !(key === "ph" && icon)
+        ? html`<span class="sn-unit">${unit}</span>`
+        : "";
+    return icon || text ? html`<div class="sn-mark">${icon}${text}</div>` : "";
+  }
+
   private _dial(key: (typeof BODY_READINGS)[number]): TemplateResult {
     const { value, level, trend, zones } = this.reading(key);
     const style = this.style_of();
@@ -344,7 +368,7 @@ export class Seneye extends RSDevice {
       inner = html`${this._gauge(value, zones, level)}
         <span class="sn-label ${value === null ? "lv-off" : ""}"
           >${text || SYMBOLS[key] || ""}</span
-        >`;
+        >${this._mark(key)}`;
     } else {
       const icon = FACE_ICONS[key];
       inner = html`${this._ring(level)}
@@ -398,13 +422,16 @@ export class Seneye extends RSDevice {
       style === "gauges"
         ? html`${this._ring(level)}
             <span class="sn-label lv-${level}"
-              >${days === null ? "—" : `${Math.max(0, days)}${i18n._("seneye_day_short")}`}</span
-            >`
+              >${days === null ? "—" : `${Math.max(0, days)}${this._shows("show_units") ? i18n._("seneye_day_short") : ""}`}</span
+            >${
+              this._shows("show_icons")
+                ? html`<div class="sn-mark sn-mark-right">
+                    <ha-icon icon="${SLIDE_ICON}"></ha-icon>
+                  </div>`
+                : ""
+            }`
         : html`${this._ring(level, days === null ? 1 : days / SLIDE_LIFE_DAYS)}
-            <ha-icon
-              class="lv-${level}"
-              icon="mdi:credit-card-refresh-outline"
-            ></ha-icon>`;
+            <ha-icon class="lv-${level}" icon="${SLIDE_ICON}"></ha-icon>`;
     return html`<div
       class="sn-dial ${style} dial-slide level-${level} ${level === "bad" ? "blink-slow" : ""}"
       style="left:${FACE.slide.x}%;top:${FACE.slide.y}%;width:${FACE.dial}%"
@@ -565,7 +592,7 @@ export class Seneye extends RSDevice {
           class="sn-row row-slide"
           @click="${() => this._more_info("slide_days_left")}"
         >
-          <ha-icon icon="mdi:credit-card-refresh-outline"></ha-icon>
+          <ha-icon icon="${SLIDE_ICON}"></ha-icon>
           <span class="sn-name">${i18n._("seneye_slide")}</span>
           <span class="sn-value"
             >${days === null ? "—" : i18n._("seneye_days", { days: Math.max(0, days) })}</span
@@ -601,6 +628,27 @@ export class Seneye extends RSDevice {
             </option>`,
         )}
       </select>
+      ${
+        current === "gauges"
+          ? html`<div class="sn-option">
+              ${(["show_icons", "show_units"] as const).map(
+                (option) =>
+                  html`<label class="sn-check"
+                    ><input
+                      type="checkbox"
+                      id="${option}"
+                      .checked="${this._shows(option)}"
+                      @change="${(e: Event) =>
+                        this.set_config_value(
+                          option,
+                          (e.target as HTMLInputElement).checked,
+                        )}"
+                    />${i18n._("seneye_" + option)}</label
+                  >`,
+              )}
+            </div>`
+          : ""
+      }
       ${this._bands_editor()}
     </form>`;
   }

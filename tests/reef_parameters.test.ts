@@ -460,6 +460,18 @@ describe("reef-parameters-card", () => {
     expect(card.getCardSize()).toBe(3);
     // A zone gauge is drawn with a marker, and a target label
     expect(params[1]!.querySelector(".gauge .marker")).toBeTruthy();
+    // The band of the value is bright, the others dimmed (issue #141)
+    const bands = [...params[1]!.querySelectorAll(".gauge i")] as HTMLElement[];
+    expect(bands.map((band) => band.className)).toEqual([
+      "",
+      "",
+      "active",
+      "",
+      "",
+    ]);
+    expect(
+      bands.map((band) => band.getAttribute("style")!.includes("color-mix")),
+    ).toEqual([true, true, false, true, true]);
     expect(params[1]!.querySelector(".scale")!.textContent).toContain("target");
     // A reeftank sensor keeps its results: the sparkline reads them, editable
     const chart: any = params[1]!.querySelector("history-chart");

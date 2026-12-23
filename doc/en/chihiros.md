@@ -38,6 +38,7 @@ The pump is recognised by its manufacturer and model (`Chihiros` / `Dosing Pump`
 ### 3. Head configuration
 
 - **Schedule**: the ReefDose editor — single, 24 hours, timer, custom, the days — with the types and the number of doses or periods the head's integration takes. _Save_ sends it to the pump through ReefTank (`reeftank.doser_schedule`), nothing reaches the pump before.
+- **Program set in the Chihiros app**: the pump cannot give it back, so the card does not know it. Until a whole day has been seen, the circle shows what is dosed without a target; then ReefTank estimates the program from the doses the pump counts (volume, times to about 5 minutes, only the days a dose was seen on; a manual dose from the app counts in it), for the circle, the queue and the editor. _Save_ replaces the program of the app: check the days and the volumes first, then stop editing it in the app.
 - **Assisted dosing**: as on a ReefDose (see [assisted dosing](reefdose.md)): ReefTank proposes a daily dose from your tests, recorded in the aquarium the pump is placed on (or the only aquarium), read with a test kit of the catalog or typed in. Applying it writes the daily dose (or rescales the timer doses) and saves the schedule. Tests are those of the aquarium: correcting or deleting one there is enough.
 
   From the water test to the pump: KH by titration, iodine with a colour card, then with [reef-colorimeter](https://github.com/Elwinmage/reef-colorimeter), which reads the vial in place of the eye and sends the value (example values):

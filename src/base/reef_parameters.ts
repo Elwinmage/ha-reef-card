@@ -1188,14 +1188,21 @@ export class ReefParametersCard extends LitElement {
     </div>`;
   }
 
-  /** The zone bar: proportional bands with a marker at the value. */
+  /** The zone bar: proportional bands with a marker at the value, the band
+      the value is in at full colour, the others dimmed. */
   private _gauge(value: number, ranges: number[], colors: string[]) {
     const [min, max] = gauge_scale(ranges, value);
+    const active = zone_index(value, ranges);
     return html`<div class="gauge">
         ${this._bands(ranges, colors, min, max).map(
-          ({ from, to, color }) =>
+          ({ from, to, color }, zone) =>
             html`<i
-              style="width:${to - from}%;background:color-mix(in srgb, ${color} 24%, transparent)"
+              class="${zone === active ? "active" : ""}"
+              style="width:${to - from}%;background:${
+                zone === active
+                  ? color
+                  : `color-mix(in srgb, ${color} 24%, transparent)`
+              }"
             ></i>`,
         )}
         ${

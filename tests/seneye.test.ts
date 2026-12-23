@@ -291,6 +291,54 @@ describe("Seneye view", () => {
     expect(root.querySelector(".dial-temperature .trend-1")).not.toBeNull();
   });
 
+  it("says what each gauge measures, by its mark, its unit or both", async () => {
+    const shown = async (options: Record<string, boolean>) => {
+      const el = await mount(make_hass(), {
+        conf: {
+          "Seneye Reef": {
+            devices: {
+              acct_100001: { display_style: "gauges", ...options },
+            },
+          },
+        },
+      });
+      const mark = (key: string) =>
+        el.shadowRoot.querySelector(`.dial-${key} .sn-mark`);
+      return {
+        texts: ["temperature", "nh3", "ph"].map((key) =>
+          mark(key)?.textContent.trim(),
+        ),
+        icon: mark("temperature")
+          ?.querySelector("ha-icon")
+          ?.getAttribute("icon"),
+        slide: mark("slide")?.querySelector("ha-icon")?.getAttribute("icon"),
+        days: el.shadowRoot
+          .querySelector(".dial-slide .sn-label")
+          .textContent.trim(),
+      };
+    };
+    expect(await shown({})).toEqual({
+      texts: ["°C", "NH3mg/L", "pH"],
+      icon: "mdi:thermometer",
+      slide: "mdi:sim-outline",
+      days: "21d",
+    });
+    expect(await shown({ show_units: false })).toMatchObject({
+      texts: ["", "NH3", "pH"],
+      icon: "mdi:thermometer",
+      days: "21",
+    });
+    expect(await shown({ show_icons: false })).toEqual({
+      texts: ["°C", "mg/L", "pH"],
+      icon: undefined,
+      slide: undefined,
+      days: "21d",
+    });
+    expect(
+      (await shown({ show_icons: false, show_units: false })).texts,
+    ).toEqual([undefined, undefined, undefined]);
+  });
+
   it("reads Seneye's status for the pH of a freshwater monitor", async () => {
     const el = await mount(
       make_hass({ model: "Seneye Home", ph: "7.1", ph_status: "1" }),
@@ -385,6 +433,19 @@ describe("Seneye view", () => {
     select.dispatchEvent(new Event("change"));
     expect(changed.conf["Seneye Reef"].devices.acct_100001.display_style).toBe(
       "gauges",
+    );
+    // What stands beside the gauges: only with them
+    expect(el.shadowRoot.querySelector("#show_icons")).toBeNull();
+    el.setConfig(changed);
+    el.requestUpdate();
+    await el.updateComplete;
+    const units = el.shadowRoot.querySelector("#show_units");
+    expect(units.checked).toBe(true);
+    expect(el.shadowRoot.querySelector("#show_icons").checked).toBe(true);
+    units.checked = false;
+    units.dispatchEvent(new Event("change"));
+    expect(changed.conf["Seneye Reef"].devices.acct_100001.show_units).toBe(
+      false,
     );
   });
 });

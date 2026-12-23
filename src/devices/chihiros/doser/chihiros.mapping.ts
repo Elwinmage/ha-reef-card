@@ -89,7 +89,9 @@ function head_elements(model: EvoModel) {
       type: "progress-bar",
       class: "pg-container",
       put_in: "supplement",
-      label: " ${entity.remaining_days.state} ${i18n._('days_left')}",
+      // Unknown until the integration has seen the head dose for a day
+      label:
+        "${isNaN(entity.remaining_days.state) ? '' : entity.remaining_days.state + ' ' + i18n._('days_left')}",
       disabled_if:
         "!${entity.save_initial_container_volume.state} || ${entity.save_initial_container_volume.state}==0",
       css: {

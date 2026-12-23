@@ -127,6 +127,45 @@ export default css`
     color: var(--sn-muted);
   }
 
+  /* What a gauge measures, beside it (the slide: on its right, the brand is
+     printed on its left) */
+  .sn-mark {
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translate(-1.5cqw, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1cqw;
+    font-size: 8cqw;
+    line-height: 1;
+    color: var(--sn-muted);
+  }
+
+  .sn-mark-right {
+    right: auto;
+    left: 100%;
+    transform: translate(3cqw, -50%);
+  }
+
+  .sn-mark b {
+    font-weight: 600;
+  }
+
+  .sn-mark sub {
+    font-size: 6cqw;
+    line-height: 0;
+  }
+
+  .sn-dial .sn-mark ha-icon {
+    --mdc-icon-size: 12cqw;
+  }
+
+  .sn-unit {
+    font-size: 7cqw;
+  }
+
   /* On the top of the body, above the power and cloud icons */
   .sn-alert {
     position: absolute;
@@ -218,6 +257,10 @@ export default css`
 
   .sn-editor select {
     margin-left: 8px;
+  }
+
+  .sn-check {
+    margin-right: 16px;
   }
 
   .sn-option {

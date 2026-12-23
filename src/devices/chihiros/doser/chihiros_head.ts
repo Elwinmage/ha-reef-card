@@ -8,6 +8,10 @@
  * in the ReefDose shape whatever the head's integration (`doser_schedule`
  * sensor: the program, the types the integration takes, how many intervals)
  * and sends it back with its `doser_schedule` service.
+ *
+ * The pump cannot give its program back: one set in the vendor's app is only
+ * known by the doses the pump counts. reeftank then says `external`, and
+ * after a whole day what the program looks like (`observed`).
  */
 import { AMEvoHead } from "../../aquamedic/evodoser/evo_head";
 import type { ScheduleEditor } from "../../redsea/rsdose/dose_head.dialog_func_ext";
@@ -21,14 +25,28 @@ export class ChihirosHead extends AMEvoHead {
     return (this.device as any)?.device?.elements?.[0]?.id;
   }
 
-  /** The editor of the head's program, fed and saved through reeftank. */
-  schedule_editor(): ScheduleEditor | null {
+  private _program(): Record<string, any> | null {
     const sensor = this.get_entity("doser_schedule");
     const state = sensor ? this._hass?.states?.[sensor.entity_id] : null;
-    if (!state) return null;
-    const attributes = state.attributes ?? {};
+    return state ? (state.attributes ?? {}) : null;
+  }
+
+  /** The head runs a program set in the vendor's app: its switch, off until
+   * a program is saved from Home Assistant, does not tell. */
+  override is_on(): boolean {
+    if (this.device_state && this._program()?.external) return true;
+    return super.is_on();
+  }
+
+  /** The editor of the head's program, fed and saved through reeftank. */
+  schedule_editor(): ScheduleEditor | null {
+    const attributes = this._program();
+    if (!attributes) return null;
     const caps = attributes.capabilities ?? {};
-    const schedule = attributes.schedule?.type ? attributes.schedule : null;
+    const program = attributes.external
+      ? attributes.observed
+      : attributes.schedule;
+    const schedule = program?.type ? program : null;
     const minutes = [...MINUTES];
     if (
       schedule?.min !== undefined &&

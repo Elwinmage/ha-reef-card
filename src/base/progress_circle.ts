@@ -110,6 +110,8 @@ export class ProgressCircle extends SensorTarget {
     let percent = 100;
     if (value < target) {
       percent = Math.floor((value * 100) / target);
+    } else if (this.isTargetUnknown()) {
+      percent = 0;
     } //if
 
     if (this.conf?.inverted) {

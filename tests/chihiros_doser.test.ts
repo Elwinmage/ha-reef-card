@@ -47,6 +47,8 @@ interface Opts {
   type?: string;
   days?: number[];
   liquid?: (string | null)[];
+  /** Head 1 programmed in the app: its doses "seen" over a day, or not yet. */
+  app?: "seen" | "new";
 }
 
 /** The program reeftank gives for a head, by type. */
@@ -177,6 +179,25 @@ function makeHass(opts: Opts = {}) {
     );
     add("reeftank", "select", "regulation_mode", "off", { channel: h }, h);
   }
+  if (opts.app) {
+    // Programmed in the vendor's app: no program saved from Home Assistant
+    states["switch.p_1_pump_schedule"].state = "off";
+    states["number.p_1_pump_daily_dose"].state = "1";
+    states["sensor.p_1_pump_container_lasts"].state = "unknown";
+    const sensor = states["sensor.p_1_doser_schedule"];
+    sensor.state = "external";
+    sensor.attributes.schedule = program("none");
+    sensor.attributes.external = true;
+    sensor.attributes.observed = opts.app === "seen" ? program("timer") : null;
+    add(
+      "reeftank",
+      "sensor",
+      "doser_daily_dose",
+      opts.app === "seen" ? "5" : "unknown",
+      { channel: 1, estimated: true, unit_of_measurement: "mL" },
+      1,
+    );
+  }
   // reeftank's own entity of a head the view does not have
   add("reeftank", "select", "regulation_mode", "off", { channel: 9 }, 9);
   // An entity of another device, and one of reeftank without channel
@@ -225,6 +246,13 @@ function makeDevice(opts: Opts = {}): any {
   device.setConfig(null);
   device.hass = makeHass(opts);
   device._populate_entities();
+  return device;
+}
+
+function makeDeviceShown(): any {
+  const device = makeDevice({ heads: 2 });
+  document.body.appendChild(device);
+  device.render();
   return device;
 }
 
@@ -337,6 +365,8 @@ describe("ChihirosDoser", () => {
     const device = makeDevice();
     const head = device._heads[3].entities;
     for (const [key, aliases] of Object.entries(CHIHIROS_HEAD_ALIASES)) {
+      // Not on an older reeftank: the number of the pump is used
+      if (key === "doser_daily_dose") continue;
       expect(head[key]?.entity_id).toContain(key);
       for (const alias of aliases) {
         expect(head[alias]).toBe(head[key]);
@@ -489,6 +519,54 @@ describe("ChihirosDoser", () => {
       { volume: 1, time: 1320 },
     ]);
     expect(device.head_slots({}, 2)).toEqual([]);
+  });
+
+  it("shows a program set in the vendor's app for what it is (#135)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-23T12:00:00Z"));
+    const text = (head: any, name: string) =>
+      [...head.shadowRoot.querySelectorAll("*")].find(
+        (e: any) => e.conf?.name === name,
+      ) as any;
+    // Not a whole day yet: what is dosed, no made-up target
+    const device = makeDevice({ heads: 2, app: "new", type: "timer" });
+    document.body.appendChild(device);
+    await device.updateComplete;
+    const head = device._heads[1].dose_head as any;
+    await head.updateComplete;
+    expect(head.is_on()).toBe(true);
+    expect(head.entities.daily_dose.entity_id).toBe(
+      "sensor.p_1_doser_daily_dose",
+    );
+    const label = text(head, "auto_dosed_today");
+    await label.updateComplete;
+    expect(label.shadowRoot.textContent).toContain("4");
+    expect(label.shadowRoot.textContent).not.toContain("/");
+    const lasts = text(head, "container_volume");
+    await lasts.updateComplete;
+    expect(lasts.shadowRoot.textContent).not.toContain("unknown");
+    expect(head.schedule_editor().schedule).toBeNull();
+    expect(
+      device.dosing_queue_slots().every((slot: any) => slot.head === "KH2"),
+    ).toBe(true);
+    // The estimate feeds the editor and the queue
+    const seen = makeDevice({ heads: 2, app: "seen" });
+    document.body.appendChild(seen);
+    await seen.updateComplete;
+    const editor = seen._heads[1].dose_head.schedule_editor();
+    expect(editor.schedule).toMatchObject({ type: "timer", dd: 5 });
+    expect(editor.daily_dose).toBe(5);
+    expect(
+      seen.dosing_queue_slots().filter((slot: any) => slot.head === "KH1"),
+    ).toEqual([{ head: "KH1", volume: 3, time: 1290 * 60 }]);
+    // Said in the dialog of the head, only then
+    const note: any = dialogs_chihiros.head_configuration.content.find(
+      (item: any) => item.value?.includes("chihiros_external_text"),
+    );
+    const hidden = (on: any) =>
+      on._heads[1].dose_head.evaluate_condition(note.disabled_if, {});
+    expect(hidden(seen)).toBe(false);
+    expect(hidden(makeDeviceShown())).toBe(true);
   });
 
   it("edits the program of a head through reeftank", async () => {
