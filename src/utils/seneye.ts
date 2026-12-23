@@ -190,6 +190,44 @@ export function read_spectra(
   );
 }
 
+/** Looks of the light spectrum: three bars, or a curve through the values. */
+export const SPECTRUM_STYLES = ["bars", "curve"] as const;
+export type SpectrumStyle = (typeof SPECTRUM_STYLES)[number];
+
+/** Where the curve starts and ends, and the nominal wavelength each channel
+ * is drawn at (nm): conventions, Seneye gives no wavelength. */
+export const SPECTRUM_NM = {
+  from: 400,
+  blue: 465,
+  green: 545,
+  red: 620,
+  to: 700,
+} as const;
+
+/**
+ * SVG path of a smooth curve through points. Monotone between two of them
+ * (Fritsch-Carlson): it shows no peak that is not one of the points.
+ * @param points: [x, y], by increasing x, two at least; the curve is flat at
+ *                the first and the last
+ */
+export function smooth_path(points: [number, number][]): string {
+  const slopes = points
+    .slice(1)
+    .map(([x, y], i) => (y - points[i][1]) / (x - points[i][0]));
+  const tangents = points.map((_, i) => {
+    const before = slopes[i - 1] ?? 0;
+    const after = slopes[i] ?? 0;
+    return before * after > 0 ? (2 * before * after) / (before + after) : 0;
+  });
+  const n = (value: number) => value.toFixed(1);
+  return points.reduce((path, [x, y], i) => {
+    if (i === 0) return `M${n(x)} ${n(y)}`;
+    const [x0, y0] = points[i - 1];
+    const third = (x - x0) / 3;
+    return `${path} C${n(x0 + third)} ${n(y0 + tangents[i - 1] * third)} ${n(x - third)} ${n(y - tangents[i] * third)} ${n(x)} ${n(y)}`;
+  }, "");
+}
+
 /** Tokens a renamed reading may still carry in its friendly name. */
 const TOKENS: Partial<Record<SeneyeKey, RegExp>> = {
   nh3: /\bnh3\b/i,

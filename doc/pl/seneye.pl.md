@@ -58,19 +58,22 @@ Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 
 
 **Widmo światła**: udziały czerwieni, zieleni i błękitu, zatytułowane PAR lub Lux zależnie od widżetu seneye.me, z którego pochodzą (Home lub Pond ma tylko Lux). Te trzy wartości procentowe to wszystko, co podaje Seneye: nie mierzy się długości fali. Nie ma ich w oficjalnym API: integracja odczytuje je ze strony seneye.me, najwyżej co 30 minut (opcja _Light spectrum_), i znikają z karty, gdy brak świeżej wartości.
 
+Z `spectrum_style: curve` — _surowe_ widmo: krzywa przez trzy wartości. **To surowe dane z czujnika 3 kolorów, wszystko, co można odczytać z seneye.me**: nie ma w nich korekty, którą Seneye stosuje na własnych wykresach, więc krzywa różni się od tej z seneye.me. Danymi są tylko trzy punkty; kształt między nimi i ich długości fali (465, 545 i 620 nm) to konwencja rysunku. Gdy brakuje koloru, zamiast krzywej pokazywane są słupki.
+
 ## Opcje
 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Opcja           | Wartości                                          | Efekt                                                                                                                                                                                                                   |
-| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (domyślnie), `gauges`                     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje                                                                            |
-| `show_icons`    | tak (domyślnie), `false`                          | Z `gauges`: symbol nadrukowany na monitorze obok każdego wskaźnika (termometr, NH3, pH, karta pomiarowa)                                                                                                                |
-| `show_units`    | tak (domyślnie), `false`                          | Z `gauges`: jednostka obok każdego wskaźnika (°C, ppm, pH), sama lub pod symbolem; dni karty pomiarowej                                                                                                                 |
-| `show_spectrum` | tak (domyślnie), `false`                          | Udziały czerwieni, zieleni i błękitu w świetle obok monitora, gdy integracja je ma                                                                                                                                      |
-| `water`         | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są zakresy domyślne. Automatycznie: woda akwarium ReefTank, w którym umieszczono monitor, w przeciwnym razie rafa dla Seneye Reef; Home lub Pond w nieznanej wodzie odczytuje alert Seneye |
-| `ranges`        | `{pomiar: [min, dół, góra, max]}`                 | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                                                                                                |
+| Opcja            | Wartości                                          | Efekt                                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style`  | `rings` (domyślnie), `gauges`                     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje                                                                            |
+| `show_icons`     | tak (domyślnie), `false`                          | Z `gauges`: symbol nadrukowany na monitorze obok każdego wskaźnika (termometr, NH3, pH, karta pomiarowa)                                                                                                                |
+| `show_units`     | tak (domyślnie), `false`                          | Z `gauges`: jednostka obok każdego wskaźnika (°C, ppm, pH), sama lub pod symbolem; dni karty pomiarowej                                                                                                                 |
+| `show_spectrum`  | tak (domyślnie), `false`                          | Udziały czerwieni, zieleni i błękitu w świetle obok monitora, gdy integracja je ma                                                                                                                                      |
+| `spectrum_style` | `bars` (słupki, domyślnie), `curve` (krzywa)      | Wygląd widma światła                                                                                                                                                                                                    |
+| `water`          | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są zakresy domyślne. Automatycznie: woda akwarium ReefTank, w którym umieszczono monitor, w przeciwnym razie rafa dla Seneye Reef; Home lub Pond w nieznanej wodzie odczytuje alert Seneye |
+| `ranges`         | `{pomiar: [min, dół, góra, max]}`                 | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                                                                                                |
 
 Wygląd wybiera się w edytorze karty (_Tarcze_). W YAML:
 

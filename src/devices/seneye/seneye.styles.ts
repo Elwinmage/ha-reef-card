@@ -43,6 +43,9 @@ export default css`
      so that it scales with it. */
   .sn-pic {
     position: relative;
+    /* The height of the picture, not of a longer list beside it: the dials
+       are placed in % of it */
+    align-self: start;
     width: 100%;
     max-width: 160px;
     container-type: inline-size;
@@ -299,6 +302,37 @@ export default css`
     display: block;
     height: 100%;
     background: var(--sn-channel);
+  }
+
+  .sn-graph {
+    grid-column: 1 / -1;
+    display: block;
+    width: 100%;
+  }
+
+  .sn-grid {
+    stroke: var(--sn-line);
+  }
+
+  .sn-tick {
+    font-size: 9px;
+    fill: var(--sn-muted);
+  }
+
+  .sn-area {
+    opacity: 0.3;
+  }
+
+  .sn-line {
+    fill: none;
+    stroke-width: 2.5;
+  }
+
+  .sn-point {
+    cursor: pointer;
+    fill: var(--sn-channel);
+    font-size: 11px;
+    font-weight: 600;
   }
 
   .channel-red {

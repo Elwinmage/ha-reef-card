@@ -12,6 +12,7 @@ import {
   number_state,
   resolve_seneye_entities,
   slide_level,
+  smooth_path,
   spectrum_entities,
   trend_of,
   zones_of,
@@ -340,6 +341,96 @@ describe("Seneye view", () => {
     });
     expect(off.shadowRoot.querySelector(".sn-spectrum")).toBeNull();
     expect(spectrum_entities(undefined, ["dev_sen"])).toEqual([]);
+  });
+
+  it("draws the spectrum as a curve through the values", async () => {
+    const hass = make_hass();
+    const values = { red: 21.3, green: 28.1, blue: 50.6 };
+    for (const [name, value] of Object.entries(values)) {
+      const id = `sensor.reef_par_light_${name}`;
+      hass.entities[id] = { entity_id: id, device_id: "dev_sen" };
+      hass.states[id] = {
+        entity_id: id,
+        state: String(value),
+        attributes: { widget: "par" },
+      };
+    }
+    const options = (over: any) => ({
+      conf: { "Seneye Reef": { devices: { acct_100001: over } } },
+    });
+    const el = await mount(hass, options({ spectrum_style: "curve" }));
+    const root = el.shadowRoot;
+    const curve = root.querySelector(".spectrum-par.sn-curve");
+    expect(curve.querySelector(".sn-channel")).toBeNull();
+    // Blue, green, red: each point at its value, the curve through it
+    const points = [...curve.querySelectorAll(".sn-point")] as any[];
+    expect(points.map((p) => p.querySelector("text").textContent)).toEqual([
+      "50.6 %",
+      "28.1 %",
+      "21.3 %",
+    ]);
+    const path = curve.querySelector(".sn-line").getAttribute("d");
+    for (const [i, value] of [50.6, 28.1, 21.3].entries()) {
+      const circle = points[i].querySelector("circle");
+      const [x, y] = ["cx", "cy"].map((a) => Number(circle.getAttribute(a)));
+      expect(y).toBeCloseTo(104 - (value / 100) * 84);
+      expect(path).toContain(` ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    let opened = "";
+    el.addEventListener(
+      "hass-more-info",
+      (e: any) => (opened = e.detail.entityId),
+    );
+    points[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(opened).toBe("sensor.reef_par_light_blue");
+    // A channel missing: nothing is made up, the bars say it
+    el.hass = {
+      ...hass,
+      states: {
+        ...hass.states,
+        "sensor.reef_par_light_green": { state: "unknown", attributes: {} },
+      },
+    };
+    await el.updateComplete;
+    expect(root.querySelector(".sn-curve")).toBeNull();
+    expect(root.querySelector(".channel-green").textContent).toContain("—");
+
+    // The choice, in the editor
+    const editor = await mount(hass, options({}));
+    editor.isEditorMode = true;
+    let changed: any = null;
+    editor.addEventListener(
+      "config-changed",
+      (e: any) => (changed = e.detail.config),
+    );
+    editor.requestUpdate();
+    await editor.updateComplete;
+    const select = editor.shadowRoot.querySelector("#spectrum_style");
+    expect(select.value).toBe("bars");
+    select.value = "curve";
+    select.dispatchEvent(new Event("change"));
+    expect(changed.conf["Seneye Reef"].devices.acct_100001.spectrum_style).toBe(
+      "curve",
+    );
+    const off = await mount(hass, options({ show_spectrum: false }));
+    off.isEditorMode = true;
+    off.requestUpdate();
+    await off.updateComplete;
+    expect(off.shadowRoot.querySelector("#spectrum_style")).toBeNull();
+  });
+
+  it("adds no peak of its own to the curve", () => {
+    // The controls stay between the points they join
+    const path = smooth_path([
+      [0, 0],
+      [10, 5],
+      [20, 50],
+      [30, 0],
+    ]);
+    expect(path.startsWith("M0.0 0.0 C")).toBe(true);
+    const ys = [...path.matchAll(/ (-?[\d.]+)(?= |$)/g)].map((m) => +m[1]);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(50);
   });
 
   it("draws gauges when the option says so", async () => {

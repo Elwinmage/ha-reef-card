@@ -58,19 +58,22 @@ The readings that have no place on the face, when the model has them (Reef): NH4
 
 **Light spectrum**: the shares of red, green and blue, titled PAR or Lux after the widget of seneye.me they come from (a Home or Pond has Lux only). These three percentages are all Seneye gives: no wavelength is measured. They are not in its official API: the integration reads them from the seneye.me website, at most every 30 minutes (its _Light spectrum_ option), and they disappear from the card when it has no recent value.
 
+With `spectrum_style: curve`, the _raw_ spectrum: a curve through the three values. **These are the raw data of the 3-colour sensor, all that can be read from seneye.me**: the correction Seneye applies to its own graphs is not in them, so the curve differs from the one of seneye.me. Only the three points are data; the shape between them and their wavelengths (465, 545 and 620 nm) are a convention of the drawing. When a colour is missing, the bars are shown instead.
+
 ## Options
 
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option          | Values                                      | Effect                                                                                                                                                                                                  |
-| --------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style` | `rings` (default), `gauges`                 | `rings`: the icon in a ring of its colour. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands                                                            |
-| `show_icons`    | yes (default), `false`                      | With `gauges`: the mark printed on the monitor beside each gauge (thermometer, NH3, pH, slide)                                                                                                          |
-| `show_units`    | yes (default), `false`                      | With `gauges`: the unit beside each gauge (°C, ppm, pH), alone or under the mark; the days of the slide                                                                                                 |
-| `show_spectrum` | yes (default), `false`                      | The red, green and blue shares of the light beside the monitor, when the integration has them                                                                                                           |
-| `water`         | automatic (default), `marine`, `freshwater` | Water the default bands are taken for. Automatic: the water of the ReefTank aquarium the monitor is placed in, else reef for a Seneye Reef; a Home or Pond in an unknown water reads Seneye's own alert |
-| `ranges`        | `{reading: [min, low, high, max]}`          | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: acceptable range, low/high: reference band)                                                                                       |
+| Option           | Values                                      | Effect                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style`  | `rings` (default), `gauges`                 | `rings`: the icon in a ring of its colour. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands                                                            |
+| `show_icons`     | yes (default), `false`                      | With `gauges`: the mark printed on the monitor beside each gauge (thermometer, NH3, pH, slide)                                                                                                          |
+| `show_units`     | yes (default), `false`                      | With `gauges`: the unit beside each gauge (°C, ppm, pH), alone or under the mark; the days of the slide                                                                                                 |
+| `show_spectrum`  | yes (default), `false`                      | The red, green and blue shares of the light beside the monitor, when the integration has them                                                                                                           |
+| `spectrum_style` | `bars` (default), `curve`                   | Look of the light spectrum                                                                                                                                                                              |
+| `water`          | automatic (default), `marine`, `freshwater` | Water the default bands are taken for. Automatic: the water of the ReefTank aquarium the monitor is placed in, else reef for a Seneye Reef; a Home or Pond in an unknown water reads Seneye's own alert |
+| `ranges`         | `{reading: [min, low, high, max]}`          | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: acceptable range, low/high: reference band)                                                                                       |
 
 The look is chosen in the card editor (_Dials_). In YAML:
 

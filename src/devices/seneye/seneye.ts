@@ -22,7 +22,8 @@
  *
  * NH4, O2 and the light readings of a Reef, which have no place on the
  * face, are listed beside it, with the red, green and blue shares of the
- * light (`show_spectrum`) when the integration reads them from seneye.me.
+ * light (`show_spectrum`) when the integration reads them from seneye.me:
+ * three bars, or a curve through them (`spectrum_style`).
  */
 
 import { html, svg, TemplateResult } from "lit";
@@ -59,12 +60,15 @@ import {
   SIDE_READINGS,
   SLIDE_LIFE_DAYS,
   SPECTRUM_CHANNELS,
+  SPECTRUM_NM,
+  SPECTRUM_STYLES,
   gauge_position,
   level_of,
   number_state,
   read_spectra,
   resolve_seneye_entities,
   slide_level,
+  smooth_path,
   spectrum_entities,
   trend_of,
   zones_of,
@@ -72,6 +76,7 @@ import {
   type SeneyeEntities,
   type SeneyeKey,
   type SeneyeSpectrum,
+  type SpectrumStyle,
 } from "../../utils/seneye";
 
 /** Icon of a reading, or its symbol when it has none. */
@@ -202,6 +207,13 @@ export class Seneye extends RSDevice {
     return (SENEYE_STYLES as readonly string[]).includes(value)
       ? (value as SeneyeStyle)
       : "rings";
+  }
+
+  /** Look of the light spectrum, from the device options. */
+  private _spectrum_style(): SpectrumStyle {
+    return this.get_config_value("spectrum_style") === "curve"
+      ? "curve"
+      : "bars";
   }
 
   /** Whether an option is on (it is by default). */
@@ -554,10 +566,26 @@ export class Seneye extends RSDevice {
       ...Object.values(channels).map((channel) => channel.value),
     );
     const at = measured_at ? new Date(measured_at) : null;
-    return html`<div
-      class="sn-spectrum spectrum-${source}"
-      title="${at && !Number.isNaN(at.getTime()) ? at.toLocaleString() : ""}"
-    >
+    const title = at && !Number.isNaN(at.getTime()) ? at.toLocaleString() : "";
+    // With a channel missing, a curve would make its value up: bars then
+    if (
+      this._spectrum_style() === "curve" &&
+      SPECTRUM_CHANNELS.every((name) => channels[name])
+    ) {
+      return html`<div
+        class="sn-spectrum sn-curve spectrum-${source}"
+        title="${title}"
+      >
+        <div class="sn-spectrum-title">
+          <ha-icon icon="mdi:chart-bell-curve"></ha-icon>
+          <span class="sn-name"
+            >${i18n._("seneye_spectrum_raw_" + source)}</span
+          >
+        </div>
+        ${this._curve(spectrum, top)}
+      </div>`;
+    }
+    return html`<div class="sn-spectrum spectrum-${source}" title="${title}">
       <div class="sn-spectrum-title">
         <ha-icon icon="mdi:chart-bar"></ha-icon>
         <span class="sn-name">${i18n._("seneye_spectrum_" + source)}</span>
@@ -578,6 +606,87 @@ export class Seneye extends RSDevice {
         </div>`;
       })}
     </div>`;
+  }
+
+  /** Curve through the three values, down to 0 at both ends. The values are
+   * those of the sensor; the wavelengths and the shape are a drawing. */
+  private _curve(
+    { source, channels }: SeneyeSpectrum,
+    top: number,
+  ): TemplateResult {
+    const [left, right, high, low] = [24, 232, 20, 104];
+    const { from, to } = SPECTRUM_NM;
+    const x = (nm: number) =>
+      left + ((nm - from) / (to - from)) * (right - left);
+    const y = (value: number) =>
+      low - (Math.max(0, value) / top) * (low - high);
+    const points = (["blue", "green", "red"] as const).map((name) => ({
+      name,
+      channel: channels[name]!,
+      x: x(SPECTRUM_NM[name]),
+      y: y(channels[name]!.value),
+    }));
+    const line = smooth_path([
+      [left, low],
+      ...points.map((point): [number, number] => [point.x, point.y]),
+      [right, low],
+    ]);
+    const anchors = { blue: "end", green: "middle", red: "start" };
+    const gradient = `sn-spectrum-${source}`;
+    return html`<svg class="sn-graph" viewBox="0 0 240 122" role="img">
+      <defs>
+        <linearGradient
+          id="${gradient}"
+          gradientUnits="userSpaceOnUse"
+          x1="${left}"
+          x2="${right}"
+        >
+          ${(
+            [
+              [from, "#7e57c2"],
+              [SPECTRUM_NM.blue, "#1e88e5"],
+              [505, "#26a69a"],
+              [SPECTRUM_NM.green, "#43a047"],
+              [585, "#fdd835"],
+              [SPECTRUM_NM.red, "#e53935"],
+              [to, "#b71c1c"],
+            ] as const
+          ).map(
+            ([nm, color]) =>
+              svg`<stop
+                offset="${(nm - from) / (to - from)}"
+                stop-color="${color}"
+              ></stop>`,
+          )}
+        </linearGradient>
+      </defs>
+      ${[0, top / 2, top].map(
+        (value) => svg`<line
+            class="sn-grid" x1="${left}" x2="${right}"
+            y1="${y(value)}" y2="${y(value)}"
+          ></line>
+          <text class="sn-tick" x="${left - 4}" y="${y(value) + 3}"
+            text-anchor="end">${Math.round(value)}</text>`,
+      )}
+      ${Object.values(SPECTRUM_NM).map(
+        (nm) =>
+          svg`<text class="sn-tick" x="${x(nm)}" y="117"
+            text-anchor="middle">${nm}</text>`,
+      )}
+      <path class="sn-area" d="${line} Z" fill="url(#${gradient})"></path>
+      <path class="sn-line" d="${line}" stroke="url(#${gradient})"></path>
+      ${points.map(
+        (point) => svg`<g
+          class="sn-point channel-${point.name}"
+          @click="${() => this._open(point.channel.entity_id)}"
+        >
+          <circle cx="${point.x}" cy="${point.y}" r="4"></circle>
+          <text x="${point.x}" y="${point.y - 8}"
+            text-anchor="${anchors[point.name]}"
+          >${point.channel.value.toFixed(1)} %</text>
+        </g>`,
+      )}
+    </svg>`;
   }
 
   private _chips(): TemplateResult[] {
@@ -691,7 +800,32 @@ export class Seneye extends RSDevice {
       }
       ${
         spectrum_entities(this._hass, this._device_ids()).length
-          ? html`<div class="sn-option">${this._check("show_spectrum")}</div>`
+          ? html`<div class="sn-option">
+              ${this._check("show_spectrum")}
+              ${
+                this._shows("show_spectrum")
+                  ? html`<select
+                      id="spectrum_style"
+                      aria-label="${i18n._("seneye_show_spectrum")}"
+                      @change="${(e: Event) =>
+                        this.set_config_value(
+                          "spectrum_style",
+                          (e.target as HTMLSelectElement).value,
+                        )}"
+                    >
+                      ${SPECTRUM_STYLES.map(
+                        (style) =>
+                          html`<option
+                            value="${style}"
+                            ?selected="${style === this._spectrum_style()}"
+                          >
+                            ${i18n._("seneye_spectrum_style_" + style)}
+                          </option>`,
+                      )}
+                    </select>`
+                  : ""
+              }
+            </div>`
           : ""
       }
       ${this._bands_editor()}

@@ -76,6 +76,10 @@
 - Light spectrum of a Seneye: the shares of red, green and blue as three bars
   beside the monitor (`show_spectrum`), titled PAR or Lux after their source,
   when the integration reads them from seneye.me.
+- The light spectrum can also be a curve through the three values, the raw
+  spectrum (`spectrum_style: curve`, chosen in the editor): raw data of the
+  sensor, without the correction seneye.me applies to its graphs.
+- The dials no longer slide down the monitor when the list beside it is longer.
 
 ### Chihiros dosing pumps (#135)
 
