@@ -27,8 +27,6 @@
 //   IMPORT
 //----------------------------------------------------------------------------//
 import { LitElement, css, html, nothing } from "lit";
-import { repeat } from "lit/directives/repeat.js";
-import { mdiArrowDown, mdiArrowUp, mdiDrag } from "@mdi/js";
 
 import i18n from "../translations/myi18n.js";
 import {
@@ -48,122 +46,99 @@ import {
   resolve_parameters,
   usual_ranges,
 } from "./reef_parameters";
+import { sortable_rows, style_sortable } from "./sortable_rows";
 import { parse_ranges } from "../utils/levels";
 import { WATERS, ZONE_HEX, ascending } from "../utils/parameter_zones";
 
 //----------------------------------------------------------------------------//
 
 export class ReefParametersCardEditor extends LitElement {
-  static override styles = css`
-    .editor {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 4px;
-    }
-    .field {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .field span {
-      min-width: 120px;
-    }
-    .field input {
-      flex: 1;
-    }
-    .entry {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding: 3px 0;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .follow {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 150px;
-    }
-    .source {
-      flex: 1;
-      min-width: 0;
-    }
-    .bounds {
-      display: flex;
-      gap: 4px;
-      margin-left: 24px;
-    }
-    .bounds input[type="number"] {
-      width: 100%;
-      min-width: 0;
-    }
-    .bounds.invalid input[type="number"] {
-      outline: 1px solid var(--error-color, #db4437);
-    }
-    .bounds,
-    .colors {
-      align-items: center;
-    }
-    .colors {
-      display: flex;
-      flex: 1;
-      gap: 6px;
-    }
-    input[type="color"] {
-      flex: none;
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      border: none;
-      background: none;
-      cursor: pointer;
-    }
-    .reset {
-      border: none;
-      background: none;
-      padding: 0 2px;
-      cursor: pointer;
-      color: var(--secondary-text-color);
-      font-size: 14px;
-    }
-    .handle {
-      cursor: grab;
-      color: var(--secondary-text-color);
-      display: flex;
-      align-items: center;
-    }
-    .move {
-      display: flex;
-      flex-direction: column;
-    }
-    .move button {
-      border: none;
-      background: none;
-      padding: 0;
-      cursor: pointer;
-      color: var(--secondary-text-color);
-      line-height: 0;
-    }
-    .move button:disabled {
-      opacity: 0.3;
-      cursor: default;
-    }
-    .move svg {
-      width: 16px;
-      height: 16px;
-      fill: currentColor;
-    }
-    .bounds.note {
-      color: var(--secondary-text-color);
-      font-size: 12px;
-      font-style: italic;
-    }
-  `;
+  static override styles = [
+    style_sortable,
+    css`
+      .editor {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px 4px;
+      }
+      .field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .field span {
+        min-width: 120px;
+      }
+      .field input {
+        flex: 1;
+      }
+      .entry {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 3px 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .follow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 150px;
+      }
+      .source {
+        flex: 1;
+        min-width: 0;
+      }
+      .bounds {
+        display: flex;
+        gap: 4px;
+        margin-left: 24px;
+      }
+      .bounds input[type="number"] {
+        width: 100%;
+        min-width: 0;
+      }
+      .bounds.invalid input[type="number"] {
+        outline: 1px solid var(--error-color, #db4437);
+      }
+      .bounds,
+      .colors {
+        align-items: center;
+      }
+      .colors {
+        display: flex;
+        flex: 1;
+        gap: 6px;
+      }
+      input[type="color"] {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+      .reset {
+        border: none;
+        background: none;
+        padding: 0 2px;
+        cursor: pointer;
+        color: var(--secondary-text-color);
+        font-size: 14px;
+      }
+      .bounds.note {
+        color: var(--secondary-text-color);
+        font-size: 12px;
+        font-style: italic;
+      }
+    `,
+  ];
 
   static override get properties() {
     return { _config: { state: true } };
@@ -401,7 +376,8 @@ export class ReefParametersCardEditor extends LitElement {
 
   /** Set an option of the whole card; its default value is not written. */
   private _set_option(
-    key: "display_style" | "columns" | "water" | "stats" | "colors",
+    key:
+      "display_style" | "columns" | "water" | "stats" | "graph_fill" | "colors",
     value: unknown,
   ): void {
     const config: ParametersConfig = { ...this._config };
@@ -629,6 +605,20 @@ export class ReefParametersCardEditor extends LitElement {
             )}
         />
       </label>
+      <label class="field">
+        <span>${i18n._("parameters_editor_fill")}</span>
+        <input
+          id="graph_fill"
+          type="checkbox"
+          style="flex:none"
+          .checked=${this._config.graph_fill !== false}
+          @change=${(e: Event) =>
+            this._set_option(
+              "graph_fill",
+              (e.target as HTMLInputElement).checked ? undefined : false,
+            )}
+        />
+      </label>
       <div class="field">
         <span>${i18n._("parameters_editor_colors")}</span>
         <div class="colors">
@@ -682,37 +672,6 @@ export class ReefParametersCardEditor extends LitElement {
         )}
       </select>
     </label>`;
-  }
-
-  /**
-   * What moves a followed chemistry: the drag handle of `ha-sortable`, or
-   * up and down buttons when the frontend has not loaded it.
-   */
-  private _mover(index: number, count: number, sortable: boolean) {
-    if (sortable)
-      return html`<div class="handle">
-        <ha-svg-icon .path=${mdiDrag}></ha-svg-icon>
-      </div>`;
-    const arrow = (path: string) =>
-      html`<svg viewBox="0 0 24 24"><path d=${path}></path></svg>`;
-    return html`<div class="move">
-      <button
-        class="up"
-        title=${i18n._("parameters_editor_move_up")}
-        ?disabled=${index === 0}
-        @click=${() => this._move(index, index - 1)}
-      >
-        ${arrow(mdiArrowUp)}
-      </button>
-      <button
-        class="down"
-        title=${i18n._("parameters_editor_move_down")}
-        ?disabled=${index === count - 1}
-        @click=${() => this._move(index, index + 1)}
-      >
-        ${arrow(mdiArrowDown)}
-      </button>
-    </div>`;
   }
 
   private _row(
@@ -771,28 +730,11 @@ export class ReefParametersCardEditor extends LitElement {
 
   /** The followed chemistries, in the card's order, reorderable. */
   private _followed_rows(followed: Map<string, FollowedParameter>) {
-    const order = [...followed.keys()];
-    const sortable = customElements.get("ha-sortable") !== undefined;
-    const rows = html`<div class="followed">
-      ${repeat(
-        order,
-        (chemistry) => chemistry,
-        (chemistry, index) =>
-          this._row(
-            chemistry,
-            followed,
-            this._mover(index, order.length, sortable),
-          ),
-      )}
-    </div>`;
-    if (!sortable) return rows;
-    return html`<ha-sortable
-      handle-selector=".handle"
-      @item-moved=${(e: CustomEvent) =>
-        this._move(Number(e.detail?.oldIndex), Number(e.detail?.newIndex))}
-    >
-      ${rows}
-    </ha-sortable>`;
+    return sortable_rows(
+      [...followed.keys()],
+      (chemistry, mover) => this._row(chemistry, followed, mover),
+      (from, to) => this._move(from, to),
+    );
   }
 }
 

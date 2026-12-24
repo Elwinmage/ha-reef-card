@@ -26,6 +26,7 @@
  *   display_style: gauge        # optional: bar (default) or gauge
  *   water: freshwater           # optional: marine or freshwater
  *   stats: false                # optional: hide min / average / max
+ *   graph_fill: false           # optional: no shading under the curves
  *   colors: [...]               # optional, for every parameter
  *
  * With `aquarium`, the card follows that aquarium alone: its reeftank
@@ -231,6 +232,8 @@ export interface ParametersConfig {
   water?: Water;
   /** Minimum, average and maximum over the window (default true). */
   stats?: boolean;
+  /** Shade what is under the curves (default true). */
+  graph_fill?: boolean;
   /** Colours of the five zones of every parameter. */
   colors?: Array<string | null>;
   parameters?: Array<FollowedParameter | ParameterOverride | LegacyParameter>;
@@ -802,7 +805,7 @@ export class ReefParametersCard extends LitElement {
       position: absolute;
       top: -3px;
       width: 4px;
-      height: 17px;
+      height: calc(100% + 6px);
       border-radius: 3px;
       background: var(--primary-text-color);
       transform: translateX(-50%);
@@ -857,6 +860,9 @@ export class ReefParametersCard extends LitElement {
       min-width: 0;
       cursor: pointer;
       display: block;
+    }
+    .spark .fill {
+      opacity: 0.2;
     }
     .spark.empty {
       height: 30px;
@@ -1147,6 +1153,9 @@ export class ReefParametersCard extends LitElement {
       )
       .join(" ");
     const id = `rp-gradient-${followed.chemistry.replace(/[^\w-]/g, "_")}`;
+    const color = ranges
+      ? `url(#${id})`
+      : "var(--secondary-text-color,#8a93a5)";
     return html`<div class="spark-wrap">
       <svg
         class="spark"
@@ -1155,10 +1164,16 @@ export class ReefParametersCard extends LitElement {
         @click=${open}
       >
         ${ranges ? this._gradient(id, ranges, this._colors(followed), y) : nothing}
+        ${
+          this._config.graph_fill === false
+            ? nothing
+            : svg`<polygon class="fill" points="0,${h} ${d} ${w},${h}"
+                fill=${color}></polygon>`
+        }
         <polyline
           points=${d}
           fill="none"
-          stroke=${ranges ? `url(#${id})` : "var(--secondary-text-color,#8a93a5)"}
+          stroke=${color}
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"

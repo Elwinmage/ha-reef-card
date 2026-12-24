@@ -67,13 +67,17 @@ Met `spectrum_style: curve` het _ruwe_ spectrum: een curve door de drie waarden.
 
 | Optie            | Waarden                                         | Effect                                                                                                                                                                                                                            |
 | ---------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style`  | `rings` (standaard), `gauges`                   | `rings`: het pictogram in een ring van zijn kleur. `gauges`: elke wijzerplaat is een meter van het bereik, met de waarde in het midden en een naald waar ze staat                                                                 |
-| `show_icons`     | ja (standaard), `false`                         | Met `gauges`: het op de monitor gedrukte symbool naast elke meter (thermometer, NH3, pH, slide)                                                                                                                                   |
-| `show_units`     | ja (standaard), `false`                         | Met `gauges`: de eenheid naast elke meter (°C, ppm, pH), alleen of onder het symbool; de dagen van de slide                                                                                                                       |
+| `display_style`  | `rings` (standaard), `gauges`                   | `rings`: het pictogram in een ring van zijn kleur, met de waarde links ervan. `gauges`: elke wijzerplaat is een meter van het bereik, met de waarde in het midden en een naald waar ze staat                                      |
+| `side_style`     | `list` (standaard), `gauges`                    | Uiterlijk van de metingen naast de monitor                                                                                                                                                                                        |
+| `readings`       | lijst van metingen                              | De te tonen metingen, in volgorde: de eerste vier die de monitor heeft staan erop, de andere ernaast; weggelaten metingen zijn verborgen. Uit `temperature`, `nh3`, `ph`, `slide`, `nh4`, `o2`, `par`, `lux`, `kelvin`, `light`   |
+| `show_icons`     | ja (standaard), `false`                         | De pictogrammen en symbolen (thermometer, NH3, pH, slide...), op de monitor en ernaast. Zonder staat de waarde in de ring                                                                                                         |
+| `show_units`     | ja (standaard), `false`                         | De eenheden (°C, ppm, pH...), op de monitor en ernaast                                                                                                                                                                            |
 | `show_spectrum`  | ja (standaard), `false`                         | De aandelen rood, groen en blauw van het licht naast de monitor, als de integratie ze heeft                                                                                                                                       |
 | `spectrum_style` | `bars` (balken, standaard), `curve` (curve)     | Weergave van het lichtspectrum                                                                                                                                                                                                    |
 | `water`          | automatisch (standaard), `marine`, `freshwater` | Water waarvoor de standaardbereiken gelden. Automatisch: het water van het ReefTank-aquarium waarin de monitor is geplaatst, anders rif voor een Seneye Reef; een Home of Pond in onbekend water leest de waarschuwing van Seneye |
-| `ranges`         | `{meting: [min, laag, hoog, max]}`              | Je eigen bereiken, voor `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: aanvaardbare zone, laag/hoog: referentiebereik)                                                                                                         |
+| `ranges`         | `{meting: [min, laag, hoog, max]}`              | Je eigen bereiken, voor `temperature`, `ph`, `nh3`, `nh4`, `o2`, `par`, `lux` (min/max: aanvaardbare zone, laag/hoog: referentiebereik)                                                                                           |
+
+`par` en `lux` hebben geen gebruikelijke grenzen: zonder `ranges` is hun meter een neutrale boog. Geef ze 0 als minimum, anders zijn ze elke nacht rood.
 
 Het uiterlijk kies je in de kaarteditor (_Wijzerplaten_). In YAML:
 
@@ -83,6 +87,8 @@ conf:
     devices:
       <apparaat-id>:
         display_style: gauges
+        side_style: gauges
+        readings: [temperature, nh3, ph, o2, nh4, par, slide]
         ranges:
           temperature: [22, 24, 27, 29]
           ph: [6.5, 6.8, 7.6, 8]

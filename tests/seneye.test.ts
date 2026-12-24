@@ -11,6 +11,8 @@ import {
   name_suffix,
   number_state,
   resolve_seneye_entities,
+  short_value,
+  shown_readings,
   slide_level,
   smooth_path,
   spectrum_entities,
@@ -606,8 +608,8 @@ describe("Seneye view", () => {
     expect(changed.conf["Seneye Reef"].devices.acct_100001.display_style).toBe(
       "gauges",
     );
-    // What stands beside the gauges: only with them
-    expect(el.shadowRoot.querySelector("#show_icons")).toBeNull();
+    // Icons and units: whatever the look
+    expect(el.shadowRoot.querySelector("#show_icons")).not.toBeNull();
     el.setConfig(changed);
     el.requestUpdate();
     await el.updateComplete;
@@ -858,5 +860,245 @@ describe("Seneye bands", () => {
     input.value = "24";
     input.dispatchEvent(new Event("change"));
     expect(saved.ranges.temperature).toEqual([24, 24, 24, 24]);
+  });
+});
+
+// ── Order of the readings, gauges beside the monitor (issue #145) ───────────
+
+describe("Seneye readings", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const FULL = "Seneye Reef";
+  const options = (values: any) => ({
+    conf: { [FULL]: { devices: { acct_100001: values } } },
+  });
+  const layout = (el: any) => {
+    const keys = (selector: string, prefix: string) =>
+      [...el.shadowRoot.querySelectorAll(selector)].map((node: any) =>
+        [...node.classList]
+          .find((name: any) => name.startsWith(prefix))
+          .slice(prefix.length),
+      );
+    return {
+      face: keys(".sn-pic .sn-dial", "dial-"),
+      list: keys(".sn-panel .sn-row", "row-"),
+      gauges: keys(".sn-cell", "cell-"),
+    };
+  };
+
+  it("keeps the known readings, once each", () => {
+    expect(shown_readings(undefined)).toHaveLength(10);
+    expect(shown_readings(["o2", "x", "ph", "o2"])).toEqual(["o2", "ph"]);
+    expect(shown_readings([])).toEqual([]);
+  });
+
+  it("shortens the values for the middle of a gauge", () => {
+    expect(short_value("lux", 722)).toBe("722");
+    expect(short_value("lux", 999.7)).toBe("1.0k");
+    expect(short_value("kelvin", 11333)).toBe("11.3k");
+    expect(short_value("nh4", 0.083, "ppm")).toBe(".083");
+    expect(short_value("nh4", 1.234, "ppm")).toBe("1.23");
+    expect(short_value("nh4", 9.64, "ppb")).toBe("9.6");
+    expect(short_value("nh4", 69.63, "ppb")).toBe("70");
+    expect(short_value("o2", 7.72)).toBe("7.7");
+  });
+
+  it("puts the first four on the monitor, the others beside it", async () => {
+    expect(layout(await mount(make_hass()))).toEqual({
+      face: ["temperature", "nh3", "ph", "slide"],
+      list: ["nh4", "o2", "par", "slide"],
+      gauges: [],
+    });
+    // Lux is not there: the next one takes its place; NH3 is hidden
+    const readings = ["par", "lux", "o2", "ph", "slide", "temperature"];
+    const el = await mount(make_hass(), options({ readings }));
+    expect(layout(el)).toEqual({
+      face: ["par", "o2", "ph", "slide"],
+      list: ["temperature"],
+      gauges: [],
+    });
+    expect(
+      el.shadowRoot.querySelector(".row-temperature").textContent,
+    ).toContain("25.6 °C");
+    expect(layout(await mount(make_hass(), options({ readings: [] })))).toEqual(
+      { face: [], list: [], gauges: [] },
+    );
+  });
+
+  it("draws the readings beside the monitor as gauges", async () => {
+    const hass = make_hass();
+    const el = await mount(
+      hass,
+      options({ side_style: "gauges", ranges: { par: [0, 100, 200, 240] } }),
+    );
+    expect(layout(el)).toMatchObject({
+      list: [],
+      gauges: ["nh4", "o2", "par", "slide"],
+    });
+    const root = el.shadowRoot;
+    // Out of its band, but the light goes out every night: no blinking
+    const par = root.querySelector(".dial-par");
+    expect(par.classList.contains("level-bad")).toBe(true);
+    expect(par.classList.contains("blink-slow")).toBe(false);
+    expect(root.querySelector(".cell-par").textContent).toContain("µmol/s·m²");
+    expect(root.querySelector(".cell-par .sn-mark")).toBeNull();
+    let opened = "";
+    el.addEventListener("hass-more-info", (e: any) => {
+      opened = e.detail.entityId;
+    });
+    par.click();
+    expect(opened).toBe("sensor.reef_par");
+    // Neither icons nor units
+    const bare = await mount(
+      hass,
+      options({ side_style: "gauges", show_icons: false, show_units: false }),
+    );
+    const cell = bare.shadowRoot.querySelector(".cell-par");
+    expect(cell.querySelector(".sn-name ha-icon")).toBeNull();
+    expect(cell.textContent).not.toContain("µmol");
+  });
+
+  it("shows or hides the icons and units of the rings and list", async () => {
+    const shown = async (values: any) => {
+      const root = (await mount(make_hass(), options(values))).shadowRoot;
+      const text = (selector: string) =>
+        root.querySelector(selector)?.textContent.replace(/\s+/g, "");
+      return {
+        temperature: text(".dial-temperature .sn-mark"),
+        inside: text(".dial-temperature > .sn-label"),
+        icon: !!root.querySelector(
+          ".dial-temperature > ha-icon:not(.sn-trend)",
+        ),
+        ph: text(".dial-ph .sn-mark"),
+        slide: text(".dial-slide .sn-mark"),
+        row_icon: !!root.querySelector(".row-par ha-icon"),
+        row: text(".row-par .sn-value"),
+      };
+    };
+    const all = await shown({});
+    expect(all).toMatchObject({
+      temperature: "25.6°C",
+      inside: undefined,
+      icon: true,
+      slide: "21d",
+      row_icon: true,
+      row: "250µmol/s·m²",
+    });
+    expect(await shown({ show_units: false })).toEqual({
+      ...all,
+      temperature: "25.6",
+      slide: "21",
+      row: "250",
+    });
+    expect(await shown({ show_icons: false })).toEqual({
+      ...all,
+      temperature: "°C",
+      inside: "25.6",
+      icon: false,
+      ph: "pH",
+      slide: undefined,
+      row_icon: false,
+    });
+  });
+
+  it("draws a value without bounds on a plain track", async () => {
+    const hass = make_hass();
+    const conf = options({
+      display_style: "gauges",
+      readings: ["par", "nh4", "o2"],
+    });
+    const el = await mount(hass, conf);
+    const par = el.shadowRoot.querySelector(".dial-par");
+    expect(par.classList.contains("level-none")).toBe(true);
+    expect(par.querySelector(".sn-needle")).toBeNull();
+    expect(par.querySelector(".sn-label").textContent.trim()).toBe("250");
+    // The unit is cut to what the face has room for
+    expect(par.querySelector(".sn-unit").textContent).toBe("µmol");
+    hass.states["sensor.reef_par"].state = "unknown";
+    hass.states["sensor.reef_oxygen_o2"] = { state: "unknown", attributes: {} };
+    const off = (await mount(hass, conf)).shadowRoot;
+    expect(off.querySelector(".dial-par").classList).toContain("level-off");
+    expect(off.querySelector(".dial-par .sn-label").textContent.trim()).toBe(
+      "—",
+    );
+    expect(off.querySelector(".dial-o2 .sn-label").textContent.trim()).toBe(
+      "O2",
+    );
+  });
+
+  it("orders, hides and resets the readings in the editor", async () => {
+    const el: any = await mount(make_hass(), options({}));
+    el.isEditorMode = true;
+    let saved: any = null;
+    el.addEventListener("config-changed", (e: any) => {
+      saved = e.detail.config.conf[FULL].devices.acct_100001;
+      el.setConfig(e.detail.config);
+    });
+    const refresh = async () => {
+      el.requestUpdate();
+      await el.updateComplete;
+    };
+    const click = async (selector: string) => {
+      el.shadowRoot.querySelector(selector).click();
+      await refresh();
+    };
+    await refresh();
+    expect(el.shadowRoot.querySelector(".reading-lux")).toBeNull();
+    expect(el.shadowRoot.querySelector(".reset")).toBeNull();
+    await click(".reading-nh4 .up");
+    // Lux, colour temperature and light, not there, are kept at the end
+    const absent = ["lux", "kelvin", "light"];
+    expect(saved.readings).toEqual(
+      ["temperature", "nh3", "ph", "nh4", "slide", "o2", "par"].concat(absent),
+    );
+    await click(".reading-temperature .down");
+    expect(saved.readings.slice(0, 2)).toEqual(["nh3", "temperature"]);
+    await click(".reading-nh3 input");
+    expect(saved.readings).not.toContain("nh3");
+    // Four on the monitor, two beside it, NH3 hidden
+    const places = [...el.shadowRoot.querySelectorAll(".sn-place")].map(
+      (place: any) => place.textContent.trim(),
+    );
+    expect(places).toEqual([
+      ...Array(4).fill("On the monitor"),
+      "Beside it",
+      "Beside it",
+    ]);
+    await click(".reading-nh3 input");
+    expect(saved.readings.slice(-4)).toEqual(["nh3", ...absent]);
+    await click(".reset");
+    expect(saved.readings).toBeUndefined();
+    const side = el.shadowRoot.querySelector("#side_style");
+    side.value = "gauges";
+    side.dispatchEvent(new Event("change"));
+    await refresh();
+    expect(saved.side_style).toBe("gauges");
+    // PAR has no usual bounds: they are typed in
+    expect(el.shadowRoot.querySelector(".bounds-par input").value).toBe("");
+  });
+
+  // Last: a custom element cannot be undefined again
+  it("drags the readings with ha-sortable when it is loaded", async () => {
+    customElements.define("ha-sortable", class extends HTMLElement {});
+    const el: any = await mount(make_hass(), options({}));
+    el.isEditorMode = true;
+    let saved: any = null;
+    el.addEventListener("config-changed", (e: any) => {
+      saved = e.detail.config.conf[FULL].devices.acct_100001;
+    });
+    el.requestUpdate();
+    await el.updateComplete;
+    expect(el.shadowRoot.querySelectorAll(".sn-reading .handle")).toHaveLength(
+      7,
+    );
+    expect(el.shadowRoot.querySelector(".move")).toBeNull();
+    el.shadowRoot
+      .querySelector("ha-sortable")
+      .dispatchEvent(
+        new CustomEvent("item-moved", { detail: { oldIndex: 6, newIndex: 0 } }),
+      );
+    expect(saved.readings.slice(0, 3)).toEqual(["par", "temperature", "nh3"]);
   });
 });

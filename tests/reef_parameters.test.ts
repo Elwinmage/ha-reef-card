@@ -570,6 +570,17 @@ describe("reef-parameters-card", () => {
     expect(arrow.className).toContain("desired");
     // A clean sparkline line is now drawn
     expect(card.shadowRoot!.querySelector(".spark polyline")).toBeTruthy();
+    // Shaded down to the bottom of the graph, unless told not to (issue #143)
+    const fill = card.shadowRoot!.querySelector(".spark .fill")!;
+    expect(fill.getAttribute("points")).toMatch(/^0,30 .* 100,30$/);
+    const config = (card as any)._config;
+    (card as any)._config = { ...config, graph_fill: false };
+    card.requestUpdate();
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelector(".spark .fill")).toBeNull();
+    (card as any)._config = config;
+    card.requestUpdate();
+    await card.updateComplete;
     // Its min/max are labelled on the ordinate, so the amplitude is readable
     const scale = card.shadowRoot!.querySelector(".spark-scale")!;
     const bounds = Array.from(scale.querySelectorAll("span")).map((s: any) =>

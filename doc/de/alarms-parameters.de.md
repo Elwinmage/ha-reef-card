@@ -72,6 +72,7 @@ Diese Optionen gelten für die ganze Karte und stehen alle im visuellen Editor:
 | `columns`       | automatisch (Standard), `1` bis `6`           | Kacheln nebeneinander, vereinfacht, wenn sie schmal sind; auf dem Telefon so viele, wie passen. Automatisch: zwei, eine auf dem Telefon |
 | `water`         | automatisch (Vorgabe), `marine`, `freshwater` | Wasser, für das die Standardgrenzen gelten. Automatisch: das Wasser des verfolgten Aquariums, ohne Aquarium Riff                        |
 | `stats`         | `true` (Vorgabe), `false`                     | Minimum, Mittelwert und Maximum über das Zeitfenster, die Extremwerte mit Datum                                                         |
+| `graph_fill`    | `true` (Vorgabe), `false`                     | Die Fläche unter den Kurven ist in den Farben der Zonen schattiert                                                                      |
 | `colors`        | fünf Farben                                   | Farben der Zonen: Gefahr unten, akzeptabel unten, gewünscht, akzeptabel oben, Gefahr oben. `null` behält die Farbe des Themes           |
 
 Ein Wert kann eigene `ranges` und `colors` haben: Im Editor steht jede Farbe zwischen den Grenzen ihrer Zone, und ↺ stellt die Vorgaben wieder her.
@@ -94,6 +95,19 @@ Die Kurve nimmt für jeden ihrer Werte die Farbe seiner Zone an, nicht die des l
 In Süßwasser haben `temperature ph kh no2 no3 po4 o2` eigene übliche Grenzen, `nh3 nh4` behalten ihre; die übrigen werden ohne Zonen angezeigt, bis Sie ihnen `ranges` geben. Die Standardgrenzen folgen der Einheit des Sensors (NH4 in ppb oder ppm, °C oder °F); die von Ihnen eingegebenen `ranges` gelten in dieser Einheit.
 
 `par`, `lux` und `kelvin` (Licht) haben keine üblichen Grenzen: Sie hängen von den Korallen und der Uhrzeit ab. Geben Sie ihnen `ranges`, um eine Anzeige zu erhalten.
+
+### Größen (card-mod)
+
+Die Höhe des Diagramms und des Balkens sowie die Größe des Werts lassen sich mit [card-mod](https://github.com/thomasloven/lovelace-card-mod) ändern. Lassen Sie `ha-card` am Anfang jeder Regel stehen: Sonst haben die Stile der Karte Vorrang.
+
+```yaml
+type: custom:reef-parameters-card
+card_mod:
+  style: |
+    ha-card .spark { height: 60px; } /* Diagramm */
+    ha-card .gauge { height: 18px; } /* Balken */
+    ha-card .value b { font-size: 34px; } /* Wert */
+```
 
 ### Reihenfolge der Werte
 

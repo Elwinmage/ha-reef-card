@@ -65,10 +65,15 @@ export const SENEYE_ENTITIES = {
 export type SeneyeKey = keyof typeof SENEYE_ENTITIES;
 export type SeneyeEntities = Partial<Record<SeneyeKey, string>>;
 
-/** Readings drawn on the body of the monitor, in its order. */
-export const BODY_READINGS = ["temperature", "nh3", "ph"] as const;
-/** Readings listed beside it, when the model has them (Reef). */
-export const SIDE_READINGS = [
+/**
+ * What the view shows, in its default order: the first FACE_SLOTS are drawn on
+ * the monitor (as printed on it), the others beside it.
+ */
+export const READINGS = [
+  "temperature",
+  "nh3",
+  "ph",
+  "slide",
   "nh4",
   "o2",
   "par",
@@ -76,6 +81,42 @@ export const SIDE_READINGS = [
   "kelvin",
   "light",
 ] as const;
+export type Reading = (typeof READINGS)[number];
+/** Places on the face of the monitor. */
+export const FACE_SLOTS = 4;
+/** Printed on every monitor: shown, greyed, even without their entity. */
+export const PRINTED: readonly Reading[] = READINGS.slice(0, FACE_SLOTS);
+/** Readings of the light: they follow the day, out of band is no alert. */
+export const LIGHT_READINGS: readonly Reading[] = [
+  "par",
+  "lux",
+  "kelvin",
+  "light",
+];
+
+/**
+ * Readings to show, in order.
+ * @param configured: the `readings` option; what it leaves out is hidden
+ */
+export function shown_readings(configured: unknown): Reading[] {
+  if (!Array.isArray(configured)) return [...READINGS];
+  return [...new Set(configured)].filter((key) => READINGS.includes(key));
+}
+
+/** A value short enough for the middle of a gauge. */
+export function short_value(key: Reading, value: number, unit = ""): string {
+  if (LIGHT_READINGS.includes(key)) {
+    return Math.abs(value) >= 999.5
+      ? `${(value / 1000).toFixed(1)}k`
+      : value.toFixed(0);
+  }
+  if (key === "nh3" || key === "nh4") {
+    if (unit === "ppb") return value.toFixed(value < 9.95 ? 1 : 0);
+    return value < 1 ? value.toFixed(3).replace(/^0/, "") : value.toFixed(2);
+  }
+  return value.toFixed(1);
+}
+
 /** Binary sensors (the others are sensors). */
 const BINARY: SeneyeKey[] = [
   "disconnected",
@@ -288,7 +329,8 @@ export function resolve_seneye_entities(
   return found;
 }
 
-export type Level = "ok" | "warn" | "bad" | "off";
+/** "off": no value; "none": a value nothing judges. */
+export type Level = "ok" | "warn" | "bad" | "off" | "none";
 
 /**
  * Level of a value against its zones [min, low, high, max]: inside low-high
@@ -324,6 +366,8 @@ export const RANGED_READINGS = [
   "nh3",
   "nh4",
   "o2",
+  "par",
+  "lux",
 ] as const;
 
 /**

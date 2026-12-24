@@ -11,17 +11,20 @@
  * - power and cloud: connected, stale readings, disconnected.
  *
  * Two looks (device option `display_style`): `rings` (the icon in a ring of
- * its colour) and `gauges` (each dial a gauge of the reference range, the
- * value in the middle, what it measures on its left: the mark printed on the
- * monitor, `show_icons`, and the unit, `show_units`). The bands are those of the parameters catalog
+ * its colour, the value on its left) and `gauges` (each dial a gauge of the
+ * reference range, the value in the middle, the icon on its left). The icons
+ * (`show_icons`) and the units (`show_units`) can be hidden, on the monitor
+ * and beside it; a ring without its icon has the value inside. The bands are those of the parameters catalog
  * (reeftank / redsea), the same as the parameters card, for the water the
  * monitor is in: the `water` device option, else the one of the reeftank
  * aquarium it is placed in, else marine for a Reef. A Home or Pond monitor
  * whose water is unknown reads Seneye's own status for its temperature and
  * pH. `ranges` in the device options overrides the bands.
  *
- * NH4, O2 and the light readings of a Reef, which have no place on the
- * face, are listed beside it, with the red, green and blue shares of the
+ * The `readings` device option orders the readings and hides those it leaves
+ * out: the first four the monitor has are on its face, the others (by default
+ * NH4, O2 and the light readings of a Reef) beside it, as a list or as gauges
+ * (`side_style`), with the red, green and blue shares of the
  * light (`show_spectrum`) when the integration reads them from seneye.me:
  * three bars, or a curve through them (`spectrum_style`).
  */
@@ -32,6 +35,7 @@ import type { HassConfig } from "../../types/index";
 
 import i18n from "../../translations/myi18n";
 import { RSDevice } from "../device";
+import { sortable_rows, style_sortable } from "../../base/sortable_rows";
 import {
   CHEMISTRIES,
   DEFAULT_RANGES,
@@ -51,13 +55,16 @@ import {
   config,
   FACE,
   SENEYE_STYLES,
+  SIDE_STYLES,
   type SeneyeStyle,
 } from "./seneye.mapping";
 import {
-  BODY_READINGS,
+  FACE_SLOTS,
+  LIGHT_READINGS,
+  PRINTED,
   RANGED_READINGS,
+  READINGS,
   SENEYE_PARAMETERS,
-  SIDE_READINGS,
   SLIDE_LIFE_DAYS,
   SPECTRUM_CHANNELS,
   SPECTRUM_NM,
@@ -67,34 +74,43 @@ import {
   number_state,
   read_spectra,
   resolve_seneye_entities,
+  short_value,
+  shown_readings,
   slide_level,
   smooth_path,
   spectrum_entities,
   trend_of,
   zones_of,
   type Level,
+  type Reading,
   type SeneyeEntities,
   type SeneyeKey,
   type SeneyeSpectrum,
   type SpectrumStyle,
 } from "../../utils/seneye";
 
-/** Icon of a reading, or its symbol when it has none. */
-const FACE_ICONS: Partial<Record<SeneyeKey, string>> = {
+/** Icon of a reading on a dial, or its symbol. */
+const FACE_ICONS: Partial<Record<Reading, string>> = {
   temperature: "mdi:thermometer",
-};
-const SYMBOLS: Partial<Record<SeneyeKey, TemplateResult>> = {
-  nh3: html`NH<sub>3</sub>`,
-  ph: html`pH`,
-};
-const SLIDE_ICON = "mdi:sim-outline";
-const SIDE_ICONS: Record<string, string> = {
-  nh4: "mdi:molecule",
-  o2: "mdi:chart-bubble",
+  slide: "mdi:sim-outline",
   par: "mdi:white-balance-sunny",
   lux: "mdi:brightness-5",
   kelvin: "mdi:palette",
   light: "mdi:lightbulb-on-outline",
+};
+const SYMBOLS: Partial<Record<Reading, TemplateResult>> = {
+  nh3: html`NH<sub>3</sub>`,
+  ph: html`pH`,
+  nh4: html`NH<sub>4</sub>`,
+  o2: html`O<sub>2</sub>`,
+};
+/** Icon of a reading in the list. */
+const LIST_ICONS: Partial<Record<Reading, string>> = {
+  ...FACE_ICONS,
+  nh3: "mdi:molecule",
+  ph: "mdi:ph",
+  nh4: "mdi:molecule",
+  o2: "mdi:chart-bubble",
 };
 const TREND_ICONS = {
   "1": "mdi:arrow-top-right",
@@ -109,7 +125,12 @@ const GAUGE_SWEEP = 260;
 const GAUGE_END = 0.1;
 
 export class Seneye extends RSDevice {
-  static override styles = [style_common, style_animations, style_seneye];
+  static override styles = [
+    style_common,
+    style_animations,
+    style_sortable,
+    style_seneye,
+  ];
 
   private _entities: SeneyeEntities | null = null;
   private _spectrum_ids: string[] = [];
@@ -240,14 +261,21 @@ export class Seneye extends RSDevice {
     level: Level;
     trend: -1 | 0 | 1 | null;
     zones: number[] | null;
+    judged: boolean;
   } {
     const state = this._state(key);
     const value = number_state(this._hass, this._get_entities()[key]);
     const zones = this._zones(key);
+    const status = state?.attributes?.status;
+    const judged =
+      zones !== null ||
+      (status !== undefined && status !== null) ||
+      (PRINTED as string[]).includes(key);
     return {
       value,
       zones,
-      level: level_of(value, zones, state?.attributes?.status),
+      judged,
+      level: judged || value === null ? level_of(value, zones, status) : "none",
       trend: value === null ? null : trend_of(state?.attributes?.trend),
     };
   }
@@ -268,7 +296,11 @@ export class Seneye extends RSDevice {
   }
 
   /** "25.6 °C" for a tooltip or a row. */
-  private _formatted(key: SeneyeKey, value: number | null): string {
+  private _formatted(
+    key: SeneyeKey,
+    value: number | null,
+    with_unit = true,
+  ): string {
     if (value === null) return "—";
     const unit = this._state(key)?.attributes?.unit_of_measurement ?? "";
     const digits =
@@ -281,7 +313,7 @@ export class Seneye extends RSDevice {
           : ["lux", "par", "kelvin"].includes(key)
             ? 0
             : 1;
-    return `${value.toFixed(digits)}${unit && unit !== "pH" ? " " + unit : ""}`;
+    return `${value.toFixed(digits)}${unit && unit !== "pH" && with_unit ? " " + unit : ""}`;
   }
 
   // ── The face ──────────────────────────────────────────────────────────
@@ -342,9 +374,11 @@ export class Seneye extends RSDevice {
         needle = Math.min(1, Math.max(0, (value - lo) / (span_all || 1)));
       }
     } else {
-      // No band: a track of the level Seneye gives, the needle in the middle
+      // No band: a track of the level Seneye gives, the needle in the middle;
+      // a bare track when nothing judges the value
       segments = [arc(0, 1, level)];
-      if (value !== null) needle = gauge_position(value, null);
+      if (value !== null && level !== "none")
+        needle = gauge_position(value, null);
     }
     const [nx, ny] = needle === null ? [0, 0] : point(needle);
     return svg`<svg viewBox="0 0 40 40" aria-hidden="true">
@@ -357,67 +391,126 @@ export class Seneye extends RSDevice {
     </svg>`;
   }
 
-  /** Value printed inside a gauge. */
-  private _gauge_text(key: SeneyeKey, value: number | null): string {
-    if (value === null) return key === "temperature" ? "—" : "";
-    if (key === "nh3") return value.toFixed(3).replace(/^0/, "");
-    if (key === "ph") return value.toFixed(1);
-    return value.toFixed(1);
-  }
-
-  /** What a gauge measures, on its left: its mark, its unit, or both. */
-  private _mark(key: (typeof BODY_READINGS)[number]): TemplateResult | string {
-    // A pH has no unit to speak of: its symbol, once
-    const unit =
-      key === "ph" ? "pH" : this._state(key)?.attributes?.unit_of_measurement;
-    const icon = this._shows("show_icons")
-      ? FACE_ICONS[key]
-        ? html`<ha-icon icon="${FACE_ICONS[key]}"></ha-icon>`
-        : html`<b>${SYMBOLS[key]}</b>`
-      : "";
+  /** On the left of a dial: the mark of a gauge or the value of a ring
+      (what is not in its middle), and the unit. */
+  private _mark(key: Reading, style: SeneyeStyle): TemplateResult | string {
+    let mark: TemplateResult | string = "";
+    if (this._shows("show_icons")) {
+      if (style === "rings") mark = html`<b>${this._short(key)}</b>`;
+      else if (FACE_ICONS[key])
+        mark = html`<ha-icon icon="${FACE_ICONS[key]}"></ha-icon>`;
+      else mark = html`<b>${SYMBOLS[key]}</b>`;
+    }
+    // Room for a few letters only: "µmol/s·m²" is cut to "µmol"
+    const unit = this._unit(key).split("/s")[0];
     const text =
-      this._shows("show_units") && unit && !(key === "ph" && icon)
+      unit && !(key === "ph" && mark)
         ? html`<span class="sn-unit">${unit}</span>`
         : "";
-    return icon || text ? html`<div class="sn-mark">${icon}${text}</div>` : "";
+    return mark || text ? html`<div class="sn-mark">${mark}${text}</div>` : "";
   }
 
-  private _dial(key: (typeof BODY_READINGS)[number]): TemplateResult {
-    const { value, level, trend, zones } = this.reading(key);
-    const style = this.style_of();
-    const place = FACE[key];
-    const title = `${i18n._("seneye_" + key)}: ${this._formatted(key, value)}`;
-    let inner: TemplateResult;
-    if (style === "gauges") {
-      const text = this._gauge_text(key, value);
-      inner = html`${this._gauge(value, zones, level)}
-        <span class="sn-label ${value === null ? "lv-off" : ""}"
-          >${text || SYMBOLS[key] || ""}</span
-        >${this._mark(key)}`;
-    } else {
-      const icon = FACE_ICONS[key];
-      inner = html`${this._ring(level)}
-      ${
-        icon
-          ? html`<ha-icon class="lv-${level}" icon="${icon}"></ha-icon>`
-          : html`<span class="sn-label lv-${level}">${SYMBOLS[key]}</span>`
-      }`;
+  /** The value of a reading in a few characters. */
+  private _short(key: Reading): string {
+    if (key === "slide") {
+      const days = this.slide_days();
+      const unit = this._shows("show_units") ? i18n._("seneye_day_short") : "";
+      return days === null ? "—" : `${Math.max(0, days)}${unit}`;
     }
+    const unit = this._state(key)?.attributes?.unit_of_measurement;
+    const { value } = this.reading(key);
+    return value === null ? "—" : short_value(key, value, unit);
+  }
+
+  /** Unit written with a dial; none when the units are hidden. */
+  private _unit(key: Reading): string {
+    if (key === "slide" || !this._shows("show_units")) return "";
+    // A pH has no unit to speak of: its symbol, once
+    return key === "ph"
+      ? "pH"
+      : (this._state(key)?.attributes?.unit_of_measurement ?? "");
+  }
+
+  /** The entity behind a reading. */
+  private _key(key: Reading): SeneyeKey {
+    return key === "slide" ? "slide_days_left" : key;
+  }
+
+  /** Whether the monitor has a reading. */
+  private _has(key: Reading): boolean {
+    return PRINTED.includes(key) || !!this._get_entities()[this._key(key)];
+  }
+
+  /** Name and value of a reading, for a tooltip. */
+  private _title(key: Reading): string {
+    if (key === "slide") {
+      const days = this.slide_days();
+      return this._flag("wrong_slide")
+        ? i18n._("seneye_wrong_slide")
+        : `${i18n._("seneye_slide")}: ${days === null ? "—" : i18n._("seneye_days", { days })}`;
+    }
+    return `${i18n._("seneye_" + key)}: ${this._formatted(key, this.reading(key).value)}`;
+  }
+
+  /** Ring or gauge of a reading, with what stands in its middle. */
+  private _drawing(key: Reading, style: SeneyeStyle, level: Level) {
+    const icon = FACE_ICONS[key];
+    const text = html`<span class="sn-label lv-${level}"
+      >${this._short(key)}</span
+    >`;
+    if (style === "rings") {
+      const days = key === "slide" ? this.slide_days() : null;
+      const symbol = icon
+        ? html`<ha-icon class="lv-${level}" icon="${icon}"></ha-icon>`
+        : html`<span class="sn-label lv-${level}">${SYMBOLS[key]}</span>`;
+      return html`${this._ring(level, days === null ? 1 : days / SLIDE_LIFE_DAYS)}
+      ${this._shows("show_icons") ? symbol : text}`;
+    }
+    if (key === "slide") return html`${this._ring(level)} ${text}`;
+    const { value, zones } = this.reading(key);
+    return html`${this._gauge(value, zones, level)}
+      <span class="sn-label ${value === null ? "lv-off" : ""}"
+        >${value === null ? (SYMBOLS[key] ?? "—") : this._short(key)}</span
+      >`;
+  }
+
+  private _level(key: Reading): Level {
+    return key === "slide"
+      ? slide_level(
+          this.slide_days(),
+          this._flag("slide_expired"),
+          this._flag("wrong_slide"),
+        )
+      : this.reading(key).level;
+  }
+
+  private _trend(key: Reading, css: string): TemplateResult | string {
+    const trend = key === "slide" ? null : this.reading(key).trend;
+    return trend === null
+      ? ""
+      : html`<ha-icon
+          class="${css} trend-${trend}"
+          icon="${TREND_ICONS[String(trend) as "1" | "0" | "-1"]}"
+        ></ha-icon>`;
+  }
+
+  /** A dial: on the face at `place`, else a gauge beside the monitor. */
+  private _dial(
+    key: Reading,
+    place?: { x: number; y: number },
+  ): TemplateResult {
+    const level = this._level(key);
+    const style = place ? this.style_of() : "gauges";
+    // The light goes out of its band every night: no blinking for it
+    const alert = level === "bad" && !LIGHT_READINGS.includes(key);
     return html`<div
-      class="sn-dial ${style} dial-${key} level-${level} ${level === "bad" ? "blink-slow" : ""}"
-      style="left:${place.x}%;top:${place.y}%;width:${FACE.dial}%"
-      title="${title}"
-      @click="${() => this._more_info(key)}"
+      class="sn-dial ${style} dial-${key} level-${level} ${alert ? "blink-slow" : ""}"
+      style="${place ? `left:${place.x}%;top:${place.y}%;width:${FACE.dial}%` : ""}"
+      title="${this._title(key)}"
+      @click="${() => this._more_info(this._key(key))}"
     >
-      ${inner}
-      ${
-        trend === null
-          ? ""
-          : html`<ha-icon
-              class="sn-trend trend-${trend}"
-              icon="${TREND_ICONS[String(trend) as "1" | "0" | "-1"]}"
-            ></ha-icon>`
-      }
+      ${this._drawing(key, style, level)} ${place ? this._mark(key, style) : ""}
+      ${this._trend(key, "sn-trend")}
     </div>`;
   }
 
@@ -430,41 +523,6 @@ export class Seneye extends RSDevice {
     return Number.isFinite(at)
       ? Math.floor((at - Date.now()) / 86400000)
       : null;
-  }
-
-  private _slide_dial(): TemplateResult {
-    const days = this.slide_days();
-    const level = slide_level(
-      days,
-      this._flag("slide_expired"),
-      this._flag("wrong_slide"),
-    );
-    const style = this.style_of();
-    const title = this._flag("wrong_slide")
-      ? i18n._("seneye_wrong_slide")
-      : `${i18n._("seneye_slide")}: ${days === null ? "—" : i18n._("seneye_days", { days })}`;
-    const inner =
-      style === "gauges"
-        ? html`${this._ring(level)}
-            <span class="sn-label lv-${level}"
-              >${days === null ? "—" : `${Math.max(0, days)}${this._shows("show_units") ? i18n._("seneye_day_short") : ""}`}</span
-            >${
-              this._shows("show_icons")
-                ? html`<div class="sn-mark sn-mark-right">
-                    <ha-icon icon="${SLIDE_ICON}"></ha-icon>
-                  </div>`
-                : ""
-            }`
-        : html`${this._ring(level, days === null ? 1 : days / SLIDE_LIFE_DAYS)}
-            <ha-icon class="lv-${level}" icon="${SLIDE_ICON}"></ha-icon>`;
-    return html`<div
-      class="sn-dial ${style} dial-slide level-${level} ${level === "bad" ? "blink-slow" : ""}"
-      style="left:${FACE.slide.x}%;top:${FACE.slide.y}%;width:${FACE.dial}%"
-      title="${title}"
-      @click="${() => this._more_info("slide_days_left")}"
-    >
-      ${inner}
-    </div>`;
   }
 
   private _small(
@@ -515,7 +573,7 @@ export class Seneye extends RSDevice {
         stale ? "stale_readings" : "last_reading",
         "sn-cloud",
       )}
-      ${BODY_READINGS.map((key) => this._dial(key))} ${this._slide_dial()}
+      ${this._places().face.map((key, i) => this._dial(key, FACE.slots[i]))}
       ${
         water
           ? html`<ha-icon
@@ -536,26 +594,88 @@ export class Seneye extends RSDevice {
 
   // ── Side panel ────────────────────────────────────────────────────────
 
-  private _row(key: (typeof SIDE_READINGS)[number]): TemplateResult | string {
-    if (!this._get_entities()[key]) return "";
-    const { value, level, trend, zones } = this.reading(key);
+  /** Readings on the face, and beside the monitor. */
+  private _places(): { face: Reading[]; side: Reading[] } {
+    const configured = (this.config as any)?.readings;
+    const shown = shown_readings(configured).filter((key) => this._has(key));
+    const side = shown.slice(FACE_SLOTS);
+    // The rings do not tell the days of the slide: unless the readings were
+    // chosen, they are beside the monitor too
+    if (!Array.isArray(configured)) side.push("slide");
+    return { face: shown.slice(0, FACE_SLOTS), side };
+  }
+
+  /** Icon before the name of a reading beside the monitor. */
+  private _list_icon(key: Reading): TemplateResult | string {
+    return this._shows("show_icons")
+      ? html`<ha-icon icon="${LIST_ICONS[key]}"></ha-icon>`
+      : "";
+  }
+
+  private _row(key: Reading): TemplateResult {
+    const days = this.slide_days();
+    const text =
+      key !== "slide"
+        ? this._formatted(
+            key,
+            this.reading(key).value,
+            this._shows("show_units"),
+          )
+        : days === null
+          ? "—"
+          : i18n._("seneye_days", { days: Math.max(0, days) });
     return html`<div
       class="sn-row row-${key}"
-      @click="${() => this._more_info(key)}"
+      @click="${() => this._more_info(this._key(key))}"
     >
-      <ha-icon icon="${SIDE_ICONS[key]}"></ha-icon>
+      ${this._list_icon(key)}
       <span class="sn-name">${i18n._("seneye_" + key)}</span>
-      <span class="sn-value">${this._formatted(key, value)}</span>
+      <span class="sn-value">${text}</span>
+      ${this._trend(key, "sn-row-trend")}
       ${
-        trend === null
-          ? ""
-          : html`<ha-icon
-              class="sn-row-trend"
-              icon="${TREND_ICONS[String(trend) as "1" | "0" | "-1"]}"
-            ></ha-icon>`
+        key !== "slide" && this.reading(key).judged
+          ? html`<span class="sn-dot lv-${this._level(key)}"></span>`
+          : ""
       }
-      ${zones ? html`<span class="sn-dot lv-${level}"></span>` : ""}
     </div>`;
+  }
+
+  /** A gauge beside the monitor, its name and unit under it. */
+  private _cell(key: Reading): TemplateResult {
+    const unit = key === "ph" ? "" : this._unit(key);
+    return html`<div class="sn-cell cell-${key}">
+      ${this._dial(key)}
+      <span class="sn-name">
+        ${this._list_icon(key)}
+        ${i18n._("seneye_" + key)}${unit ? html` <i>${unit}</i>` : ""}
+      </span>
+    </div>`;
+  }
+
+  private _side_gauges(): boolean {
+    return this.get_config_value("side_style") === "gauges";
+  }
+
+  /** The readings beside the monitor, then its light spectrum; in the list,
+   * the slide ends it as long as the readings were not ordered. */
+  private _side(): unknown {
+    const spectra = this._shows("show_spectrum")
+      ? read_spectra(this._hass, this._spectrum_ids).map((spectrum) =>
+          this._spectrum(spectrum),
+        )
+      : [];
+    const { side } = this._places();
+    if (this._side_gauges()) {
+      return html`<div class="sn-cells">
+          ${side.map((key) => this._cell(key))}
+        </div>
+        ${spectra}`;
+    }
+    const rows = side.map((key) => this._row(key));
+    const last = Array.isArray((this.config as any)?.readings)
+      ? []
+      : rows.splice(-1);
+    return [...rows, ...spectra, ...last];
   }
 
   /** Red, green and blue shares of the light, as Seneye reports them. */
@@ -735,7 +855,6 @@ export class Seneye extends RSDevice {
       </div>`;
     }
 
-    const days = this.slide_days();
     return html`<div class="sn-root">
       ${this._render_elements(true)}
       <div class="sn-stage">${this._render_face()}</div>
@@ -743,24 +862,7 @@ export class Seneye extends RSDevice {
         <div class="sn-title">
           <span>${this.device?.name ?? ""}</span>${this._chips()}
         </div>
-        ${SIDE_READINGS.map((key) => this._row(key))}
-        ${
-          this._shows("show_spectrum")
-            ? read_spectra(this._hass, this._spectrum_ids).map((spectrum) =>
-                this._spectrum(spectrum),
-              )
-            : ""
-        }
-        <div
-          class="sn-row row-slide"
-          @click="${() => this._more_info("slide_days_left")}"
-        >
-          <ha-icon icon="${SLIDE_ICON}"></ha-icon>
-          <span class="sn-name">${i18n._("seneye_slide")}</span>
-          <span class="sn-value"
-            >${days === null ? "—" : i18n._("seneye_days", { days: Math.max(0, days) })}</span
-          >
-        </div>
+        ${this._side()}
       </div>
     </div>`;
   }
@@ -791,13 +893,30 @@ export class Seneye extends RSDevice {
             </option>`,
         )}
       </select>
-      ${
-        current === "gauges"
-          ? html`<div class="sn-option">
-              ${this._check("show_icons")}${this._check("show_units")}
-            </div>`
-          : ""
-      }
+      <div class="sn-option">
+        <label for="side_style">${i18n._("seneye_side_style")}</label>
+        <select
+          id="side_style"
+          @change="${(e: Event) =>
+            this.set_config_value(
+              "side_style",
+              (e.target as HTMLSelectElement).value,
+            )}"
+        >
+          ${SIDE_STYLES.map(
+            (style) =>
+              html`<option
+                value="${style}"
+                ?selected="${(style === "gauges") === this._side_gauges()}"
+              >
+                ${i18n._("seneye_style_" + style)}
+              </option>`,
+          )}
+        </select>
+      </div>
+      <div class="sn-option">
+        ${this._check("show_icons")}${this._check("show_units")}
+      </div>
       ${
         spectrum_entities(this._hass, this._device_ids()).length
           ? html`<div class="sn-option">
@@ -828,8 +947,67 @@ export class Seneye extends RSDevice {
             </div>`
           : ""
       }
-      ${this._bands_editor()}
+      ${this._readings_editor()} ${this._bands_editor()}
     </form>`;
+  }
+
+  /** The readings the monitor has: shown or not, and their order. */
+  private _readings_editor(): TemplateResult {
+    const configured = (this.config as any)?.readings;
+    const all = shown_readings(configured);
+    const shown = all.filter((key) => this._has(key));
+    const hidden = READINGS.filter((k) => this._has(k) && !all.includes(k));
+    // What this monitor does not have keeps its place, last
+    const write = (keys: Reading[]) => {
+      this.set_config_value("readings", [
+        ...keys,
+        ...all.filter((key) => !this._has(key)),
+      ]);
+      this.requestUpdate();
+    };
+    const row = (key: Reading, mover: unknown = "", index = -1) =>
+      html`<div class="sn-reading reading-${key}">
+        ${mover}
+        <label
+          ><input
+            type="checkbox"
+            .checked="${index >= 0}"
+            @change="${() =>
+              write(
+                index >= 0 ? shown.filter((k) => k !== key) : [...shown, key],
+              )}"
+          />${i18n._("seneye_" + key)}</label
+        >
+        ${
+          index < 0
+            ? ""
+            : html`<span class="sn-place"
+                >${i18n._(index < FACE_SLOTS ? "seneye_on_face" : "seneye_beside")}</span
+              >`
+        }
+      </div>`;
+    return html`<div class="sn-option sn-readings">
+      ${sortable_rows(shown, row, (from, to) => {
+        const keys = [...shown];
+        keys.splice(to, 0, ...keys.splice(from, 1));
+        write(keys);
+      })}
+      ${hidden.map((key) => row(key))}
+      ${
+        Array.isArray(configured)
+          ? html`<button
+              type="button"
+              class="reset"
+              @click="${() => {
+                this.set_config_value("readings", undefined);
+                this.requestUpdate();
+              }}"
+            >
+              ↺ ${i18n._("parameters_editor_reset")}
+            </button>`
+          : ""
+      }
+    </div>`;
   }
 
   /** Check box of an option that is on by default. */

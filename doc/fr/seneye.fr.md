@@ -65,15 +65,19 @@ Avec `spectrum_style: curve`, le spectre _brut_ : une courbe passant par les tro
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option           | Valeurs                                          | Effet                                                                                                                                                                                                                         |
-| ---------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style`  | `rings` (par défaut), `gauges`                   | `rings` : l'icône dans un anneau de sa couleur. `gauges` : chaque cadran est une jauge de la plage, la valeur au centre et une aiguille où elle se trouve                                                                     |
-| `show_icons`     | oui (par défaut), `false`                        | Avec `gauges` : le symbole imprimé sur l'appareil à côté de chaque jauge (thermomètre, NH3, pH, cartouche)                                                                                                                    |
-| `show_units`     | oui (par défaut), `false`                        | Avec `gauges` : l'unité à côté de chaque jauge (°C, ppm, pH), seule ou sous le symbole ; les jours de la cartouche                                                                                                            |
-| `show_spectrum`  | oui (par défaut), `false`                        | Les parts de rouge, vert et bleu de la lumière à côté de l'appareil, quand l'intégration les a                                                                                                                                |
-| `spectrum_style` | `bars` (barres, par défaut), `curve` (courbe)    | Aspect du spectre lumineux                                                                                                                                                                                                    |
-| `water`          | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les plages par défaut sont prises. Automatique : l'eau de l'aquarium ReefTank où le moniteur est placé, sinon récifal pour un Seneye Reef ; un Home ou un Pond dans une eau inconnue lit l'alerte de Seneye |
-| `ranges`         | `{mesure: [min, bas, haut, max]}`                | Vos propres plages, pour `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max : zone acceptable, bas/haut : plage de référence)                                                                                                   |
+| Option           | Valeurs                                          | Effet                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `display_style`  | `rings` (par défaut), `gauges`                   | `rings` : l'icône dans un anneau de sa couleur, la valeur à sa gauche. `gauges` : chaque cadran est une jauge de la plage, la valeur au centre et une aiguille où elle se trouve                                                                 |
+| `side_style`     | `list` (par défaut), `gauges`                    | Aspect des mesures à côté du moniteur                                                                                                                                                                                                            |
+| `readings`       | liste de mesures                                 | Les mesures à afficher, dans l'ordre : les quatre premières que possède le moniteur sont sur lui, les autres à côté ; celles qui manquent sont masquées. Parmi `temperature`, `nh3`, `ph`, `slide`, `nh4`, `o2`, `par`, `lux`, `kelvin`, `light` |
+| `show_icons`     | oui (par défaut), `false`                        | Les icônes et symboles (thermomètre, NH3, pH, cartouche...), sur le moniteur et à côté. Sans eux, l'anneau contient la valeur                                                                                                                    |
+| `show_units`     | oui (par défaut), `false`                        | Les unités (°C, ppm, pH...), sur le moniteur et à côté                                                                                                                                                                                           |
+| `show_spectrum`  | oui (par défaut), `false`                        | Les parts de rouge, vert et bleu de la lumière à côté de l'appareil, quand l'intégration les a                                                                                                                                                   |
+| `spectrum_style` | `bars` (barres, par défaut), `curve` (courbe)    | Aspect du spectre lumineux                                                                                                                                                                                                                       |
+| `water`          | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les plages par défaut sont prises. Automatique : l'eau de l'aquarium ReefTank où le moniteur est placé, sinon récifal pour un Seneye Reef ; un Home ou un Pond dans une eau inconnue lit l'alerte de Seneye                    |
+| `ranges`         | `{mesure: [min, bas, haut, max]}`                | Vos propres plages, pour `temperature`, `ph`, `nh3`, `nh4`, `o2`, `par`, `lux` (min/max : zone acceptable, bas/haut : plage de référence)                                                                                                        |
+
+`par` et `lux` n'ont pas de bornes usuelles : sans `ranges`, leur jauge est un simple arc neutre. Donnez-leur 0 comme minimum, sinon elles sont rouges chaque nuit.
 
 L'aspect se choisit dans l'éditeur de la carte (_Cadrans_). En YAML :
 
@@ -83,6 +87,8 @@ conf:
     devices:
       <id de l'appareil>:
         display_style: gauges
+        side_style: gauges
+        readings: [temperature, nh3, ph, o2, nh4, par, slide]
         ranges:
           temperature: [22, 24, 27, 29]
           ph: [6.5, 6.8, 7.6, 8]

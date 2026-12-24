@@ -28,6 +28,14 @@ export default css`
     color: var(--sn-off);
   }
 
+  /* A value nothing judges: plain, not grey as a missing one */
+  .lv-none {
+    color: var(--sn-ink, var(--primary-text-color, #212121));
+  }
+  .sn-dial svg .lv-none {
+    opacity: 0.3;
+  }
+
   /* ── The monitor ─────────────────────────────────────────────────────── */
 
   .sn-stage {
@@ -130,8 +138,7 @@ export default css`
     color: var(--sn-muted);
   }
 
-  /* What a gauge measures, beside it (the slide: on its right, the brand is
-     printed on its left) */
+  /* What a gauge measures, beside it */
   .sn-mark {
     position: absolute;
     right: 100%;
@@ -144,12 +151,6 @@ export default css`
     font-size: 8cqw;
     line-height: 1;
     color: var(--sn-muted);
-  }
-
-  .sn-mark-right {
-    right: auto;
-    left: 100%;
-    transform: translate(3cqw, -50%);
   }
 
   .sn-mark b {
@@ -248,6 +249,57 @@ export default css`
   .sn-row .sn-row-trend {
     --mdc-icon-size: 16px;
     color: var(--sn-muted);
+  }
+
+  /* Gauges beside the monitor: the dials of its face, in the colours of the
+     theme */
+  .sn-cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px 6px;
+    --sn-ink: var(--primary-text-color, #212121);
+  }
+
+  .sn-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .sn-cell .sn-dial {
+    position: relative;
+    transform: none;
+    width: 58px;
+  }
+
+  .sn-cell .sn-dial .sn-label {
+    font-size: 14px;
+  }
+
+  .sn-cell .sn-label sub {
+    font-size: 10px;
+  }
+
+  .sn-cell .sn-trend {
+    --mdc-icon-size: 16px;
+    transform: translate(2px, -50%);
+  }
+
+  .sn-cell .sn-name {
+    font-size: 0.8em;
+    line-height: 1.25;
+    color: var(--sn-muted);
+  }
+
+  .sn-cell .sn-name ha-icon {
+    --mdc-icon-size: 14px;
+  }
+
+  .sn-cell .sn-name i {
+    font-style: normal;
+    white-space: nowrap;
   }
 
   /* Light spectrum: three bars, as Seneye reports them */
@@ -365,6 +417,28 @@ export default css`
 
   .sn-option {
     margin: 8px 0;
+  }
+
+  .sn-reading {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sn-reading label {
+    flex: 0 1 220px;
+  }
+
+  .sn-place {
+    font-size: 0.85em;
+    color: var(--secondary-text-color, #727272);
+  }
+
+  .sn-readings .reset {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--secondary-text-color, #727272);
   }
 
   .sn-bounds {

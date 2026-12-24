@@ -72,6 +72,7 @@ These options apply to the whole card and are all in the visual editor:
 | `columns`       | automatic (default), `1` to `6`             | Tiles side by side, lighter when they are narrow; on a phone, as many as fit. Automatic: two, one on a phone                  |
 | `water`         | automatic (default), `marine`, `freshwater` | Water the default bounds are taken for. Automatic: the water of the aquarium followed, reef without one                       |
 | `stats`         | `true` (default), `false`                   | Minimum, average and maximum over the window, the extremes with their date                                                    |
+| `graph_fill`    | `true` (default), `false`                   | The area under the curves is shaded in the colours of the zones                                                               |
 | `colors`        | five colours                                | Colours of the zones: danger low, acceptable low, desired, acceptable high, danger high. `null` keeps the colour of the theme |
 
 A parameter can have its own `ranges` and `colors`: in the editor, each colour stands between the bounds of its zone, and ↺ goes back to the defaults.
@@ -94,6 +95,19 @@ The curve takes the colour of the zone of each of its values, not the one of the
 In freshwater, `temperature ph kh no2 no3 po4 o2` have usual bounds of their own and `nh3 nh4` keep theirs; the others are shown without zones until you give them `ranges`. Default bounds follow the unit of the sensor (NH4 in ppb or ppm, °C or °F); the `ranges` you type are in that unit.
 
 `par`, `lux` and `kelvin` (light) have no usual bounds: they depend on the corals and on the hour. Give them `ranges` to get a gauge.
+
+### Sizes (card-mod)
+
+The height of the graph and of the bar, and the size of the value, can be changed with [card-mod](https://github.com/thomasloven/lovelace-card-mod). Keep `ha-card` at the start of each rule: without it, the styles of the card win.
+
+```yaml
+type: custom:reef-parameters-card
+card_mod:
+  style: |
+    ha-card .spark { height: 60px; } /* graph */
+    ha-card .gauge { height: 18px; } /* bar */
+    ha-card .value b { font-size: 34px; } /* value */
+```
 
 ### Order of the parameters
 

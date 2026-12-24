@@ -65,15 +65,19 @@ Con `spectrum_style: curve`, el espectro _bruto_: una curva que pasa por los tre
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Opción           | Valores                                          | Efecto                                                                                                                                                                                                                      |
-| ---------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style`  | `rings` (por defecto), `gauges`                  | `rings`: el icono dentro de un anillo de su color. `gauges`: cada dial es un indicador del rango, con el valor en el centro y una aguja donde se encuentra                                                                  |
-| `show_icons`     | sí (por defecto), `false`                        | Con `gauges`: el símbolo impreso en el monitor junto a cada indicador (termómetro, NH3, pH, tarjeta)                                                                                                                        |
-| `show_units`     | sí (por defecto), `false`                        | Con `gauges`: la unidad junto a cada indicador (°C, ppm, pH), sola o bajo el símbolo; los días de la tarjeta                                                                                                                |
-| `show_spectrum`  | sí (por defecto), `false`                        | Las proporciones de rojo, verde y azul de la luz junto al monitor, cuando la integración las tiene                                                                                                                          |
-| `spectrum_style` | `bars` (barras, por defecto), `curve` (curva)    | Aspecto del espectro de luz                                                                                                                                                                                                 |
-| `water`          | automático (por defecto), `marine`, `freshwater` | Agua para la que se toman los rangos predeterminados. Automático: la del acuario ReefTank donde está colocado el monitor, si no arrecife para un Seneye Reef; un Home o Pond en un agua desconocida usa la alerta de Seneye |
-| `ranges`         | `{medida: [min, bajo, alto, max]}`               | Tus propios rangos, para `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: zona aceptable, bajo/alto: rango de referencia)                                                                                                  |
+| Opción           | Valores                                          | Efecto                                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style`  | `rings` (por defecto), `gauges`                  | `rings`: el icono dentro de un anillo de su color, con el valor a su izquierda. `gauges`: cada dial es un indicador del rango, con el valor en el centro y una aguja donde se encuentra                                            |
+| `side_style`     | `list` (por defecto), `gauges`                   | Aspecto de las medidas junto al monitor                                                                                                                                                                                            |
+| `readings`       | lista de medidas                                 | Las medidas que se muestran, en orden: las cuatro primeras que tiene el monitor van en él, las demás a su lado; las que faltan se ocultan. Entre `temperature`, `nh3`, `ph`, `slide`, `nh4`, `o2`, `par`, `lux`, `kelvin`, `light` |
+| `show_icons`     | sí (por defecto), `false`                        | Los iconos y símbolos (termómetro, NH3, pH, tarjeta...), en el monitor y a su lado. Sin ellos, el anillo contiene el valor                                                                                                         |
+| `show_units`     | sí (por defecto), `false`                        | Las unidades (°C, ppm, pH...), en el monitor y a su lado                                                                                                                                                                           |
+| `show_spectrum`  | sí (por defecto), `false`                        | Las proporciones de rojo, verde y azul de la luz junto al monitor, cuando la integración las tiene                                                                                                                                 |
+| `spectrum_style` | `bars` (barras, por defecto), `curve` (curva)    | Aspecto del espectro de luz                                                                                                                                                                                                        |
+| `water`          | automático (por defecto), `marine`, `freshwater` | Agua para la que se toman los rangos predeterminados. Automático: la del acuario ReefTank donde está colocado el monitor, si no arrecife para un Seneye Reef; un Home o Pond en un agua desconocida usa la alerta de Seneye        |
+| `ranges`         | `{medida: [min, bajo, alto, max]}`               | Tus propios rangos, para `temperature`, `ph`, `nh3`, `nh4`, `o2`, `par`, `lux` (min/max: zona aceptable, bajo/alto: rango de referencia)                                                                                           |
+
+`par` y `lux` no tienen límites habituales: sin `ranges`, su indicador es un simple arco neutro. Déles 0 como mínimo, o estarán en rojo cada noche.
 
 El aspecto se elige en el editor de la tarjeta (_Diales_). En YAML:
 
@@ -83,6 +87,8 @@ conf:
     devices:
       <id del dispositivo>:
         display_style: gauges
+        side_style: gauges
+        readings: [temperature, nh3, ph, o2, nh4, par, slide]
         ranges:
           temperature: [22, 24, 27, 29]
           ph: [6.5, 6.8, 7.6, 8]

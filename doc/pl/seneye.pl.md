@@ -67,13 +67,17 @@ Z `spectrum_style: curve` — _surowe_ widmo: krzywa przez trzy wartości. **To 
 
 | Opcja            | Wartości                                          | Efekt                                                                                                                                                                                                                   |
 | ---------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style`  | `rings` (domyślnie), `gauges`                     | `rings`: ikona w pierścieniu swojego koloru. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje                                                                            |
-| `show_icons`     | tak (domyślnie), `false`                          | Z `gauges`: symbol nadrukowany na monitorze obok każdego wskaźnika (termometr, NH3, pH, karta pomiarowa)                                                                                                                |
-| `show_units`     | tak (domyślnie), `false`                          | Z `gauges`: jednostka obok każdego wskaźnika (°C, ppm, pH), sama lub pod symbolem; dni karty pomiarowej                                                                                                                 |
+| `display_style`  | `rings` (domyślnie), `gauges`                     | `rings`: ikona w pierścieniu swojego koloru, z wartością po lewej. `gauges`: każda tarcza to wskaźnik zakresu, z wartością pośrodku i igłą tam, gdzie się znajduje                                                      |
+| `side_style`     | `list` (domyślnie), `gauges`                      | Wygląd pomiarów obok monitora                                                                                                                                                                                           |
+| `readings`       | lista pomiarów                                    | Pomiary do pokazania, w kolejności: pierwsze cztery dostępne w monitorze są na nim, pozostałe obok; pominięte są ukryte. Spośród `temperature`, `nh3`, `ph`, `slide`, `nh4`, `o2`, `par`, `lux`, `kelvin`, `light`      |
+| `show_icons`     | tak (domyślnie), `false`                          | Ikony i symbole (termometr, NH3, pH, karta pomiarowa...), na monitorze i obok. Bez nich wartość jest w pierścieniu                                                                                                      |
+| `show_units`     | tak (domyślnie), `false`                          | Jednostki (°C, ppm, pH...), na monitorze i obok                                                                                                                                                                         |
 | `show_spectrum`  | tak (domyślnie), `false`                          | Udziały czerwieni, zieleni i błękitu w świetle obok monitora, gdy integracja je ma                                                                                                                                      |
 | `spectrum_style` | `bars` (słupki, domyślnie), `curve` (krzywa)      | Wygląd widma światła                                                                                                                                                                                                    |
 | `water`          | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są zakresy domyślne. Automatycznie: woda akwarium ReefTank, w którym umieszczono monitor, w przeciwnym razie rafa dla Seneye Reef; Home lub Pond w nieznanej wodzie odczytuje alert Seneye |
-| `ranges`         | `{pomiar: [min, dół, góra, max]}`                 | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                                                                                                |
+| `ranges`         | `{pomiar: [min, dół, góra, max]}`                 | Własne zakresy dla `temperature`, `ph`, `nh3`, `nh4`, `o2`, `par`, `lux` (min/max: strefa dopuszczalna, dół/góra: zakres referencyjny)                                                                                  |
+
+`par` i `lux` nie mają zwykłych granic: bez `ranges` ich wskaźnik to neutralny łuk. Ustaw im 0 jako minimum, inaczej będą czerwone każdej nocy.
 
 Wygląd wybiera się w edytorze karty (_Tarcze_). W YAML:
 
@@ -83,6 +87,8 @@ conf:
     devices:
       <id urządzenia>:
         display_style: gauges
+        side_style: gauges
+        readings: [temperature, nh3, ph, o2, nh4, par, slide]
         ranges:
           temperature: [22, 24, 27, 29]
           ph: [6.5, 6.8, 7.6, 8]

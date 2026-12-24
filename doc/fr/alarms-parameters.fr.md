@@ -72,6 +72,7 @@ Ces options valent pour toute la carte et sont toutes dans l'éditeur visuel :
 | `columns`       | automatique (défaut), `1` à `6`                  | Tuiles côte à côte, allégées quand elles sont étroites ; sur téléphone, autant qu'il en tient. Automatique : deux, une sur téléphone |
 | `water`         | automatique (par défaut), `marine`, `freshwater` | Eau pour laquelle les bornes par défaut sont prises. Automatique : l'eau de l'aquarium suivi, récifal sans aquarium                  |
 | `stats`         | `true` (par défaut), `false`                     | Minimum, moyenne et maximum sur la fenêtre, les extrêmes avec leur date                                                              |
+| `graph_fill`    | `true` (par défaut), `false`                     | La surface sous les courbes est ombrée aux couleurs des zones                                                                        |
 | `colors`        | cinq couleurs                                    | Couleurs des zones : danger bas, acceptable bas, souhaité, acceptable haut, danger haut. `null` garde la couleur du thème            |
 
 Un paramètre peut avoir ses propres `ranges` et `colors` : dans l'éditeur, chaque couleur est placée entre les bornes de sa zone, et ↺ revient aux valeurs par défaut.
@@ -94,6 +95,19 @@ La courbe prend la couleur de la zone de chacune de ses valeurs, et non celle de
 En eau douce, `temperature ph kh no2 no3 po4 o2` ont leurs propres bornes usuelles et `nh3 nh4` gardent les leurs ; les autres sont affichés sans zones tant que vous ne leur donnez pas de `ranges`. Les bornes par défaut suivent l'unité du capteur (NH4 en ppb ou ppm, °C ou °F) ; les `ranges` que vous saisissez sont dans cette unité.
 
 `par`, `lux` et `kelvin` (lumière) n'ont pas de bornes usuelles : elles dépendent des coraux et de l'heure. Donnez-leur des `ranges` pour obtenir une jauge.
+
+### Tailles (card-mod)
+
+La hauteur du graphique et de la barre, et la taille de la valeur, se changent avec [card-mod](https://github.com/thomasloven/lovelace-card-mod). Gardez `ha-card` au début de chaque règle : sans lui, les styles de la carte l'emportent.
+
+```yaml
+type: custom:reef-parameters-card
+card_mod:
+  style: |
+    ha-card .spark { height: 60px; } /* graphique */
+    ha-card .gauge { height: 18px; } /* barre */
+    ha-card .value b { font-size: 34px; } /* valeur */
+```
 
 ### Ordre des paramètres
 

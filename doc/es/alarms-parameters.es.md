@@ -72,6 +72,7 @@ Estas opciones se aplican a toda la tarjeta y están todas en el editor visual:
 | `columns`       | automático (por defecto), de `1` a `6`              | Mosaicos por fila, simplificados cuando son estrechos; en el teléfono, los que quepan. Automático: dos, uno en el teléfono   |
 | `water`         | automático (predeterminado), `marine`, `freshwater` | Agua para la que se toman los límites predeterminados. Automático: el agua del acuario seguido; sin acuario, arrecife        |
 | `stats`         | `true` (predeterminado), `false`                    | Mínimo, media y máximo en la ventana, con la fecha de los extremos                                                           |
+| `graph_fill`    | `true` (predeterminado), `false`                    | La superficie bajo las curvas se sombrea con los colores de las zonas                                                        |
 | `colors`        | cinco colores                                       | Colores de las zonas: peligro bajo, aceptable bajo, deseado, aceptable alto, peligro alto. `null` conserva el color del tema |
 
 Un parámetro puede tener sus propios `ranges` y `colors`: en el editor, cada color aparece entre los límites de su zona, y ↺ vuelve a los valores predeterminados.
@@ -94,6 +95,19 @@ La curva toma el color de la zona de cada uno de sus valores, no el del último.
 En agua dulce, `temperature ph kh no2 no3 po4 o2` tienen sus propios límites habituales y `nh3 nh4` conservan los suyos; los demás se muestran sin zonas hasta que les dé `ranges`. Los límites predeterminados siguen la unidad del sensor (NH4 en ppb o ppm, °C o °F); los `ranges` que usted escribe están en esa unidad.
 
 `par`, `lux` y `kelvin` (luz) no tienen límites habituales: dependen de los corales y de la hora. Deles `ranges` para obtener un indicador.
+
+### Tamaños (card-mod)
+
+La altura del gráfico y de la barra, y el tamaño del valor, se cambian con [card-mod](https://github.com/thomasloven/lovelace-card-mod). Mantenga `ha-card` al principio de cada regla: sin él, prevalecen los estilos de la tarjeta.
+
+```yaml
+type: custom:reef-parameters-card
+card_mod:
+  style: |
+    ha-card .spark { height: 60px; } /* gráfico */
+    ha-card .gauge { height: 18px; } /* barra */
+    ha-card .value b { font-size: 34px; } /* valor */
+```
 
 ### Orden de los parámetros
 

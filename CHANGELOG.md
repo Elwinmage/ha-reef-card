@@ -43,6 +43,10 @@
 - On the bar, the zone the value is in is bright and the others dimmed (#141).
 - Number of columns (`columns`, 1 to 6, in the editor); narrow tiles
   are lighter, and a phone shows as many as fit (#142).
+- The curves are shaded down to the bottom of the graph (#143);
+  `graph_fill: false`, or its check box, removes it.
+- The sizes can be set with card-mod (recipe in the documentation, #144); the
+  marker of the bar now follows its height.
 
 ### Seneye monitors (#136)
 
@@ -82,6 +86,15 @@
   spectrum (`spectrum_style: curve`, chosen in the editor): raw data of the
   sensor, without the correction seneye.me applies to its graphs.
 - The dials no longer slide down the monitor when the list beside it is longer.
+- The readings can be ordered and hidden (`readings`; in the editor, by the
+  handle of the parameters card): the first
+  four are on the monitor, the others beside it, as a list or as gauges
+  (`side_style`, #145). PAR and lux can be given bounds. The brand is no longer
+  on the picture of the view: the fourth dial has its mark on its left and a
+  trend, as the others.
+- The options for the icons and the units work in every look, rings and list
+  included, and are always in the editor. A ring now has its value on its left,
+  or inside when the icons are hidden.
 
 ### Chihiros dosing pumps (#135)
 

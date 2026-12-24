@@ -557,6 +557,10 @@ describe("look, water and colours (issues #136, #140)", () => {
     const stats = q(editor, "#stats");
     expect((await change(editor, stats, false)).stats).toBe(false);
     expect(await change(editor, stats, true)).not.toHaveProperty("stats");
+    const fill = q(editor, "#graph_fill");
+    expect(fill.checked).toBe(true);
+    expect((await change(editor, fill, false)).graph_fill).toBe(false);
+    expect(await change(editor, fill, true)).not.toHaveProperty("graph_fill");
     const columns = q(editor, "#columns");
     expect((await change(editor, columns, "4")).columns).toBe(4);
     expect(await change(editor, columns, "")).not.toHaveProperty("columns");

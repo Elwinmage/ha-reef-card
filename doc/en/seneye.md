@@ -65,15 +65,19 @@ With `spectrum_style: curve`, the _raw_ spectrum: a curve through the three valu
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option           | Values                                      | Effect                                                                                                                                                                                                  |
-| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style`  | `rings` (default), `gauges`                 | `rings`: the icon in a ring of its colour. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands                                                            |
-| `show_icons`     | yes (default), `false`                      | With `gauges`: the mark printed on the monitor beside each gauge (thermometer, NH3, pH, slide)                                                                                                          |
-| `show_units`     | yes (default), `false`                      | With `gauges`: the unit beside each gauge (°C, ppm, pH), alone or under the mark; the days of the slide                                                                                                 |
-| `show_spectrum`  | yes (default), `false`                      | The red, green and blue shares of the light beside the monitor, when the integration has them                                                                                                           |
-| `spectrum_style` | `bars` (default), `curve`                   | Look of the light spectrum                                                                                                                                                                              |
-| `water`          | automatic (default), `marine`, `freshwater` | Water the default bands are taken for. Automatic: the water of the ReefTank aquarium the monitor is placed in, else reef for a Seneye Reef; a Home or Pond in an unknown water reads Seneye's own alert |
-| `ranges`         | `{reading: [min, low, high, max]}`          | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: acceptable range, low/high: reference band)                                                                                       |
+| Option           | Values                                      | Effect                                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `display_style`  | `rings` (default), `gauges`                 | `rings`: the icon in a ring of its colour, the value on its left. `gauges`: each dial is a gauge of the range, the value in the middle and a needle where it stands                                                |
+| `side_style`     | `list` (default), `gauges`                  | Look of the readings beside the monitor                                                                                                                                                                            |
+| `readings`       | list of readings                            | The readings to show, in order: the first four the monitor has are on it, the others beside it; those left out are hidden. Among `temperature`, `nh3`, `ph`, `slide`, `nh4`, `o2`, `par`, `lux`, `kelvin`, `light` |
+| `show_icons`     | yes (default), `false`                      | The icons and symbols (thermometer, NH3, pH, slide...), on the monitor and beside it. Without them, a ring has the value inside                                                                                    |
+| `show_units`     | yes (default), `false`                      | The units (°C, ppm, pH...), on the monitor and beside it                                                                                                                                                           |
+| `show_spectrum`  | yes (default), `false`                      | The red, green and blue shares of the light beside the monitor, when the integration has them                                                                                                                      |
+| `spectrum_style` | `bars` (default), `curve`                   | Look of the light spectrum                                                                                                                                                                                         |
+| `water`          | automatic (default), `marine`, `freshwater` | Water the default bands are taken for. Automatic: the water of the ReefTank aquarium the monitor is placed in, else reef for a Seneye Reef; a Home or Pond in an unknown water reads Seneye's own alert            |
+| `ranges`         | `{reading: [min, low, high, max]}`          | Your own bands, for `temperature`, `ph`, `nh3`, `nh4`, `o2`, `par`, `lux` (min/max: acceptable range, low/high: reference band)                                                                                    |
+
+`par` and `lux` have no usual bounds: without `ranges`, their gauge is a plain track. Give them 0 as minimum, or they are red every night.
 
 The look is chosen in the card editor (_Dials_). In YAML:
 
@@ -83,6 +87,8 @@ conf:
     devices:
       <device id>:
         display_style: gauges
+        side_style: gauges
+        readings: [temperature, nh3, ph, o2, nh4, par, slide]
         ranges:
           temperature: [22, 24, 27, 29]
           ph: [6.5, 6.8, 7.6, 8]

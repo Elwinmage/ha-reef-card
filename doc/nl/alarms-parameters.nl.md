@@ -72,6 +72,7 @@ Deze opties gelden voor de hele kaart en staan allemaal in de visuele editor:
 | `columns`       | automatisch (standaard), `1` tot `6`            | Tegels naast elkaar, vereenvoudigd als ze smal zijn; op een telefoon zoveel als er passen. Automatisch: twee, één op een telefoon    |
 | `water`         | automatisch (standaard), `marine`, `freshwater` | Water waarvoor de standaardgrenzen gelden. Automatisch: het water van het gevolgde aquarium, zonder aquarium rif                     |
 | `stats`         | `true` (standaard), `false`                     | Minimum, gemiddelde en maximum over het venster, de uitersten met hun datum                                                          |
+| `graph_fill`    | `true` (standaard), `false`                     | Het vlak onder de curven is gearceerd in de kleuren van de zones                                                                     |
 | `colors`        | vijf kleuren                                    | Kleuren van de zones: gevaar laag, aanvaardbaar laag, gewenst, aanvaardbaar hoog, gevaar hoog. `null` behoudt de kleur van het thema |
 
 Een parameter kan eigen `ranges` en `colors` hebben: in de editor staat elke kleur tussen de grenzen van haar zone, en ↺ zet de standaardwaarden terug.
@@ -94,6 +95,19 @@ De curve krijgt voor elk van haar waarden de kleur van de bijbehorende zone, nie
 In zoet water hebben `temperature ph kh no2 no3 po4 o2` eigen gebruikelijke grenzen en behouden `nh3 nh4` de hunne; de andere worden zonder zones getoond tot u ze `ranges` geeft. De standaardgrenzen volgen de eenheid van de sensor (NH4 in ppb of ppm, °C of °F); de `ranges` die u invoert gelden in die eenheid.
 
 `par`, `lux` en `kelvin` (licht) hebben geen gebruikelijke grenzen: ze hangen af van de koralen en van het uur. Geef ze `ranges` om een meter te krijgen.
+
+### Afmetingen (card-mod)
+
+De hoogte van de grafiek en van de balk, en de grootte van de waarde, zijn aan te passen met [card-mod](https://github.com/thomasloven/lovelace-card-mod). Laat `ha-card` aan het begin van elke regel staan: anders winnen de stijlen van de kaart.
+
+```yaml
+type: custom:reef-parameters-card
+card_mod:
+  style: |
+    ha-card .spark { height: 60px; } /* grafiek */
+    ha-card .gauge { height: 18px; } /* balk */
+    ha-card .value b { font-size: 34px; } /* waarde */
+```
 
 ### Volgorde van de parameters
 

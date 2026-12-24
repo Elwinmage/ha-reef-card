@@ -72,6 +72,7 @@ Te opcje dotyczą całej karty i wszystkie są dostępne w edytorze wizualnym:
 | `columns`       | automatycznie (domyślnie), od `1` do `6`          | Kafelki obok siebie, uproszczone, gdy są wąskie; na telefonie tyle, ile się zmieści. Automatycznie: dwa, jeden na telefonie               |
 | `water`         | automatycznie (domyślnie), `marine`, `freshwater` | Woda, dla której przyjmowane są granice domyślne. Automatycznie: woda śledzonego akwarium, bez akwarium rafa                              |
 | `stats`         | `true` (domyślnie), `false`                       | Minimum, średnia i maksimum w oknie, wartości skrajne z datą                                                                              |
+| `graph_fill`    | `true` (domyślnie), `false`                       | Obszar pod krzywymi jest cieniowany kolorami stref                                                                                        |
 | `colors`        | pięć kolorów                                      | Kolory stref: niebezpieczna niska, dopuszczalna niska, pożądana, dopuszczalna wysoka, niebezpieczna wysoka. `null` zachowuje kolor motywu |
 
 Parametr może mieć własne `ranges` i `colors`: w edytorze każdy kolor znajduje się między granicami swojej strefy, a ↺ przywraca wartości domyślne.
@@ -94,6 +95,19 @@ Krzywa przyjmuje kolor strefy każdej ze swoich wartości, a nie tylko ostatniej
 W wodzie słodkiej `temperature ph kh no2 no3 po4 o2` mają własne typowe granice, a `nh3 nh4` zachowują swoje; pozostałe są pokazywane bez stref, dopóki nie otrzymają `ranges`. Granice domyślne są zgodne z jednostką sensora (NH4 w ppb lub ppm, °C lub °F); wpisane `ranges` podaje się w tej samej jednostce.
 
 `par`, `lux` i `kelvin` (światło) nie mają typowych granic: zależą od koralowców i pory dnia. Podaj dla nich `ranges`, aby uzyskać wskaźnik.
+
+### Rozmiary (card-mod)
+
+Wysokość wykresu i paska oraz rozmiar wartości można zmienić za pomocą [card-mod](https://github.com/thomasloven/lovelace-card-mod). Zachowaj `ha-card` na początku każdej reguły: bez tego wygrywają style karty.
+
+```yaml
+type: custom:reef-parameters-card
+card_mod:
+  style: |
+    ha-card .spark { height: 60px; } /* wykres */
+    ha-card .gauge { height: 18px; } /* pasek */
+    ha-card .value b { font-size: 34px; } /* wartość */
+```
 
 ### Kolejność parametrów
 

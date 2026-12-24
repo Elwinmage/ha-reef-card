@@ -65,15 +65,19 @@ Mit `spectrum_style: curve` das _rohe_ Spektrum: eine Kurve durch die drei Werte
 <!-- capture: seneye-gauges -->
 <img src="../img/seneye/gauges.png" width="400"/>
 
-| Option           | Werte                                          | Wirkung                                                                                                                                                                                                                                |
-| ---------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `display_style`  | `rings` (Standard), `gauges`                   | `rings`: das Symbol in einem Ring seiner Farbe. `gauges`: jede Anzeige ist eine Skala des Bereichs, mit dem Wert in der Mitte und einer Nadel an seiner Position                                                                       |
-| `show_icons`     | ja (Standard), `false`                         | Mit `gauges`: das auf dem Gerät gedruckte Symbol neben jeder Skala (Thermometer, NH3, pH, Messkarte)                                                                                                                                   |
-| `show_units`     | ja (Standard), `false`                         | Mit `gauges`: die Einheit neben jeder Skala (°C, ppm, pH), allein oder unter dem Symbol; die Tage der Messkarte                                                                                                                        |
-| `show_spectrum`  | ja (Standard), `false`                         | Die Anteile von Rot, Grün und Blau am Licht neben dem Gerät, wenn die Integration sie hat                                                                                                                                              |
-| `spectrum_style` | `bars` (Balken, Standard), `curve` (Kurve)     | Darstellung des Lichtspektrums                                                                                                                                                                                                         |
-| `water`          | automatisch (Standard), `marine`, `freshwater` | Wasser, für das die Standardbereiche gelten. Automatisch: das Wasser des ReefTank-Aquariums, in dem der Monitor platziert ist, sonst Riff für einen Seneye Reef; ein Home oder Pond in unbekanntem Wasser liest die Warnung von Seneye |
-| `ranges`         | `{messwert: [min, unten, oben, max]}`          | Eigene Bereiche für `temperature`, `ph`, `nh3`, `nh4`, `o2` (min/max: akzeptabler Bereich, unten/oben: Referenzbereich)                                                                                                                |
+| Option           | Werte                                          | Wirkung                                                                                                                                                                                                                                                   |
+| ---------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `display_style`  | `rings` (Standard), `gauges`                   | `rings`: das Symbol in einem Ring seiner Farbe, der Wert links davon. `gauges`: jede Anzeige ist eine Skala des Bereichs, mit dem Wert in der Mitte und einer Nadel an seiner Position                                                                    |
+| `side_style`     | `list` (Standard), `gauges`                    | Aussehen der Messwerte neben dem Monitor                                                                                                                                                                                                                  |
+| `readings`       | Liste von Messwerten                           | Die anzuzeigenden Messwerte in ihrer Reihenfolge: Die ersten vier, die der Monitor hat, stehen auf ihm, die übrigen daneben; nicht genannte sind ausgeblendet. Möglich: `temperature`, `nh3`, `ph`, `slide`, `nh4`, `o2`, `par`, `lux`, `kelvin`, `light` |
+| `show_icons`     | ja (Standard), `false`                         | Die Symbole (Thermometer, NH3, pH, Messkarte...), auf dem Monitor und daneben. Ohne sie steht der Wert im Ring                                                                                                                                            |
+| `show_units`     | ja (Standard), `false`                         | Die Einheiten (°C, ppm, pH...), auf dem Monitor und daneben                                                                                                                                                                                               |
+| `show_spectrum`  | ja (Standard), `false`                         | Die Anteile von Rot, Grün und Blau am Licht neben dem Gerät, wenn die Integration sie hat                                                                                                                                                                 |
+| `spectrum_style` | `bars` (Balken, Standard), `curve` (Kurve)     | Darstellung des Lichtspektrums                                                                                                                                                                                                                            |
+| `water`          | automatisch (Standard), `marine`, `freshwater` | Wasser, für das die Standardbereiche gelten. Automatisch: das Wasser des ReefTank-Aquariums, in dem der Monitor platziert ist, sonst Riff für einen Seneye Reef; ein Home oder Pond in unbekanntem Wasser liest die Warnung von Seneye                    |
+| `ranges`         | `{messwert: [min, unten, oben, max]}`          | Eigene Bereiche für `temperature`, `ph`, `nh3`, `nh4`, `o2`, `par`, `lux` (min/max: akzeptabler Bereich, unten/oben: Referenzbereich)                                                                                                                     |
+
+`par` und `lux` haben keine üblichen Grenzen: Ohne `ranges` ist ihre Skala ein neutraler Bogen. Geben Sie ihnen 0 als Minimum, sonst sind sie jede Nacht rot.
 
 Das Aussehen wird im Karteneditor gewählt (_Anzeigen_). In YAML:
 
@@ -83,6 +87,8 @@ conf:
     devices:
       <Geräte-ID>:
         display_style: gauges
+        side_style: gauges
+        readings: [temperature, nh3, ph, o2, nh4, par, slide]
         ranges:
           temperature: [22, 24, 27, 29]
           ph: [6.5, 6.8, 7.6, 8]
