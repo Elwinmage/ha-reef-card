@@ -7456,7 +7456,7 @@ function MVe(t, e = null) {
   }
   return zVe(i), a.sort((r, n) => r.text < n.text ? -1 : r.text > n.text ? 1 : 0), a;
 }
-var IVe = "a132a22326e4338a", BVe = 3e5;
+var IVe = "8c188b63e13ed16f", BVe = 3e5;
 var SVe = 300, DVe = /ha-reef-card build:([0-9a-f]{16}) version:([^\s*]+)/;
 function QVe(t) {
   const e = DVe.exec(t);
@@ -50859,7 +50859,7 @@ var Qdt = class us extends G {
   }
 };
 customElements.get("reef-parameters-card-editor") || customElements.define("reef-parameters-card-editor", Qdt);
-var Rdt = "v3.5.0";
+var Rdt = "v3.5.1";
 function Odt() {
   console.info(`%c 🪸 REEF CARD %c ${Rdt} `, "color:#fff;background:#0097a7;font-weight:700;padding:2px 4px;border-radius:3px 0 0 3px", "color:#0097a7;background:#e0f7fa;font-weight:700;padding:2px 4px;border-radius:0 3px 3px 0");
 }
@@ -50897,4 +50897,4 @@ window.customCards.push({
 });
 
 //# sourceMappingURL=ha-reef-card.js.map
-/* ha-reef-card build:a132a22326e4338a version:v3.5.0 */
+/* ha-reef-card build:8c188b63e13ed16f version:v3.5.1 */
