@@ -54,9 +54,9 @@ Der Ring leert sich mit dem Alter der Messkarte (voller Ring: 30 Tage): orange i
 
 ### 5. Neben dem Monitor
 
-Die Messwerte ohne Platz auf der Vorderseite, wenn das Modell sie hat (Reef): NH4 und O2 (mit dem Punkt ihres Bereichs), PAR, Lux, Farbtemperatur und Licht, jeweils mit Trend; dazu die verbleibenden Tage der Messkarte. Der Zustand des Monitors erscheint als Chips neben seinem Namen (getrennt, veraltete Messwerte, außerhalb des Wassers, falsche oder abgelaufene Messkarte, Wartung).
+Die Messwerte ohne Platz auf der Vorderseite, wenn das Modell sie hat (Reef): NH4 und O2 (mit dem Punkt ihres Bereichs), PAR, Lux, Farbtemperatur und Licht, jeweils mit Trend. Der Zustand des Monitors erscheint als Chips neben seinem Namen (getrennt, veraltete Messwerte, außerhalb des Wassers, falsche oder abgelaufene Messkarte, Wartung).
 
-**Lichtspektrum**: die Anteile von Rot, Grün und Blau, mit PAR oder Lux betitelt, je nach dem Widget von seneye.me, aus dem sie stammen (ein Home oder Pond hat nur Lux). Mehr als diese drei Prozentwerte liefert Seneye nicht: Es wird keine Wellenlänge gemessen. Sie fehlen in der offiziellen API: Die Integration liest sie höchstens alle 30 Minuten von der Website seneye.me (Option _Light spectrum_), und sie verschwinden aus der Karte, wenn kein aktueller Wert vorliegt.
+**Lichtspektrum**: die Anteile von Rot, Grün und Blau, mit PAR oder Lux betitelt, je nach dem Widget von seneye.me, aus dem sie stammen (ein Home oder Pond hat nur Lux). Mehr als diese drei Prozentwerte liefert Seneye nicht: Es wird keine Wellenlänge gemessen. Sie fehlen in der offiziellen API: Die Integration liest sie höchstens alle 30 Minuten von der Website seneye.me (Option _Light spectrum_), und die Karte zeigt „Kein aktueller Messwert“, wenn kein aktueller Wert vorliegt.
 
 Mit `spectrum_style: curve` das _rohe_ Spektrum: eine Kurve durch die drei Werte. **Es sind die Rohdaten des 3-Farben-Sensors, mehr lässt sich von seneye.me nicht lesen**: Die Korrektur, die Seneye auf die eigenen Grafiken anwendet, fehlt, daher weicht die Kurve von der auf seneye.me ab. Nur die drei Punkte sind Daten; die Form dazwischen und ihre Wellenlängen (465, 545 und 620 nm) sind eine Konvention der Zeichnung. Fehlt eine Farbe, werden stattdessen die Balken gezeigt.
 

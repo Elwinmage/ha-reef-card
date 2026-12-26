@@ -18,7 +18,7 @@ The chihiros integration is used as it is, nothing is asked of it: the head an e
 
 As soon as it drives a pump, ReefTank downloads the **water tests**, **parameters** and **supplements** of the [ReefTech catalog](https://github.com/Elwinmage/reeftech-catalog) and keeps them up to date (a _ReefTank dosing catalog_ device, with an update entity per section, an automatic update switch and an _Update now_ button): the test kits offered by the assisted dosing, their reading tables, the targets and tolerances of the parameters. Before the first download, or offline, the snapshot shipped with ReefTank is used.
 
-Both chihiros integrations work, whichever is installed: TheMicDiet's (schedule editor entities) and SH1FT-W's (a `set_dosing_program` service; only the legacy 4-channel `DYDOSE` pumps). ReefTank reads and writes each one its own way and gives the card the same map and the same program. SH1FT-W's integration has no 24-hour program, takes one custom period, and calibrates with its `chihiros.calibrate_pump` action.
+Both chihiros integrations work, whichever is installed: TheMicDiet's (a `set_dosing_schedule` service; before 2.0.0, schedule editor entities) and SH1FT-W's (a `set_dosing_program` service; only the legacy 4-channel `DYDOSE` pumps). ReefTank reads and writes each one its own way and gives the card the same map and the same program. SH1FT-W's integration has no 24-hour program, takes one custom period, and calibrates with its `chihiros.calibrate_pump` action.
 
 The pump is recognised by its manufacturer and model (`Chihiros` / `Dosing Pump`); lamps, stirrers and heaters of the same integration are left out. The view follows the number of heads set in the chihiros integration (Configure): 2 or 4 (8 is drawn as 4 for now).
 

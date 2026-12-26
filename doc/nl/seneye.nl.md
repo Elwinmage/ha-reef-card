@@ -54,9 +54,9 @@ De ring loopt leeg naarmate de meetkaart ouder wordt (volle ring: 30 dagen): ora
 
 ### 5. Naast de monitor
 
-De metingen zonder plaats op de voorkant, als het model ze heeft (Reef): NH4 en O2 (met het bolletje van hun bereik), PAR, lux, kleurtemperatuur en licht, elk met zijn trend; en de resterende dagen van de meetkaart. De toestand van de monitor verschijnt als labels naast zijn naam (verbroken, verouderde metingen, buiten het water, verkeerde of verlopen meetkaart, onderhoud).
+De metingen zonder plaats op de voorkant, als het model ze heeft (Reef): NH4 en O2 (met het bolletje van hun bereik), PAR, lux, kleurtemperatuur en licht, elk met zijn trend. De toestand van de monitor verschijnt als labels naast zijn naam (verbroken, verouderde metingen, buiten het water, verkeerde of verlopen meetkaart, onderhoud).
 
-**Lichtspectrum**: de aandelen rood, groen en blauw, met PAR of Lux als titel naargelang de widget van seneye.me waar ze vandaan komen (een Home of Pond heeft alleen Lux). Deze drie percentages zijn alles wat Seneye geeft: er wordt geen golflengte gemeten. Ze zitten niet in de officiële API: de integratie leest ze van de website seneye.me, hoogstens elke 30 minuten (optie _Light spectrum_), en ze verdwijnen van de kaart als er geen recente waarde is.
+**Lichtspectrum**: de aandelen rood, groen en blauw, met PAR of Lux als titel naargelang de widget van seneye.me waar ze vandaan komen (een Home of Pond heeft alleen Lux). Deze drie percentages zijn alles wat Seneye geeft: er wordt geen golflengte gemeten. Ze zitten niet in de officiële API: de integratie leest ze van de website seneye.me, hoogstens elke 30 minuten (optie _Light spectrum_), en de kaart meldt dat er geen recente meting is als er geen recente waarde is.
 
 Met `spectrum_style: curve` het _ruwe_ spectrum: een curve door de drie waarden. **Dit zijn de ruwe gegevens van de 3-kleurensensor, alles wat van seneye.me te lezen is**: de correctie die Seneye op de eigen grafieken toepast, zit er niet in, dus de curve wijkt af van die op seneye.me. Alleen de drie punten zijn gegevens; de vorm ertussen en hun golflengten (465, 545 en 620 nm) zijn een tekenafspraak. Ontbreekt een kleur, dan worden de balken getoond.
 

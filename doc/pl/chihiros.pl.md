@@ -18,7 +18,7 @@ Integracja chihiros jest używana bez zmian, niczego się od niej nie wymaga: g�
 
 Gdy tylko steruje pompą, ReefTank pobiera **testy wody**, **parametry** i **suplementy** [katalogu ReefTech](https://github.com/Elwinmage/reeftech-catalog) i utrzymuje je aktualne (urządzenie _ReefTank dosing catalog_ z encją aktualizacji dla każdej sekcji, przełącznikiem automatycznych aktualizacji i przyciskiem _Zaktualizuj teraz_): testy oferowane przez dozowanie wspomagane, ich tabele odczytu, cele i tolerancje parametrów. Przed pierwszym pobraniem lub bez połączenia używana jest kopia dostarczona z ReefTank.
 
-Działają obie integracje chihiros, ta, która jest zainstalowana: TheMicDiet (encje edytora harmonogramu) i SH1FT-W (usługa `set_dosing_program`; tylko starsze 4-kanałowe pompy `DYDOSE`). ReefTank czyta i zapisuje każdą na swój sposób i daje karcie tę samą mapę i ten sam program. Integracja SH1FT-W nie ma programu 24-godzinnego, przyjmuje jeden okres własny i kalibruje swoją akcją `chihiros.calibrate_pump`.
+Działają obie integracje chihiros, ta, która jest zainstalowana: TheMicDiet (usługa `set_dosing_schedule`; przed 2.0.0 encje edytora harmonogramu) i SH1FT-W (usługa `set_dosing_program`; tylko starsze 4-kanałowe pompy `DYDOSE`). ReefTank czyta i zapisuje każdą na swój sposób i daje karcie tę samą mapę i ten sam program. Integracja SH1FT-W nie ma programu 24-godzinnego, przyjmuje jeden okres własny i kalibruje swoją akcją `chihiros.calibrate_pump`.
 
 Pompa jest rozpoznawana po producencie i modelu (`Chihiros` / `Dosing Pump`); lampy, mieszadła i grzałki tej samej integracji są pomijane. Widok podąża za liczbą głowic ustawioną w integracji chihiros (Konfiguruj): 2 lub 4 (8 jest na razie rysowane jak 4).
 

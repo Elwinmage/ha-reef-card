@@ -70,6 +70,7 @@ import {
   SPECTRUM_NM,
   SPECTRUM_STYLES,
   gauge_position,
+  lapsed_spectrum,
   level_of,
   number_state,
   read_spectra,
@@ -598,11 +599,7 @@ export class Seneye extends RSDevice {
   private _places(): { face: Reading[]; side: Reading[] } {
     const configured = (this.config as any)?.readings;
     const shown = shown_readings(configured).filter((key) => this._has(key));
-    const side = shown.slice(FACE_SLOTS);
-    // The rings do not tell the days of the slide: unless the readings were
-    // chosen, they are beside the monitor too
-    if (!Array.isArray(configured)) side.push("slide");
-    return { face: shown.slice(0, FACE_SLOTS), side };
+    return { face: shown.slice(0, FACE_SLOTS), side: shown.slice(FACE_SLOTS) };
   }
 
   /** Icon before the name of a reading beside the monitor. */
@@ -656,14 +653,34 @@ export class Seneye extends RSDevice {
     return this.get_config_value("side_style") === "gauges";
   }
 
-  /** The readings beside the monitor, then its light spectrum; in the list,
-   * the slide ends it as long as the readings were not ordered. */
+  /** The light spectra, or a line telling there is no recent one. */
+  private _spectra(): TemplateResult[] {
+    if (!this._shows("show_spectrum")) return [];
+    const spectra = read_spectra(this._hass, this._spectrum_ids);
+    if (spectra.length) return spectra.map((item) => this._spectrum(item));
+    const lapsed = lapsed_spectrum(this._hass, this._spectrum_ids);
+    if (!lapsed) return [];
+    return [
+      html`<div
+        class="sn-row row-spectrum"
+        @click="${() => this._open(lapsed)}"
+      >
+        ${
+          this._shows("show_icons")
+            ? html`<ha-icon icon="mdi:chart-bar"></ha-icon>`
+            : ""
+        }
+        <span class="sn-name">${i18n._("seneye_spectrum_light")}</span>
+        <span class="sn-value sn-none"
+          >${i18n._("seneye_no_recent_reading")}</span
+        >
+      </div>`,
+    ];
+  }
+
+  /** The readings beside the monitor, then its light spectrum. */
   private _side(): unknown {
-    const spectra = this._shows("show_spectrum")
-      ? read_spectra(this._hass, this._spectrum_ids).map((spectrum) =>
-          this._spectrum(spectrum),
-        )
-      : [];
+    const spectra = this._spectra();
     const { side } = this._places();
     if (this._side_gauges()) {
       return html`<div class="sn-cells">
@@ -671,11 +688,7 @@ export class Seneye extends RSDevice {
         </div>
         ${spectra}`;
     }
-    const rows = side.map((key) => this._row(key));
-    const last = Array.isArray((this.config as any)?.readings)
-      ? []
-      : rows.splice(-1);
-    return [...rows, ...spectra, ...last];
+    return [...side.map((key) => this._row(key)), ...spectra];
   }
 
   /** Red, green and blue shares of the light, as Seneye reports them. */

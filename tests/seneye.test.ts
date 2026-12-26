@@ -249,7 +249,9 @@ describe("Seneye view", () => {
     expect(root.querySelector(".row-o2 .sn-dot.lv-ok")).not.toBeNull();
     expect(root.querySelector(".row-par")).not.toBeNull();
     expect(root.querySelector(".row-lux")).toBeNull();
-    expect(root.querySelector(".row-slide").textContent).toContain("21");
+    // The slide is on the monitor, not beside it too
+    expect(root.querySelector(".dial-slide").textContent).toContain("21");
+    expect(root.querySelector(".row-slide")).toBeNull();
     expect(root.querySelectorAll(".sn-chip")).toHaveLength(0);
   });
 
@@ -343,6 +345,45 @@ describe("Seneye view", () => {
     });
     expect(off.shadowRoot.querySelector(".sn-spectrum")).toBeNull();
     expect(spectrum_entities(undefined, ["dev_sen"])).toEqual([]);
+  });
+
+  it("tells when the light spectrum has no recent value", async () => {
+    const make = (state: string, attributes: any = {}) => {
+      const hass = make_hass();
+      for (const name of ["red", "green", "blue"]) {
+        const id = `sensor.reef_light_${name}`;
+        hass.entities[id] = { entity_id: id, device_id: "dev_sen" };
+        hass.states[id] = { entity_id: id, state, attributes };
+      }
+      return hass;
+    };
+    const row = async (hass: any, values: any = {}) =>
+      (
+        await mount(hass, {
+          conf: { "Seneye Reef": { devices: { acct_100001: values } } },
+        })
+      ).shadowRoot.querySelector(".row-spectrum");
+    // Unavailable, or given as an old reading, in both layouts
+    const el = await mount(make("unavailable"));
+    const line = el.shadowRoot.querySelector(".row-spectrum");
+    expect(line.textContent).toContain("No recent reading");
+    expect(line.querySelector("ha-icon")).not.toBeNull();
+    expect(el.shadowRoot.querySelector(".sn-spectrum")).toBeNull();
+    let opened = "";
+    el.addEventListener("hass-more-info", (e: any) => {
+      opened = e.detail.entityId;
+    });
+    line.click();
+    expect(opened).toBe("sensor.reef_light_red");
+    const old = make("20", { stale: true });
+    const bare = await row(old, { side_style: "gauges", show_icons: false });
+    expect(bare.textContent).toContain("No recent reading");
+    expect(bare.querySelector("ha-icon")).toBeNull();
+    // Nothing with a value, without the option, or no longer provided
+    expect(await row(make("20"))).toBeNull();
+    expect(await row(old, { show_spectrum: false })).toBeNull();
+    expect(await row(make("unavailable", { restored: true }))).toBeNull();
+    expect(await row(make_hass())).toBeNull();
   });
 
   it("draws the spectrum as a curve through the values", async () => {
@@ -563,11 +604,17 @@ describe("Seneye view", () => {
   });
 
   it("opens the more-info of a reading", async () => {
-    const el = await mount(make_hass());
+    const readings = ["temperature", "nh3", "ph", "par", "o2", "slide"];
+    const el = await mount(make_hass(), {
+      conf: { "Seneye Reef": { devices: { acct_100001: { readings } } } },
+    });
     let opened = "";
     el.addEventListener(
       "hass-more-info",
       (e: any) => (opened = e.detail.entityId),
+    );
+    expect(el.shadowRoot.querySelector(".row-slide").textContent).toContain(
+      "21",
     );
     el.shadowRoot.querySelector(".dial-nh3").click();
     expect(opened).toBe("sensor.reef_ammonia_nh3");
@@ -709,9 +756,15 @@ describe("Seneye corner cases", () => {
     expect(root.querySelector(".dial-slide .sn-label").textContent).toContain(
       "—",
     );
-    expect(root.querySelector(".row-slide").textContent).toContain("—");
-    const rings = await mount(make_hass({ slide_days: "unknown" }));
-    expect(rings.shadowRoot.querySelector(".dial-slide").className).toContain(
+    const readings = ["temperature", "nh3", "ph", "nh4", "slide"];
+    const rings = await mount(make_hass({ slide_days: "unknown" }), {
+      conf: { "Seneye Reef": { devices: { acct_100001: { readings } } } },
+    });
+    expect(rings.shadowRoot.querySelector(".row-slide").textContent).toContain(
+      "—",
+    );
+    const face = await mount(make_hass({ slide_days: "unknown" }));
+    expect(face.shadowRoot.querySelector(".dial-slide").className).toContain(
       "level-off",
     );
   });
@@ -908,7 +961,7 @@ describe("Seneye readings", () => {
   it("puts the first four on the monitor, the others beside it", async () => {
     expect(layout(await mount(make_hass()))).toEqual({
       face: ["temperature", "nh3", "ph", "slide"],
-      list: ["nh4", "o2", "par", "slide"],
+      list: ["nh4", "o2", "par"],
       gauges: [],
     });
     // Lux is not there: the next one takes its place; NH3 is hidden
@@ -935,7 +988,7 @@ describe("Seneye readings", () => {
     );
     expect(layout(el)).toMatchObject({
       list: [],
-      gauges: ["nh4", "o2", "par", "slide"],
+      gauges: ["nh4", "o2", "par"],
     });
     const root = el.shadowRoot;
     // Out of its band, but the light goes out every night: no blinking

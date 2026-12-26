@@ -54,9 +54,9 @@ O anel esvazia à medida que o cartão envelhece (anel cheio: 30 dias): laranja 
 
 ### 5. Ao lado do monitor
 
-As medições que não têm lugar na frente, quando o modelo as tem (Reef): NH4 e O2 (com o ponto da sua faixa), PAR, lux, temperatura de cor e luz, cada uma com a sua tendência; e os dias restantes do cartão. O estado do monitor aparece como etiquetas ao lado do nome (desconectado, leituras desatualizadas, fora da água, cartão errado ou expirado, manutenção).
+As medições que não têm lugar na frente, quando o modelo as tem (Reef): NH4 e O2 (com o ponto da sua faixa), PAR, lux, temperatura de cor e luz, cada uma com a sua tendência. O estado do monitor aparece como etiquetas ao lado do nome (desconectado, leituras desatualizadas, fora da água, cartão errado ou expirado, manutenção).
 
-**Espectro de luz**: as proporções de vermelho, verde e azul, intituladas PAR ou Lux conforme o widget de seneye.me de onde vêm (um Home ou Pond tem apenas Lux). Estas três percentagens são tudo o que a Seneye fornece: nenhum comprimento de onda é medido. Não estão na sua API oficial: a integração lê-as no site seneye.me, no máximo a cada 30 minutos (a sua opção _Light spectrum_), e desaparecem do cartão quando não há um valor recente.
+**Espectro de luz**: as proporções de vermelho, verde e azul, intituladas PAR ou Lux conforme o widget de seneye.me de onde vêm (um Home ou Pond tem apenas Lux). Estas três percentagens são tudo o que a Seneye fornece: nenhum comprimento de onda é medido. Não estão na sua API oficial: a integração lê-as no site seneye.me, no máximo a cada 30 minutos (a sua opção _Light spectrum_), e o cartão mostra «Sem medição recente» quando não há um valor recente.
 
 Com `spectrum_style: curve`, o espectro _bruto_: uma curva que passa pelos três valores. **São os dados brutos do sensor de 3 cores, tudo o que se pode ler em seneye.me**: não incluem a correção que a Seneye aplica aos seus próprios gráficos, pelo que a curva difere da de seneye.me. Só os três pontos são dados; a forma entre eles e os seus comprimentos de onda (465, 545 e 620 nm) são uma convenção do desenho. Se faltar uma cor, são mostradas as barras em vez dela.
 

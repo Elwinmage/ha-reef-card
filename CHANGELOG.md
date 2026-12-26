@@ -96,8 +96,19 @@
   included, and are always in the editor. A ring now has its value on its left,
   or inside when the icons are hidden.
 
+- The slide is no longer shown twice, on the monitor and beside it, as long as
+  the readings were not ordered.
+- When the integration has no recent light spectrum, the view says so ("No
+  recent reading") instead of hiding the spectrum. It stays hidden when the
+  integration does not provide it.
+
 ### Chihiros dosing pumps (#135)
 
+- Version 2.0.0 of TheMicDiet's integration, which removed its schedule editor
+  entities, is supported (needs the matching version of ha-reeftank-component).
+  `scripts/check_third_party.py` also reads the keys from
+  `translations/en.json`, and says so when it finds no key at all instead of
+  reporting each one as removed.
 - A head programmed in the Chihiros app was drawn off, with a daily dose it
   does not have (the 1 mL default of the schedule editor). The pump cannot give
   its program back: the head is now on, with what it doses, and, after a whole

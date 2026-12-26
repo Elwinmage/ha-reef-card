@@ -2,20 +2,14 @@
   "chihiros": {
     "repo": "https://github.com/TheMicDiet/chihiros-led-control",
     "branch": "main",
-    "commit": "9d2945c4813d27ec30e99bab748a1fceca3f92ca",
+    "commit": "1ed46c526a715bd761b735dc5a56d0c18c9cd4a1",
     "keys": {
       "button": {
         "calibrate_pump": "Calibrate pump",
-        "curve_add": "Add curve draft point",
-        "curve_apply": "Replace and enable light curve",
-        "curve_remove": "Remove curve draft point",
-        "curve_restore": "Use last sent curve",
+        "co2_sync_master": "Sync from master light",
         "heater_reset_runtime": "Reset runtime",
-        "heater_schedule_save": "Save heater schedule",
         "pump_container_refilled": "Pump {pump} container refilled",
-        "pump_dose": "Pump {pump} dose now",
-        "pump_schedule_save": "Pump {pump} save schedule",
-        "replace_light_schedule": "Replace light schedule"
+        "pump_dose": "Pump {pump} dose now"
       },
       "fan": {
         "fan": "Fan"
@@ -32,8 +26,7 @@
       "number": {
         "acclim_start": "Starting level for acclimatization",
         "acclim_weeks": "Weeks to full brightness",
-        "curve_level": "Curve point brightness",
-        "curve_minutes": "Curve point minutes from midnight",
+        "co2_delay_minutes": "Scene delay offset",
         "fan_alert_temperature": "Alert temperature",
         "fan_calibration_temperature": "Calibration temperature",
         "fan_start_temperature": "Fan start temperature",
@@ -41,31 +34,24 @@
         "heater_calibration_temperature": "Calibration temperature",
         "heater_power": "Power",
         "heater_protection_temperature": "Protection temperature",
-        "heater_scene_temperature": "Schedule {scene}: temperature",
         "heater_temperature": "Target temperature",
         "pump_container_remaining": "Pump {pump} container remaining",
-        "pump_container_size": "Pump {pump} e) container size",
-        "pump_daily_dose": "Pump {pump} c) daily dose",
+        "pump_container_size": "Pump {pump} container size",
         "pump_dose_volume": "Pump {pump} dose volume",
-        "pump_hourly_minute": "Pump {pump} d) 24-hour minute",
-        "pump_timer_volume": "Pump {pump} d) time {slot} dose",
-        "pump_window_count": "Pump {pump} d) window {window} doses",
-        "schedule_brightness": "Schedule brightness",
-        "schedule_ramp": "Schedule ramp",
         "stir_pre_run": "Stir channel {channel} pre-run",
         "stir_speed": "Stir channel {channel} speed",
         "temporary_brightness": "Brightness for temporary light",
         "temporary_minutes": "Duration of temporary light"
       },
       "select": {
-        "curve_channel": "Curve draft channel",
-        "curve_point": "Curve draft point",
+        "co2_master_light": "Master light",
         "heater_mode": "Mode",
-        "heater_temperature_unit": "Temperature unit",
-        "pump_schedule_days": "Pump {pump} b) days",
-        "pump_schedule_type": "Pump {pump} a) schedule type"
+        "heater_temperature_unit": "Temperature unit"
       },
       "sensor": {
+        "co2_temporary_override": "CO2 temporary override",
+        "fan_ambient_temperature": "Ambient temperature",
+        "fan_humidity": "Humidity",
         "fan_speed": "Fan speed",
         "fan_temperature": "Temperature",
         "firmware_version": "Firmware version",
@@ -90,8 +76,8 @@
       "switch": {
         "acclimatization": "Acclimatization",
         "auto_mode": "Schedule",
+        "co2_manual": "CO2 manual",
         "co2_schedule": "CO2 schedule",
-        "co2_schedule_row": "Schedule {period}",
         "fan_eco_mode": "Eco mode",
         "heater_automatic_power": "Automatic power increase",
         "heater_backlight": "Backlight",
@@ -103,27 +89,13 @@
       },
       "text": {
         "pump_liquid": "Pump {pump}"
-      },
-      "time": {
-        "co2_end": "End time",
-        "co2_end_row": "Schedule {period}: end",
-        "co2_start": "Start time",
-        "co2_start_row": "Schedule {period}: start",
-        "heater_scene_off": "Schedule {scene}: off",
-        "heater_scene_on": "Schedule {scene}: on",
-        "pump_dose_time": "Pump {pump} d) dose time",
-        "pump_timer_time": "Pump {pump} d) time {slot}",
-        "pump_window_end": "Pump {pump} d) window {window} end",
-        "pump_window_start": "Pump {pump} d) window {window} start",
-        "schedule_off_time": "Schedule off time",
-        "schedule_on_time": "Schedule on time"
       }
     }
   },
   "chihiros_sh1ftw": {
     "repo": "https://github.com/SH1FT-W/chihiros",
     "branch": "main",
-    "commit": "131dc222aeff8f544a1f91671b27e6b0f902bc85",
+    "commit": "c384626aa5bd8915413df801a450b416af724322",
     "keys": {
       "binary_sensor": {
         "reachable": "Reachable"
@@ -190,7 +162,7 @@
   "seneye": {
     "repo": "https://github.com/krisrice1990-alt/seneye",
     "branch": "main",
-    "commit": "14a9f452bce8f1e044bbfae5fceb1a2ccf138294",
+    "commit": "df69b9f08cafeac386ea09c0fdd949862aa82ac1",
     "keys": {
       "binary_sensor": {
         "disconnected": "Disconnected",

@@ -54,9 +54,9 @@ El anillo se vacía a medida que la tarjeta envejece (anillo completo: 30 días)
 
 ### 5. Junto al monitor
 
-Las medidas que no tienen sitio en el frontal, cuando el modelo las tiene (Reef): NH4 y O2 (con el punto de su rango), PAR, lux, temperatura de color y luz, cada una con su tendencia; y los días que le quedan a la tarjeta. El estado del monitor aparece en etiquetas junto a su nombre (desconectado, medidas antiguas, fuera del agua, tarjeta incorrecta o caducada, mantenimiento).
+Las medidas que no tienen sitio en el frontal, cuando el modelo las tiene (Reef): NH4 y O2 (con el punto de su rango), PAR, lux, temperatura de color y luz, cada una con su tendencia. El estado del monitor aparece en etiquetas junto a su nombre (desconectado, medidas antiguas, fuera del agua, tarjeta incorrecta o caducada, mantenimiento).
 
-**Espectro de luz**: las proporciones de rojo, verde y azul, tituladas PAR o Lux según el widget de seneye.me del que proceden (un Home o un Pond solo tiene Lux). Estos tres porcentajes son todo lo que da Seneye: no se mide ninguna longitud de onda. No están en su API oficial: la integración los lee en el sitio seneye.me, como máximo cada 30 minutos (su opción _Light spectrum_), y desaparecen de la tarjeta cuando no hay un valor reciente.
+**Espectro de luz**: las proporciones de rojo, verde y azul, tituladas PAR o Lux según el widget de seneye.me del que proceden (un Home o un Pond solo tiene Lux). Estos tres porcentajes son todo lo que da Seneye: no se mide ninguna longitud de onda. No están en su API oficial: la integración los lee en el sitio seneye.me, como máximo cada 30 minutos (su opción _Light spectrum_), y la tarjeta muestra «Sin medida reciente» cuando no hay un valor reciente.
 
 Con `spectrum_style: curve`, el espectro _bruto_: una curva que pasa por los tres valores. **Son los datos brutos del sensor de 3 colores, todo lo que se puede leer en seneye.me**: no incluyen la corrección que Seneye aplica a sus propios gráficos, por lo que la curva difiere de la de seneye.me. Solo los tres puntos son datos; la forma entre ellos y sus longitudes de onda (465, 545 y 620 nm) son una convención del dibujo. Si falta un color, se muestran las barras en su lugar.
 

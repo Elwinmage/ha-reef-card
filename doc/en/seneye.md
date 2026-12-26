@@ -54,9 +54,9 @@ The ring empties as the slide gets older (a full ring is 30 days): orange in its
 
 ### 5. Beside the monitor
 
-The readings that have no place on the face, when the model has them (Reef): NH4 and O2 (with the dot of their band), PAR, lux, colour temperature and light, each with its trend; and the slide days left. The state of the monitor shows as chips next to its name (disconnected, stale readings, out of the water, wrong or expired slide, maintenance).
+The readings that have no place on the face, when the model has them (Reef): NH4 and O2 (with the dot of their band), PAR, lux, colour temperature and light, each with its trend. The state of the monitor shows as chips next to its name (disconnected, stale readings, out of the water, wrong or expired slide, maintenance).
 
-**Light spectrum**: the shares of red, green and blue, titled PAR or Lux after the widget of seneye.me they come from (a Home or Pond has Lux only). These three percentages are all Seneye gives: no wavelength is measured. They are not in its official API: the integration reads them from the seneye.me website, at most every 30 minutes (its _Light spectrum_ option), and they disappear from the card when it has no recent value.
+**Light spectrum**: the shares of red, green and blue, titled PAR or Lux after the widget of seneye.me they come from (a Home or Pond has Lux only). These three percentages are all Seneye gives: no wavelength is measured. They are not in its official API: the integration reads them from the seneye.me website, at most every 30 minutes (its _Light spectrum_ option), and the card shows “No recent reading” when it has no recent value.
 
 With `spectrum_style: curve`, the _raw_ spectrum: a curve through the three values. **These are the raw data of the 3-colour sensor, all that can be read from seneye.me**: the correction Seneye applies to its own graphs is not in them, so the curve differs from the one of seneye.me. Only the three points are data; the shape between them and their wavelengths (465, 545 and 620 nm) are a convention of the drawing. When a colour is missing, the bars are shown instead.
 

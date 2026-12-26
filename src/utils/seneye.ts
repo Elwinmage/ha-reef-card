@@ -231,6 +231,24 @@ export function read_spectra(
   );
 }
 
+/**
+ * Entity of a light spectrum the integration still provides but has no recent
+ * value for: seneye.me unreachable, old reading, monitor disconnected. A
+ * restored state is what Home Assistant keeps of an entity the integration no
+ * longer provides (its "Light spectrum" option switched off).
+ * @param hass: the hass object
+ * @param entity_ids: the entities found by spectrum_entities()
+ */
+export function lapsed_spectrum(
+  hass: HassConfig | undefined,
+  entity_ids: string[],
+): string | undefined {
+  return entity_ids.find((entity_id) => {
+    const state = hass?.states?.[entity_id];
+    return !!state && state.attributes?.restored !== true;
+  });
+}
+
 /** Looks of the light spectrum: three bars, or a curve through the values. */
 export const SPECTRUM_STYLES = ["bars", "curve"] as const;
 export type SpectrumStyle = (typeof SPECTRUM_STYLES)[number];

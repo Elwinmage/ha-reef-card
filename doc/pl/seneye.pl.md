@@ -54,9 +54,9 @@ Pierścień pustoszeje w miarę starzenia się karty (pełny pierścień: 30 dni
 
 ### 5. Obok monitora
 
-Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 i O2 (z kropką ich zakresu), PAR, luksy, temperatura barwowa i światło, każdy z trendem; oraz pozostałe dni karty. Stan monitora wyświetla się jako etykiety obok jego nazwy (rozłączony, nieaktualne pomiary, poza wodą, niewłaściwa lub wygasła karta, konserwacja).
+Pomiary, które nie mają miejsca na przodzie, gdy model je posiada (Reef): NH4 i O2 (z kropką ich zakresu), PAR, luksy, temperatura barwowa i światło, każdy z trendem. Stan monitora wyświetla się jako etykiety obok jego nazwy (rozłączony, nieaktualne pomiary, poza wodą, niewłaściwa lub wygasła karta, konserwacja).
 
-**Widmo światła**: udziały czerwieni, zieleni i błękitu, zatytułowane PAR lub Lux zależnie od widżetu seneye.me, z którego pochodzą (Home lub Pond ma tylko Lux). Te trzy wartości procentowe to wszystko, co podaje Seneye: nie mierzy się długości fali. Nie ma ich w oficjalnym API: integracja odczytuje je ze strony seneye.me, najwyżej co 30 minut (opcja _Light spectrum_), i znikają z karty, gdy brak świeżej wartości.
+**Widmo światła**: udziały czerwieni, zieleni i błękitu, zatytułowane PAR lub Lux zależnie od widżetu seneye.me, z którego pochodzą (Home lub Pond ma tylko Lux). Te trzy wartości procentowe to wszystko, co podaje Seneye: nie mierzy się długości fali. Nie ma ich w oficjalnym API: integracja odczytuje je ze strony seneye.me, najwyżej co 30 minut (opcja _Light spectrum_), a gdy brak świeżej wartości, karta pokazuje „Brak świeżego pomiaru”.
 
 Z `spectrum_style: curve` — _surowe_ widmo: krzywa przez trzy wartości. **To surowe dane z czujnika 3 kolorów, wszystko, co można odczytać z seneye.me**: nie ma w nich korekty, którą Seneye stosuje na własnych wykresach, więc krzywa różni się od tej z seneye.me. Danymi są tylko trzy punkty; kształt między nimi i ich długości fali (465, 545 i 620 nm) to konwencja rysunku. Gdy brakuje koloru, zamiast krzywej pokazywane są słupki.
 

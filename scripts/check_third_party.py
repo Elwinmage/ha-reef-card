@@ -17,8 +17,9 @@ writes the new one). This script:
 1. gets each third-party repository (``third_party.json``) at the head of its
    branch: a clone kept in ``.third_party/`` (fetched again each run), or a
    local checkout given with ``--local NAME=PATH``;
-2. reads the entity translation keys it publishes (its ``strings.json``,
-   ``entity`` section) with their English names;
+2. reads the entity translation keys it publishes (its ``strings.json`` or
+   ``translations/en.json``, the first of ``strings`` that exists, ``entity``
+   section) with their English names;
 3. collects the keys our code uses: the ``check-third-party: uses a, b``
    comments of the card, the ``TK_* = "key"`` (``SH_*`` for SH1FT-W)
    constants of reeftank (from a
@@ -161,9 +162,12 @@ def load_json(path: Path, default: Any = None) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def published_keys(repo_path: Path, strings: str) -> dict[str, dict[str, str]]:
-    """{platform: {translation_key: English name}} of an integration."""
-    data = load_json(repo_path / strings, {})
+def published_keys(repo_path: Path, strings: list[str]) -> dict[str, dict[str, str]]:
+    """{platform: {translation_key: English name}} of an integration, from the
+    first of its files that exists (``strings.json`` is only a source: some
+    integrations publish ``translations/en.json`` alone). Empty without any."""
+    path = next((repo_path / name for name in strings if (repo_path / name).exists()), None)
+    data = load_json(path, {}) if path else {}
     out: dict[str, dict[str, str]] = {}
     for platform, keys in sorted((data.get("entity") or {}).items()):
         out[platform] = {
@@ -287,6 +291,11 @@ def check(name: str, spec: dict[str, Any], args: argparse.Namespace, local: dict
     known = flat(lock.get(name, {}).get("keys", {}))
     where = f"{repo.commit[:10] if repo.commit else '?'}{' (offline copy)' if repo.offline else ''}"
     print(f"{BOLD}{name}{NC} {spec['repo']} @ {where}: {len(current)} keys")
+    if not current:
+        # Its files moved: one error, not every key we use reported as removed
+        files = ", ".join(spec.get("python") or spec["strings"])
+        print(f"{RED}✗ no key found in {files}: moved upstream? (fix {CONFIG.name}){NC}")
+        return 1, None
 
     consumers = [Consumer(c["repo"], c["files"], c["pattern"]) for c in spec.get("consumers", [])]
     with_names = {id(consumer) for consumer, c in zip(consumers, spec.get("consumers", [])) if c.get("names")}

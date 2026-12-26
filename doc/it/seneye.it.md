@@ -54,9 +54,9 @@ L'anello si svuota man mano che la cartuccia invecchia (anello pieno: 30 giorni)
 
 ### 5. Accanto al monitor
 
-Le misure che non hanno posto sul frontale, quando il modello le ha (Reef): NH4 e O2 (con il punto del loro intervallo), PAR, lux, temperatura colore e luce, ognuna con la sua tendenza; e i giorni rimanenti della cartuccia. Lo stato del monitor appare come etichette accanto al nome (disconnesso, letture non aggiornate, fuori dall'acqua, cartuccia errata o scaduta, manutenzione).
+Le misure che non hanno posto sul frontale, quando il modello le ha (Reef): NH4 e O2 (con il punto del loro intervallo), PAR, lux, temperatura colore e luce, ognuna con la sua tendenza. Lo stato del monitor appare come etichette accanto al nome (disconnesso, letture non aggiornate, fuori dall'acqua, cartuccia errata o scaduta, manutenzione).
 
-**Spettro luminoso**: le quote di rosso, verde e blu, intitolate PAR o Lux secondo il widget di seneye.me da cui provengono (un Home o un Pond ha solo Lux). Queste tre percentuali sono tutto ciò che Seneye fornisce: nessuna lunghezza d'onda è misurata. Non sono nella sua API ufficiale: l'integrazione le legge dal sito seneye.me, al massimo ogni 30 minuti (la sua opzione _Light spectrum_), e spariscono dalla scheda quando non c'è un valore recente.
+**Spettro luminoso**: le quote di rosso, verde e blu, intitolate PAR o Lux secondo il widget di seneye.me da cui provengono (un Home o un Pond ha solo Lux). Queste tre percentuali sono tutto ciò che Seneye fornisce: nessuna lunghezza d'onda è misurata. Non sono nella sua API ufficiale: l'integrazione le legge dal sito seneye.me, al massimo ogni 30 minuti (la sua opzione _Light spectrum_), e la scheda mostra «Nessuna misura recente» quando non c'è un valore recente.
 
 Con `spectrum_style: curve`, lo spettro _grezzo_: una curva che passa per i tre valori. **Sono i dati grezzi del sensore a 3 colori, tutto ciò che si può leggere da seneye.me**: la correzione che Seneye applica ai propri grafici non c'è, quindi la curva differisce da quella di seneye.me. Solo i tre punti sono dati; la forma tra di essi e le loro lunghezze d'onda (465, 545 e 620 nm) sono una convenzione del disegno. Se manca un colore, al suo posto sono mostrate le barre.
 

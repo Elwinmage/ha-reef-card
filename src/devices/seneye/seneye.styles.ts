@@ -246,6 +246,11 @@ export default css`
     font-variant-numeric: tabular-nums;
   }
 
+  .sn-row .sn-none {
+    color: var(--sn-muted);
+    font-style: italic;
+  }
+
   .sn-row .sn-row-trend {
     --mdc-icon-size: 16px;
     color: var(--sn-muted);

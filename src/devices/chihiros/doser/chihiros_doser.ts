@@ -41,6 +41,7 @@ export const DOSER_HEADS = "doser_heads";
  */
 export const CHIHIROS_HEAD_ALIASES: Record<string, string[]> = {
   pump_schedule: ["schedule_enabled"],
+  // Before 2.0.0 of the integration only: a draft until its schedule is saved
   pump_daily_dose: ["daily_dose"],
   pump_dosed_today: ["auto_dosed_today"],
   pump_dose: ["manual_dose"],
@@ -48,14 +49,13 @@ export const CHIHIROS_HEAD_ALIASES: Record<string, string[]> = {
   pump_container_remaining: ["container_volume"],
   pump_container_lasts: ["remaining_days"],
   doser_supplement: ["supplement", "supplements"],
-  // Filed after the entities of the pump: takes the place of its daily dose
-  // number, a draft until its schedule is saved
+  // Filed after the entities of the pump: takes the place of its draft
   doser_daily_dose: ["daily_dose"],
 };
 
 // The keys of the map are those of TheMicDiet's integration (reeftank
 // renames SH1FT-W's): checked against its repository.
-// check-third-party: uses pump_schedule, pump_daily_dose, pump_dosed_today
+// check-third-party: uses pump_schedule, pump_dosed_today
 // check-third-party: uses pump_dose, pump_dose_volume, pump_container_size
 // check-third-party: uses pump_container_remaining, pump_container_lasts
 // check-third-party: uses pump_container_refilled

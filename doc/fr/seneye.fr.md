@@ -54,9 +54,9 @@ L'anneau se vide à mesure que la cartouche vieillit (anneau plein : 30 jours) :
 
 ### 5. À côté du moniteur
 
-Les mesures qui n'ont pas de place sur la face, quand le modèle les a (Reef) : NH4 et O2 (avec la pastille de leur plage), PAR, lux, température de couleur et lumière, chacune avec sa tendance ; et les jours restants de la cartouche. L'état du moniteur s'affiche en pastilles à côté de son nom (déconnecté, mesures périmées, hors de l'eau, cartouche mauvaise ou expirée, maintenance).
+Les mesures qui n'ont pas de place sur la face, quand le modèle les a (Reef) : NH4 et O2 (avec la pastille de leur plage), PAR, lux, température de couleur et lumière, chacune avec sa tendance. L'état du moniteur s'affiche en pastilles à côté de son nom (déconnecté, mesures périmées, hors de l'eau, cartouche mauvaise ou expirée, maintenance).
 
-**Spectre lumineux** : les parts de rouge, vert et bleu, intitulées PAR ou Lux selon le widget de seneye.me dont elles viennent (un Home ou un Pond n'a que le Lux). Ces trois pourcentages sont tout ce que donne Seneye : aucune longueur d'onde n'est mesurée. Ils ne sont pas dans son API officielle : l'intégration les lit sur le site seneye.me, au plus toutes les 30 minutes (son option _Light spectrum_), et ils disparaissent de la carte quand elle n'a pas de valeur récente.
+**Spectre lumineux** : les parts de rouge, vert et bleu, intitulées PAR ou Lux selon le widget de seneye.me dont elles viennent (un Home ou un Pond n'a que le Lux). Ces trois pourcentages sont tout ce que donne Seneye : aucune longueur d'onde n'est mesurée. Ils ne sont pas dans son API officielle : l'intégration les lit sur le site seneye.me, au plus toutes les 30 minutes (son option _Light spectrum_), et la carte affiche « Pas de mesure récente » quand elle n'a pas de valeur récente.
 
 Avec `spectrum_style: curve`, le spectre _brut_ : une courbe passant par les trois valeurs. **Ce sont les données brutes du capteur 3 couleurs, tout ce qui peut être lu sur seneye.me** : la correction que Seneye applique à ses propres graphes n'y est pas, la courbe diffère donc de celle de seneye.me. Seuls les trois points sont des données ; la forme entre eux et leurs longueurs d'onde (465, 545 et 620 nm) sont une convention du dessin. S'il manque une couleur, les barres sont affichées à la place.
 

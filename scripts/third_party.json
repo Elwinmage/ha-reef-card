@@ -3,7 +3,10 @@
     "repo": "https://github.com/TheMicDiet/chihiros-led-control",
     "branch": "main",
     "sibling": "chihiros-led-control",
-    "strings": "custom_components/chihiros/strings.json",
+    "strings": [
+      "custom_components/chihiros/strings.json",
+      "custom_components/chihiros/translations/en.json"
+    ],
     "consumers": [
       {
         "repo": "card",
@@ -28,7 +31,10 @@
     "repo": "https://github.com/SH1FT-W/chihiros",
     "branch": "main",
     "sibling": "sh1ftw-chihiros",
-    "strings": "custom_components/chihiros/strings.json",
+    "strings": [
+      "custom_components/chihiros/strings.json",
+      "custom_components/chihiros/translations/en.json"
+    ],
     "consumers": [
       {
         "repo": "reeftank",
