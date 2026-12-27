@@ -901,6 +901,13 @@ describe("gauge, colours, gradient and statistics (issue #140)", () => {
     expect(offsets[0]).toBe(0);
     expect(offsets.at(-1)).toBe(1);
     expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
+    // Under it, the same colours go from left to right (issue #143)
+    const area = root.querySelectorAll("linearGradient")[1]!;
+    expect(root.querySelector(".fill")!.getAttribute("fill")).toBe(
+      `url(#${area.id})`,
+    );
+    expect(area.getAttribute("y1")).toBe(area.getAttribute("y2"));
+    expect(area.querySelectorAll("stop").length).toBeGreaterThan(5);
     // The low values are at the bottom
     expect(Number(gradient.getAttribute("y1"))).toBeGreaterThan(
       Number(gradient.getAttribute("y2")),

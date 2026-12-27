@@ -76,6 +76,7 @@ import {
   aquarium_water,
   ascending,
   convert_ranges,
+  area_stops,
   gradient_stops,
   parse_water,
   series_stats,
@@ -1132,7 +1133,8 @@ export class ReefParametersCard extends LitElement {
   /**
    * A clean sparkline of the loaded series, clickable. Each part of the curve
    * takes the colour of the zone its values are in, through a vertical
-   * gradient laid on the scale of the curve.
+   * gradient laid on the scale of the curve; what is under it has, from left
+   * to right, the colour of the curve above.
    */
   private _sparkline(followed: FollowedParameter, ranges: number[] | null) {
     const open = () => this._more_info(followed.source);
@@ -1153,9 +1155,9 @@ export class ReefParametersCard extends LitElement {
       )
       .join(" ");
     const id = `rp-gradient-${followed.chemistry.replace(/[^\w-]/g, "_")}`;
-    const color = ranges
-      ? `url(#${id})`
-      : "var(--secondary-text-color,#8a93a5)";
+    const paint = (gradient: string) =>
+      ranges ? `url(#${gradient})` : "var(--secondary-text-color,#8a93a5)";
+    const filled = this._config.graph_fill !== false;
     return html`<div class="spark-wrap">
       <svg
         class="spark"
@@ -1165,15 +1167,29 @@ export class ReefParametersCard extends LitElement {
       >
         ${ranges ? this._gradient(id, ranges, this._colors(followed), y) : nothing}
         ${
-          this._config.graph_fill === false
-            ? nothing
-            : svg`<polygon class="fill" points="0,${h} ${d} ${w},${h}"
-                fill=${color}></polygon>`
+          ranges && filled
+            ? svg`<linearGradient id="${id}-area" gradientUnits="userSpaceOnUse"
+                x1="0" x2=${w} y1="0" y2="0">
+                ${area_stops(
+                  vs,
+                  gradient_stops(ranges, this._colors(followed)),
+                ).map(
+                  ({ offset, color }) =>
+                    svg`<stop offset=${offset} style="stop-color:${color}"></stop>`,
+                )}
+              </linearGradient>`
+            : nothing
+        }
+        ${
+          filled
+            ? svg`<polygon class="fill" points="0,${h} ${d} ${w},${h}"
+                fill=${paint(`${id}-area`)}></polygon>`
+            : nothing
         }
         <polyline
           points=${d}
           fill="none"
-          stroke=${color}
+          stroke=${paint(id)}
           stroke-width="2"
           stroke-linecap="round"
           stroke-linejoin="round"

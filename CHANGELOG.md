@@ -43,7 +43,8 @@
 - On the bar, the zone the value is in is bright and the others dimmed (#141).
 - Number of columns (`columns`, 1 to 6, in the editor); narrow tiles
   are lighter, and a phone shows as many as fit (#142).
-- The curves are shaded down to the bottom of the graph (#143);
+- The curves are shaded down to the bottom of the graph, each part in the
+  colour of the curve above it (#143);
   `graph_fill: false`, or its check box, removes it.
 - The sizes can be set with card-mod (recipe in the documentation, #144); the
   marker of the bar now follows its height.

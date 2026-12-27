@@ -229,6 +229,58 @@ export function gradient_stops(
   }));
 }
 
+/** Colour of a gradient at a value, plain beyond its ends. */
+function color_at(
+  value: number,
+  stops: Array<{ value: number; color: string }>,
+): string {
+  const next = stops.findIndex((stop) => stop.value >= value);
+  const to = stops[next === -1 ? stops.length - 1 : next] as {
+    value: number;
+    color: string;
+  };
+  const from = stops[next - 1];
+  if (!from || from.color === to.color || to.value === value) return to.color;
+  const share = ((value - from.value) / (to.value - from.value)) * 100;
+  return `color-mix(in srgb, ${to.color} ${share.toFixed(1)}%, ${from.color})`;
+}
+
+/**
+ * Stops of the gradient of what is under a curve, from left to right: at each
+ * place, the colour the curve has right above.
+ * @param values: the samples, evenly spread
+ * @param stops: the gradient of the curve, from gradient_stops()
+ * @return the stops; `offset` goes from 0 to 1 over the width
+ */
+export function area_stops(
+  values: number[],
+  stops: Array<{ value: number; color: string }>,
+): Array<{ offset: number; color: string }> {
+  const all: Array<{ offset: number; color: string }> = [];
+  values.forEach((value, i) => {
+    const at = (share: number) => (i + share) / (values.length - 1);
+    all.push({ offset: at(0), color: color_at(value, stops) });
+    const next = values[i + 1];
+    if (next === undefined) return;
+    // The colours crossed on the way to the next sample
+    const crossed = stops.filter(
+      (stop) => (stop.value - value) * (stop.value - next) < 0,
+    );
+    if (next < value) crossed.reverse();
+    for (const stop of crossed) {
+      all.push({
+        offset: at((stop.value - value) / (next - value)),
+        color: stop.color,
+      });
+    }
+  });
+  // Within a run of one colour, only its ends matter
+  return all.filter(
+    ({ color }, i) =>
+      color !== all[i - 1]?.color || color !== all[i + 1]?.color,
+  );
+}
+
 // ── Statistics ────────────────────────────────────────────────────────────
 
 /** A sample; `min` and `max` when it sums up a period (recorder statistics). */

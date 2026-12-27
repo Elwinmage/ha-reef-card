@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   aquarium_water,
   convert_ranges,
+  area_stops,
   gradient_stops,
   series_stats,
   zone_colors,
@@ -108,5 +109,32 @@ describe("series_stats", () => {
       2,
     )!;
     expect(stats).toMatchObject({ min: 7, min_at: 1, max: 15, max_at: 1 });
+  });
+});
+
+describe("area_stops", () => {
+  // Low bad, orange, green, orange, high bad: 0, 1, 1.5, 2, 3, 3.5, 4, 4.4
+  const stops = gradient_stops([1, 2, 3, 4], ["r", "o", "g", "O", "R"]);
+
+  it("gives each place the colour of the curve above it", () => {
+    // Green, then up to the orange and back: the orange is only in between
+    const area = area_stops([2.5, 2.5, 3.6, 2.5, 2.5], stops);
+    expect(area.map((s) => s.color).join("")).toBe("ggOOgg");
+    const offsets = area.map((s) => s.offset);
+    expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
+    expect(offsets[0]).toBe(0);
+    expect(offsets.at(-1)).toBe(1);
+  });
+
+  it("mixes the colours between two zones, and is plain beyond", () => {
+    expect(area_stops([3.25, 9], stops)[0]!.color).toBe(
+      "color-mix(in srgb, O 50.0%, g)",
+    );
+    expect(area_stops([-5, 9], stops).at(0)!.color).toBe("r");
+    expect(area_stops([-5, 9], stops).at(-1)!.color).toBe("R");
+    expect(area_stops([2.5, 2.6, 2.4], stops)).toEqual([
+      { offset: 0, color: "g" },
+      { offset: 1, color: "g" },
+    ]);
   });
 });
