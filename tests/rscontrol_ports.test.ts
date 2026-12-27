@@ -1066,6 +1066,106 @@ describe("RSControl summary", () => {
     expect(none.summary_temperature()).toBeNull();
   });
 
+  describe("colour of the temperature", () => {
+    const hubWith = (
+      fused: string | null,
+      sources: [string, string, number[] | null, string?][],
+      unit = "°C",
+    ) =>
+      makeHub(
+        makeHass([
+          ...sources.flatMap(([type, state, ranges, enabled], i) => [
+            probe(
+              `sensor.t${i}`,
+              "probe_temperature",
+              state,
+              type,
+              `0x${i}`,
+              i,
+              ranges ? { ranges } : {},
+            ),
+            probe(
+              `switch.t${i}`,
+              "probe_enabled",
+              enabled ?? "on",
+              type,
+              `0x${i}`,
+              i,
+            ),
+          ]),
+          ...(fused === null
+            ? []
+            : [
+                {
+                  id: "sensor.fus",
+                  key: "temperature_fusion",
+                  state: fused,
+                  attrs: {
+                    device_class: "temperature",
+                    unit_of_measurement: unit,
+                  },
+                },
+              ]),
+        ]),
+      );
+    const A = [22, 24, 27, 29];
+    const B = [23, 23.5, 26, 30];
+
+    it("takes the strictest bounds of the sources", () => {
+      const at = (value: string) =>
+        hubWith(value, [
+          ["ph", "25", A],
+          ["temperature", "25", B],
+        ]);
+      expect(at("25").temperature_ranges()).toEqual([23, 24, 26, 29]);
+      expect(at("25").summary_temperature_level()).toBe("desired");
+      expect(at("26.5").summary_temperature_level()).toBe("acceptable");
+      expect(at("29.5").summary_temperature_level()).toBe("danger");
+      const dom = toDom(at("26.5")._render_summary());
+      expect(
+        dom.querySelector(".summary_temperature")!.getAttribute("style"),
+      ).toContain(COLOR_LEVEL_ACCEPTABLE_HEX);
+    });
+
+    it("ignores the probes switched off, silent or without bounds", () => {
+      const hub = hubWith("25", [
+        ["ph", "25", A],
+        ["ec", "25", [24, 24.9, 25.1, 26], "off"],
+        ["ato", "unavailable", [24, 24.9, 25.1, 26]],
+        ["temperature", "25", null],
+      ]);
+      expect(hub.temperature_ranges()).toEqual(A);
+      const none = hubWith("25", [["temperature", "25", null]]);
+      expect(none.temperature_ranges()).toBeNull();
+      expect(none.summary_temperature_level()).toBe("error");
+    });
+
+    it("trusts the temperature probe when the bounds do not meet", () => {
+      const hub = hubWith("25", [
+        ["ph", "25", [18, 19, 21, 22]],
+        ["temperature", "25", A],
+      ]);
+      expect(hub.temperature_ranges()).toEqual(A);
+    });
+
+    it("is judged in the unit displayed", () => {
+      const hub = hubWith(
+        "77",
+        [["temperature", "77", [20, 25, 30, 35]]],
+        "°F",
+      );
+      expect(hub.temperature_ranges()).toEqual([68, 77, 86, 95]);
+      expect(hub.summary_temperature_level()).toBe("desired");
+    });
+
+    it("has the level of the probe when nothing is fused", () => {
+      expect(
+        hubWith(null, [["temperature", "28", A]]).summary_temperature_level(),
+      ).toBe("acceptable");
+      expect(hubWith(null, []).summary_temperature_level()).toBe("error");
+    });
+  });
+
   it("flags a faulty temperature source", () => {
     const anomaly = (state: string | null, coherent: string | null) => {
       const specs: Spec[] = [];
@@ -1116,9 +1216,9 @@ describe("RSControl summary", () => {
       (dom.querySelector(".summary_" + cls) as HTMLElement).click();
     }
     expect(dialogs).toEqual(["temperature_history"]);
-    // The fused value takes the bounds of a temperature reading
+    // The history takes the bounds of the fused value from the hub
     expect(elt.get_entity("temperature_fusion").entity_id).toBe("sensor.fus");
-    expect(elt.get_entity("probe_temperature").entity_id).toBe("sensor.ph_t");
+    expect(elt.device.temperature_ranges()).toEqual(TEMP);
     // No probe element in this harness: the pH falls back on its more-info
     expect(opened).toEqual(["sensor.anom", "sensor.ph", "binary_sensor.lk"]);
     expect(

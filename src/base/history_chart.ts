@@ -73,8 +73,8 @@
  *                  acceptable, desired, acceptable, danger. The vertical
  *                  scale then always shows the acceptable span, with a margin
  *                  of danger on both sides.
- *   zones_entity   key of the entity whose `ranges` give the bands, for a
- *                  first series without any
+ *                  For a first series without any, the name of a method of
+ *                  the device returning them, in the unit of the series.
  *   zone_alpha     opacity of the bands (default 0.3)
  *   points_attribute  name of an attribute of the series' entities holding
  *                  the samples themselves, as a list of `{ at, value }` (the
@@ -755,11 +755,11 @@ export class HistoryChart extends MyElement {
     if (Array.isArray(zones)) {
       return parse_ranges(zones);
     }
+    if (typeof zones === "string") {
+      return parse_ranges((this.device as any)?.[zones]?.());
+    }
     // Read from the entity: raw device bounds, brought to its displayed unit
-    const source = this.conf?.zones_entity;
-    const first = source
-      ? this.resolve_entity_id(source)
-      : this.series[0]?.entity_id;
+    const first = this.series[0]?.entity_id;
     return first
       ? entity_ranges((this._hass as any)?.states?.[first] ?? null)
       : null;

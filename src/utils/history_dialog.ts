@@ -22,7 +22,7 @@ export function history_dialog(
   name: string,
   entity: string,
   title_key: string,
-  zones_entity?: string,
+  zones: string | true = true,
 ): Record<string, any> {
   return {
     name: name,
@@ -34,8 +34,7 @@ export function history_dialog(
         conf: {
           type: "history-chart",
           entities: [{ entity: entity, color: "rgb(30,30,30)" }],
-          zones: true,
-          zones_entity: zones_entity,
+          zones: zones,
           // A probe reading is a signal, not a counter: straight segments
           // between samples, and a scale fitted to its values
           step: false,

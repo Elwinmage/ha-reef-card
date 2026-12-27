@@ -108,7 +108,7 @@ The bar between the power center and the probes sums up every reading of the
 hub, from left to right:
 
 - An alert <img src="../img/mdi/mdi_alert.png" width="20"/>, only when something is wrong: orange when the worst reading is acceptable, red when one is in danger. Embedded temperatures count too.
-- The **temperature**: the fused value when the hub has several temperature sources, else the one of the temperature probe, else the first embedded temperature.
+- The **temperature**: the fused value when the hub has several temperature sources, else the one of the temperature probe, else the first embedded temperature. The fused value takes its colour from the strictest bounds of the probes that give a temperature; when these do not overlap, from those of the temperature probe.
 - <span>A thermometer <img src="../img/mdi/mdi_thermometer-alert.png" width="20"/>, only when the hub suspects one of its temperature sources; its tooltip names the probe at fault.</span>
 - pH, ORP and salinity, one entry per probe.
 - <span>A drop <img src="../img/mdi/mdi_water-alert.png" width="20"/> per leak probe, red when it is wet.</span>

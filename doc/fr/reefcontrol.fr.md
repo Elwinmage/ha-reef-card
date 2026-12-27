@@ -110,7 +110,7 @@ La barre entre le Power Center et les sondes résume toutes les mesures du hub,
 de gauche à droite :
 
 - Une alerte <img src="../img/mdi/mdi_alert.png" width="20"/>, seulement quand quelque chose ne va pas : orange quand la pire mesure est acceptable, rouge quand l'une est en danger. Les températures intégrées comptent aussi.
-- La **température** : la valeur fusionnée quand le hub a plusieurs sources de température, sinon celle de la sonde de température, sinon la première température intégrée.
+- La **température** : la valeur fusionnée quand le hub a plusieurs sources de température, sinon celle de la sonde de température, sinon la première température intégrée. La valeur fusionnée prend sa couleur des bornes les plus strictes des sondes qui donnent une température ; si elles n'ont rien en commun, de celles de la sonde de température.
 - <span>Un thermomètre <img src="../img/mdi/mdi_thermometer-alert.png" width="20"/>, seulement quand le hub soupçonne une de ses sources de température ; son infobulle nomme la sonde en cause.</span>
 - Le pH, l'ORP et la salinité, une entrée par sonde.
 - <span>Une goutte <img src="../img/mdi/mdi_water-alert.png" width="20"/> par sonde de fuite, rouge quand elle est mouillée.</span>

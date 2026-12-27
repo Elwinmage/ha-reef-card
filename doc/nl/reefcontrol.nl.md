@@ -107,7 +107,7 @@ De balk tussen het stroomcentrum en de sondes vat elke meting van de hub samen, 
 links naar rechts:
 
 - Een waarschuwing <img src="../img/mdi/mdi_alert.png" width="20"/>, alleen als er iets mis is: oranje als de slechtste meting aanvaardbaar is, rood als er een in gevaar is. Ingebouwde temperaturen tellen ook mee.
-- De **temperatuur**: de gefuseerde waarde als de hub meerdere temperatuurbronnen heeft, anders die van de temperatuursonde, anders de eerste ingebouwde temperatuur.
+- De **temperatuur**: de gefuseerde waarde als de hub meerdere temperatuurbronnen heeft, anders die van de temperatuursonde, anders de eerste ingebouwde temperatuur. De gefuseerde waarde krijgt haar kleur van de strengste grenzen van de sondes die een temperatuur geven; overlappen die niet, van die van de temperatuursonde.
 - <span>Een thermometer <img src="../img/mdi/mdi_thermometer-alert.png" width="20"/>, alleen als de hub een van zijn temperatuurbronnen wantrouwt; de tooltip noemt de sonde in kwestie.</span>
 - pH, ORP en saliniteit, één vermelding per sonde.
 - <span>Een druppel <img src="../img/mdi/mdi_water-alert.png" width="20"/> per leksonde, rood als ze nat is.</span>

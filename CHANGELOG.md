@@ -103,6 +103,13 @@
   recent reading") instead of hiding the spectrum. It stays hidden when the
   integration does not provide it.
 
+### ReefControl
+
+- The temperature of the summary bar takes the colour of its level, as the
+  other readings; it was always white. The fused temperature has no bounds of
+  its own: it takes the strictest ones of the probes it comes from, also for
+  the bands of its history.
+
 ### Chihiros dosing pumps (#135)
 
 - Version 2.0.0 of TheMicDiet's integration, which removed its schedule editor

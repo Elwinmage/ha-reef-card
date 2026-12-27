@@ -21,6 +21,8 @@ import style_animations from "../../../utils/animations.styles";
 import style_rscontrol from "./rscontrol.styles";
 import { merge } from "../../../utils/merge";
 import i18n from "../../../translations/myi18n";
+import { level_from_ranges, parse_ranges } from "../../../utils/levels";
+import { attribute_to_entity_unit } from "../../../utils/temperature";
 import {
   read_trends,
   TREND_REFRESH_MS,
@@ -376,7 +378,7 @@ export class RSControl extends RSDevice {
       sockets,
       this.probes_switch_state(),
       this.summary_alarm(),
-      temp ? this._format(temp) : "",
+      temp ? this._format(temp) + this.summary_temperature_level() : "",
       this.temperature_anomaly(),
       this.get_entity("temperature_anomaly_source")?.state,
       items,
@@ -824,12 +826,7 @@ export class RSControl extends RSDevice {
             type: "temperature_history",
             elt: {
               device: this,
-              get_entity: (key: string) =>
-                key === "probe_temperature"
-                  ? this._probes
-                      .map((p) => p.entities.probe_temperature)
-                      .find(Boolean)
-                  : this.get_entity(key),
+              get_entity: (key: string) => this.get_entity(key),
             },
           },
         }),
@@ -1069,11 +1066,7 @@ export class RSControl extends RSDevice {
       );
       const temp = this._probe_state(probe, "probe_temperature");
       if (temp && !disconnected) {
-        const level_key =
-          probe.type === "temperature" ? "probe_level" : "probe_temp_level";
-        levels.push(
-          reading_level(temp, this._probe_state(probe, level_key), false),
-        );
+        levels.push(this._temperature_level(probe, temp));
       }
     }
     if (levels.includes("danger")) return "danger";
@@ -1090,16 +1083,79 @@ export class RSControl extends RSDevice {
   summary_temperature(): any {
     const fused = this.get_entity("temperature_fusion");
     if (fused && !EMPTY_STATES.includes(fused.state)) return fused;
-    const probes = [
+    return this._temperature_sources()[0]?.state ?? null;
+  }
+
+  /**
+   * Probes giving a temperature, temperature probes first; those switched off
+   * or without a reading are left out.
+   * @return the probes, with the state object of their temperature
+   */
+  private _temperature_sources(): { probe: ProbeEntity; state: any }[] {
+    return [
       ...this._probes.filter((p) => p.type === "temperature"),
       ...this._probes.filter((p) => p.type !== "temperature"),
+    ]
+      .filter((probe) => !this.probe_is_switched_off(probe))
+      .map((probe) => ({
+        probe,
+        state: this._probe_state(probe, "probe_temperature"),
+      }))
+      .filter(({ state }) => state && !EMPTY_STATES.includes(state.state));
+  }
+
+  /**
+   * Bounds of the fused temperature, which has none of its own: the strictest
+   * of its sources, so that it is never better than what a probe asks for.
+   * When they have no desired temperature in common, those of the first
+   * source (a temperature probe when there is one).
+   * @return [acceptable low, desired low, desired high, acceptable high] in
+   *         the unit of the fused value, or null when no source has any
+   */
+  temperature_ranges(): number[] | null {
+    const all = this._temperature_sources()
+      .map(({ state }) => parse_ranges(state.attributes?.ranges))
+      .filter((ranges): ranges is number[] => ranges !== null);
+    if (!all.length) return null;
+    const bound = (i: number) => all.map((ranges) => ranges[i] as number);
+    const strictest = [
+      Math.max(...bound(0)),
+      Math.max(...bound(1)),
+      Math.min(...bound(2)),
+      Math.min(...bound(3)),
     ];
-    for (const probe of probes) {
-      if (this.probe_is_switched_off(probe)) continue;
-      const st = this._probe_state(probe, "probe_temperature");
-      if (st && !EMPTY_STATES.includes(st.state)) return st;
+    const usable = (strictest[1] as number) <= (strictest[2] as number);
+    return attribute_to_entity_unit(
+      usable ? strictest : (all[0] as number[]),
+      this.get_entity("temperature_fusion"),
+    );
+  }
+
+  /**
+   * Level of the temperature of the summary bar.
+   * @return the level, "error" (white) when nothing judges it
+   */
+  summary_temperature_level(): ProbeLevel {
+    const temp = this.summary_temperature();
+    const source = this._temperature_sources()[0];
+    if (source && temp === source.state) {
+      return this._temperature_level(source.probe, temp);
     }
-    return null;
+    return level_from_ranges(
+      Number.parseFloat(temp?.state),
+      this.temperature_ranges(),
+    );
+  }
+
+  /**
+   * Level of the temperature of a probe, its main reading or the embedded one.
+   * @param probe: the probe
+   * @param temp: the state object of the temperature
+   */
+  private _temperature_level(probe: ProbeEntity, temp: any): ProbeLevel {
+    const key =
+      probe.type === "temperature" ? "probe_level" : "probe_temp_level";
+    return reading_level(temp, this._probe_state(probe, key), false);
   }
 
   /**
@@ -1130,6 +1186,7 @@ export class RSControl extends RSDevice {
       ? html`<span
           class="summary_item summary_temperature"
           title="${i18n._("temperature")}"
+          style="color:${level_color(this.summary_temperature_level())}"
           @click="${() => this._open_history(temp.entity_id)}"
           >${this._format(temp)}${this._render_trend(temp.entity_id)}</span
         >`

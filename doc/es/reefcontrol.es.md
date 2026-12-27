@@ -109,7 +109,7 @@ La barra entre el Power Center y las sondas resume todas las lecturas del hub,
 de izquierda a derecha:
 
 - Una alerta <img src="../img/mdi/mdi_alert.png" width="20"/>, solo cuando algo va mal: naranja cuando la peor lectura es aceptable, roja cuando una está en peligro. Las temperaturas integradas también cuentan.
-- La **temperatura**: el valor fusionado cuando el hub tiene varias fuentes de temperatura, si no la de la sonda de temperatura, si no la primera temperatura integrada.
+- La **temperatura**: el valor fusionado cuando el hub tiene varias fuentes de temperatura, si no la de la sonda de temperatura, si no la primera temperatura integrada. El valor fusionado toma su color de los límites más estrictos de las sondas que dan una temperatura; si no coinciden en nada, de los de la sonda de temperatura.
 - <span>Un termómetro <img src="../img/mdi/mdi_thermometer-alert.png" width="20"/>, solo cuando el hub sospecha de una de sus fuentes de temperatura; su información emergente nombra la sonda en cuestión.</span>
 - El pH, el ORP y la salinidad, una entrada por sonda.
 - <span>Una gota <img src="../img/mdi/mdi_water-alert.png" width="20"/> por sonda de fugas, roja cuando está mojada.</span>

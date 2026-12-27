@@ -109,7 +109,7 @@ Die Leiste zwischen Power Center und Sonden fasst alle Messwerte des Hubs
 zusammen, von links nach rechts:
 
 - Ein Alarm <img src="../img/mdi/mdi_alert.png" width="20"/>, nur wenn etwas nicht stimmt: orange, wenn der schlechteste Messwert akzeptabel ist, rot, wenn einer in Gefahr ist. Die eingebauten Temperaturen zählen mit.
-- Die **Temperatur**: der fusionierte Wert, wenn der Hub mehrere Temperaturquellen hat, sonst der der Temperatursonde, sonst die erste eingebaute Temperatur.
+- Die **Temperatur**: der fusionierte Wert, wenn der Hub mehrere Temperaturquellen hat, sonst der der Temperatursonde, sonst die erste eingebaute Temperatur. Die Farbe des fusionierten Werts richtet sich nach den strengsten Grenzen der Sonden, die eine Temperatur liefern; überschneiden sie sich nicht, nach denen der Temperatursonde.
 - <span>Ein Thermometer <img src="../img/mdi/mdi_thermometer-alert.png" width="20"/>, nur wenn der Hub eine seiner Temperaturquellen verdächtigt; sein Tooltip nennt die betroffene Sonde.</span>
 - pH, ORP und Salinität, ein Eintrag pro Sonde.
 - <span>Ein Tropfen <img src="../img/mdi/mdi_water-alert.png" width="20"/> pro Lecksonde, rot, wenn sie nass ist.</span>

@@ -106,7 +106,7 @@ Pasek między Power Center a sondami podsumowuje wszystkie odczyty huba, od lewe
 do prawej:
 
 - Ostrzeżenie <img src="../img/mdi/mdi_alert.png" width="20"/>, tylko gdy coś jest nie tak: pomarańczowe, gdy najgorszy odczyt jest akceptowalny, czerwone, gdy któryś jest w strefie zagrożenia. Wbudowane temperatury też się liczą.
-- **Temperatura**: wartość połączona, gdy hub ma kilka źródeł temperatury, w przeciwnym razie z sondy temperatury, a w ostateczności pierwsza wbudowana temperatura.
+- **Temperatura**: wartość połączona, gdy hub ma kilka źródeł temperatury, w przeciwnym razie z sondy temperatury, a w ostateczności pierwsza wbudowana temperatura. Kolor wartości połączonej wynika z najostrzejszych granic sond podających temperaturę; jeśli się nie pokrywają, z granic sondy temperatury.
 - <span>Termometr <img src="../img/mdi/mdi_thermometer-alert.png" width="20"/>, tylko gdy hub podejrzewa jedno ze swoich źródeł temperatury; jego podpowiedź wskazuje daną sondę.</span>
 - pH, ORP i zasolenie, jedna pozycja na sondę.
 - <span>Kropla <img src="../img/mdi/mdi_water-alert.png" width="20"/> na każdą sondę zalania, czerwona, gdy jest mokra.</span>

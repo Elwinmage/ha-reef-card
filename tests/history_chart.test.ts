@@ -1825,17 +1825,13 @@ describe("HistoryChart periods", () => {
     expect(seen).toEqual(["sensor.usage"]);
   });
 
-  it("takes its bands from another entity when told to", () => {
-    const el = makeChart({ zones: true, zones_entity: "average" });
-    el.series = [{ entity_id: "sensor.usage", points: [] }];
-    el._hass = {
-      states: {
-        "sensor.usage": { state: "1", attributes: {} },
-        "sensor.average": { state: "1", attributes: { ranges: [1, 2, 3, 4] } },
-      },
-    };
+  it("takes its bands from the device when told to", () => {
+    const el = makeChart({ zones: "temperature_ranges" });
+    el.device = { temperature_ranges: () => [1, 2, 3, 4] };
     expect(el.zone_ranges()).toEqual([1, 2, 3, 4]);
-    el.conf.zones_entity = "gone";
+    el.device = { temperature_ranges: () => null };
+    expect(el.zone_ranges()).toBeNull();
+    el.device = null;
     expect(el.zone_ranges()).toBeNull();
   });
 

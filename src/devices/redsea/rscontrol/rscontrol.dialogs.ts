@@ -206,8 +206,8 @@ export const dialogs_rscontrol = {
     "temperature_history",
     "temperature_fusion",
     "${i18n._('history')} ${i18n._('temperature')}",
-    // The fused value has no bounds: those of the first temperature reading
-    "probe_temperature",
+    // The fused value has no bounds: the hub element works them out
+    "temperature_ranges",
   ),
 
   /**
