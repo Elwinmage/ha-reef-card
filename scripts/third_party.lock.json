@@ -2,7 +2,7 @@
   "chihiros": {
     "repo": "https://github.com/TheMicDiet/chihiros-led-control",
     "branch": "main",
-    "commit": "1ed46c526a715bd761b735dc5a56d0c18c9cd4a1",
+    "commit": "49677fee848f5d92e1317d8f46953ae969ac2feb",
     "keys": {
       "button": {
         "calibrate_pump": "Calibrate pump",
@@ -16,11 +16,16 @@
       },
       "light": {
         "blue": "Blue",
+        "cool_white": "Cool white",
         "green": "Green",
         "red": "Red",
         "rgb": "RGB",
         "rgbw": "RGBW",
+        "royal_blue": "Royal blue",
+        "uv": "UV",
+        "violet": "Violet",
         "warm": "Warm white",
+        "warm_white": "Warm white",
         "white": "White"
       },
       "number": {
@@ -88,7 +93,8 @@
         "temporary_light": "Temporary light"
       },
       "text": {
-        "pump_liquid": "Pump {pump}"
+        "pump_liquid": "Pump {pump}",
+        "stir_channel_name": "Channel {channel} name"
       }
     }
   },
@@ -162,7 +168,7 @@
   "seneye": {
     "repo": "https://github.com/krisrice1990-alt/seneye",
     "branch": "main",
-    "commit": "df69b9f08cafeac386ea09c0fdd949862aa82ac1",
+    "commit": "c6de754decdd464246f586eb62264faf133a1f1b",
     "keys": {
       "binary_sensor": {
         "disconnected": "Disconnected",
