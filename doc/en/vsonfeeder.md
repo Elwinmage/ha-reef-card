@@ -65,3 +65,15 @@ The picture follows the sensors:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 When Home Assistant cannot reach the controller, the picture turns grey and the title says _Unreachable_.
+
+# VSON cloud feeders (WP8621, WP8615)
+
+A feeder that keeps its original firmware is driven through the VSON cloud by [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Once the integration is installed, the feeder appears in the device selector of the card.
+
+The **WP8621** has the view described above, without the feeding slots: a toggle for the scheduled feeding, a **Feed now** button and the firmware version on the front face. The **WP8615** has two ports, each with its own block:
+
+- **Last feeding**: date and time reported by the feeder.
+- **Schedule**: turns the scheduled feeding of this port on or off. The hours are set in the VSON app.
+- **Feed now**: gives one portion from this port; the pellets fall under the matching side.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

@@ -2264,6 +2264,14 @@ describe("RSPower linked third party devices", () => {
     expect(dev.linked_device_image(1)).toContain("vson-feeder.png");
   });
 
+  it("pictures the dual-port VSON feeder", () => {
+    const dev = linked({
+      model: "WP8615",
+      identifiers: [["vson_cloud", "v-1"]],
+    });
+    expect(dev.linked_device_image(1)).toContain("wp8615.webp");
+  });
+
   it("pictures a VSON feeder running the ESPHome firmware", () => {
     const dev = linked({
       manufacturer: "vson",

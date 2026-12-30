@@ -62,7 +62,7 @@ import {
 } from "./aquamedic/evodoser";
 import { EnergyBackup } from "./reefbeat/energybackup";
 import { VSONFeeder } from "./esphome/vsonfeeder";
-import { VSONCloudFeeder } from "./vson";
+import { VSONCloudFeeder, VSONDualFeeder } from "./vson";
 import { Seneye } from "./seneye";
 import {
   ChihirosDoser2,
@@ -215,6 +215,9 @@ if (!customElements.get("vson-wp8621"))
   customElements.define("vson-wp8621", VSONCloudFeeder);
 if (!customElements.get("vson-wp8621a"))
   customElements.define("vson-wp8621a", class extends VSONCloudFeeder {});
+// Dual-port feeder: same view, with one set of controls per port
+if (!customElements.get("vson-wp8615"))
+  customElements.define("vson-wp8615", VSONDualFeeder);
 
 // Export devices
 export { NoDevice } from "./redsea/rsnodevice";
@@ -281,5 +284,5 @@ export {
   ChihirosHead,
   ChihirosNeedsReeftank,
 } from "./chihiros/doser";
-export { VSONCloudFeeder } from "./vson";
+export { VSONCloudFeeder, VSONDualFeeder } from "./vson";
 export { Seneye } from "./seneye";

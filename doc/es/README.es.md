@@ -315,6 +315,22 @@ Todos están documentados juntos en la [página del proyecto ReefTech](https://e
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>VSON</b> — mediante <a href="https://github.com/Elwinmage/ha-vson-component">ha-vson-component</a> (cloud)</td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="vsonfeeder.es.md#comederos-vson-por-la-nube-wp8621-wp8615">Comedero</a></td>
+    <td>WP8621</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/esphome/VSONFEEDER/closed_full.webp" width="100"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>WP8615 (doble)</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/vson/WP8615/wp8615.webp" width="100"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ESPHome</b> — dispositivos modificados con <a href="https://esphome.io">ESPHome</a></td>
   </tr>
   <tr>
@@ -394,6 +410,7 @@ Todos están documentados juntos en la [página del proyecto ReefTech](https://e
 - [Mantenimiento](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/es/maintenance.es.md#mantenimiento)
 - [Respaldo de energía](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/es/energybackup.es.md#respaldo-de-energía)
 - [Comedero VSON (modificado)](vsonfeeder.es.md#comedero-vson-modificado)
+- [Comederos VSON por la nube (WP8621, WP8615)](vsonfeeder.es.md#comederos-vson-por-la-nube-wp8621-wp8615)
 - [Bombas dosificadoras Chihiros](chihiros.es.md#bombas-dosificadoras-chihiros)
 - [Monitores Seneye](seneye.es.md#monitores-seneye)
 - [Alarma común y parámetros del agua](alarms-parameters.es.md#alarma-común-y-parámetros-del-agua)

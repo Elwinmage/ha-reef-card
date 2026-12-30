@@ -65,3 +65,15 @@ Obraz podąża za czujnikami:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Gdy Home Assistant nie może połączyć się ze sterownikiem, obraz robi się szary, a tytuł pokazuje _Niedostępny_.
+
+# Karmniki VSON przez chmurę (WP8621, WP8615)
+
+Karmnik z oryginalnym oprogramowaniem jest sterowany przez chmurę VSON za pomocą [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Po zainstalowaniu integracji pojawia się w selektorze urządzeń karty.
+
+**WP8621** ma widok opisany powyżej, bez slotów: przełącznik harmonogramu, przycisk **Nakarm teraz** i wersję oprogramowania na przednim panelu. **WP8615** ma dwa wyloty, każdy z własnym blokiem:
+
+- **Ostatnie karmienie**: data i godzina podane przez karmnik.
+- **Harmonogram**: włącza lub wyłącza zaplanowane karmienie z tego wylotu. Godziny ustawia się w aplikacji VSON.
+- **Nakarm teraz**: podaje jedną porcję z tego wylotu; pokarm spada po odpowiedniej stronie.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

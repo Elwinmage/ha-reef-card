@@ -32,13 +32,13 @@ import {
 } from "../../utils/vson_feeder";
 
 /** Pellets drawn under the trap while it feeds. */
-const PELLETS = 9;
+export const PELLETS = 9;
 
 /**
  * How long the pellets keep falling after a manual feed. The cloud has no
  * live "feeding" signal, so the animation is timed on the client.
  */
-const FEEDING_MS = 4000;
+export const FEEDING_MS = 4000;
 
 export class VSONCloudFeeder extends RSDevice {
   static override styles = [
@@ -92,7 +92,7 @@ export class VSONCloudFeeder extends RSDevice {
    * kept until the registry or the devices change.
    * @return the entities found
    */
-  private _get_entities(): CloudFeederEntities {
+  protected _get_entities(): CloudFeederEntities {
     const registry = this._hass?.entities;
     const devices = this._device_ids().join(",");
     if (
@@ -155,7 +155,7 @@ export class VSONCloudFeeder extends RSDevice {
    * @param role: the role
    * @return the state, or undefined when not found
    */
-  private _role_state(role: CloudFeederRole): string | undefined {
+  protected _role_state(role: CloudFeederRole): string | undefined {
     const entity_id = this._get_entities()[role];
     return entity_id ? this._hass?.states?.[entity_id]?.state : undefined;
   }
@@ -167,7 +167,7 @@ export class VSONCloudFeeder extends RSDevice {
    * @param role: the target role
    * @param data: extra data
    */
-  private _call(
+  protected _call(
     domain: string,
     service: string,
     role: CloudFeederRole,
@@ -205,7 +205,7 @@ export class VSONCloudFeeder extends RSDevice {
    * Open the more-info dialog of a role entity.
    * @param role: the role
    */
-  private _more_info(role: CloudFeederRole): void {
+  protected _more_info(role: CloudFeederRole): void {
     const entity_id = this._get_entities()[role];
     if (!entity_id) return;
     this.dispatchEvent(
@@ -223,18 +223,16 @@ export class VSONCloudFeeder extends RSDevice {
    * @param empty: the reserve is low
    * @return the URL of the picture
    */
-  private _picture(open: boolean, empty: boolean): string {
+  protected _picture(open: boolean, empty: boolean): string {
     const images = (this.config as any)?.images ?? config.images;
     const key = `${open ? "open" : "closed"}_${empty ? "empty" : "full"}`;
     return String(images[key]);
   }
 
   /** The feeder, with its firmware face, food warning and falling pellets. */
-  private _render_stage(
-    feeding: boolean,
-    empty: boolean,
-    online: boolean,
-  ): TemplateResult {
+  protected _render_stage(online: boolean): TemplateResult {
+    const empty = this._role_state("food_shortage") === "on";
+    const feeding = Date.now() < this._feeding_until;
     return html`
       <div class="ff-stage ${online ? "" : "offline"}">
         ${this._render_elements(true)}
@@ -296,6 +294,42 @@ export class VSONCloudFeeder extends RSDevice {
       </div>`;
   }
 
+  /** Controls of the panel: the schedule toggle and the "feed now" button. */
+  protected _render_controls(): TemplateResult {
+    const entities = this._get_entities();
+    const feeding = Date.now() < this._feeding_until;
+    const schedule_on = this._role_state("schedule") === "on";
+    return html`${
+        entities.schedule
+          ? html`<button
+              class="ff-slot ${schedule_on ? "" : "off"}"
+              title="${i18n._("feeder_schedule")}"
+              @click="${() => this._toggle_schedule()}"
+            >
+              <ha-icon
+                icon="${
+                  schedule_on
+                    ? "mdi:calendar-check"
+                    : "mdi:calendar-remove-outline"
+                }"
+              ></ha-icon>
+              <span>${i18n._("feeder_schedule")}</span>
+              <span class="ff-slot-index"
+                >${i18n._(schedule_on ? "feeder_on" : "feeder_off")}</span
+              >
+            </button>`
+          : ""
+      }
+      <button
+        class="ff-feed ${feeding ? "running" : ""}"
+        ?disabled="${feeding || !entities.feed}"
+        @click="${() => this._feed_now()}"
+      >
+        <ha-icon icon="${feeding ? "mdi:pinwheel" : "mdi:fish"}"></ha-icon>
+        ${i18n._(feeding ? "feeder_feeding" : "feeder_feed_now")}
+      </button>`;
+  }
+
   /** Render the view. */
   override render(): TemplateResult {
     if (this.isEditorMode) {
@@ -320,13 +354,10 @@ export class VSONCloudFeeder extends RSDevice {
 
     const entities = this._get_entities();
     const online = this.is_on();
-    const empty = this._role_state("food_shortage") === "on";
-    const feeding = Date.now() < this._feeding_until;
-    const schedule_on = this._role_state("schedule") === "on";
 
     return html`
       <div class="ff-root">
-        ${this._render_stage(feeding, empty, online)}
+        ${this._render_stage(online)}
         <div class="ff-panel">
           <div class="ff-title">
             <span>${this.device?.name ?? ""}</span>
@@ -338,35 +369,7 @@ export class VSONCloudFeeder extends RSDevice {
                   >`
             }
           </div>
-          ${
-            entities.schedule
-              ? html`<button
-                  class="ff-slot ${schedule_on ? "" : "off"}"
-                  title="${i18n._("feeder_schedule")}"
-                  @click="${() => this._toggle_schedule()}"
-                >
-                  <ha-icon
-                    icon="${
-                      schedule_on
-                        ? "mdi:calendar-check"
-                        : "mdi:calendar-remove-outline"
-                    }"
-                  ></ha-icon>
-                  <span>${i18n._("feeder_schedule")}</span>
-                  <span class="ff-slot-index"
-                    >${i18n._(schedule_on ? "feeder_on" : "feeder_off")}</span
-                  >
-                </button>`
-              : ""
-          }
-          <button
-            class="ff-feed ${feeding ? "running" : ""}"
-            ?disabled="${feeding || !entities.feed}"
-            @click="${() => this._feed_now()}"
-          >
-            <ha-icon icon="${feeding ? "mdi:pinwheel" : "mdi:fish"}"></ha-icon>
-            ${i18n._(feeding ? "feeder_feeding" : "feeder_feed_now")}
-          </button>
+          ${this._render_controls()}
           ${
             entities.refresh
               ? html`<button

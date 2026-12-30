@@ -181,6 +181,7 @@ const SUB_DEVICE_IMAGES: Record<string, URL> = {
     "../../../img/redsea/RSPOWER/subdevices/vson-feeder.png",
     import.meta.url,
   ),
+  WP8615: new URL("../../../img/vson/WP8615/wp8615.webp", import.meta.url),
   "RSATO+": new URL(
     "../../../img/redsea/RSPOWER/subdevices/rsato.png",
     import.meta.url,

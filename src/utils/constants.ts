@@ -109,9 +109,10 @@ export const VSON_FEEDER_MAX_PORTIONS = 10;
  * comes straight from ha-vson-component (device_info: "WP8621" for the base
  * family, "WP8621A" for the 8622/86221 classic family), so the custom
  * element tag derives from it ("vson-wp8621", "vson-wp8621a"). Both tags map
- * to the same VSONCloudFeeder view.
+ * to the same VSONCloudFeeder view. "WP8615", the dual-port feeder, has its
+ * own one (VSONDualFeeder).
  */
-export const VSON_CLOUD_MODELS = ["WP8621", "WP8621A"] as const;
+export const VSON_CLOUD_MODELS = ["WP8621", "WP8621A", "WP8615"] as const;
 
 // ─── Chihiros dosing pumps (chihiros integration, through reeftank) ──────────
 
@@ -299,7 +300,7 @@ export const KNOWN_DEVICE_DOMAINS: Record<string, KnownDeviceDomain> = {
   },
   // ha-vson-component (cloud). Devices carry a ("vson_cloud", <id>)
   // identifier, so they are recognised by domain; the model
-  // ("WP8621"/"WP8621A") names the view directly (see VSON_CLOUD_MODELS).
+  // ("WP8621"/"WP8621A"/"WP8615") names the view directly (see VSON_CLOUD_MODELS).
   vson_cloud: {
     tag_prefix: "vson",
   },

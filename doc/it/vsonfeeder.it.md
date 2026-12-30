@@ -65,3 +65,15 @@ L'immagine segue i sensori:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Quando Home Assistant non raggiunge il controller, l'immagine diventa grigia e il titolo indica _Irraggiungibile_.
+
+# Mangiatoie VSON via cloud (WP8621, WP8615)
+
+Una mangiatoia che mantiene il firmware originale si controlla tramite il cloud VSON con [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Una volta installata l'integrazione, compare nel selettore dei dispositivi della scheda.
+
+La **WP8621** ha la vista descritta sopra, senza le fasce: un interruttore per la programmazione, un pulsante **Nutri ora** e la versione del firmware sul frontale. La **WP8615** ha due uscite, ognuna con il proprio blocco:
+
+- **Ultimo pasto**: data e ora indicate dalla mangiatoia.
+- **Programmazione**: attiva o disattiva la distribuzione programmata di questa uscita. Gli orari si impostano nell'app VSON.
+- **Nutri ora**: dà una porzione da questa uscita; il mangime cade dal lato corrispondente.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

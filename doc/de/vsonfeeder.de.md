@@ -65,3 +65,15 @@ Das Bild folgt den Sensoren:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Kann Home Assistant die Steuerung nicht erreichen, wird das Bild grau und der Titel zeigt _Nicht erreichbar_.
+
+# VSON-Futterautomaten über die Cloud (WP8621, WP8615)
+
+Ein Futterautomat mit Original-Firmware wird über die VSON-Cloud mit [ha-vson-component](https://github.com/Elwinmage/ha-vson-component) gesteuert. Nach der Installation der Integration erscheint er in der Geräteauswahl der Karte.
+
+Der **WP8621** hat die oben beschriebene Ansicht ohne die Fütterungsplätze: einen Schalter für den Zeitplan, die Taste **Jetzt füttern** und die Firmware-Version auf der Vorderseite. Der **WP8615** hat zwei Ausgänge mit je einem eigenen Block:
+
+- **Letzte Fütterung**: Datum und Uhrzeit laut Futterautomat.
+- **Zeitplan**: schaltet die geplante Fütterung dieses Ausgangs ein oder aus. Die Uhrzeiten werden in der VSON-App eingestellt.
+- **Jetzt füttern**: gibt eine Portion aus diesem Ausgang; das Futter fällt auf der passenden Seite.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

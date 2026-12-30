@@ -65,3 +65,15 @@ L'image suit les capteurs :
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Quand Home Assistant ne joint plus le contrôleur, l'image passe en gris et le titre indique _Injoignable_.
+
+# Distributeurs VSON par le cloud (WP8621, WP8615)
+
+Un distributeur qui garde son firmware d'origine est piloté par le cloud VSON grâce à [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Une fois l'intégration installée, il apparaît dans le sélecteur d'appareils de la carte.
+
+Le **WP8621** a la vue décrite plus haut, sans les créneaux : un interrupteur pour la programmation, un bouton **Nourrir maintenant** et la version du firmware sur la façade. Le **WP8615** a deux sorties, chacune avec son bloc :
+
+- **Dernier repas** : date et heure données par le distributeur.
+- **Programmation** : active ou désactive la distribution programmée de cette sortie. Les heures se règlent dans l'appli VSON.
+- **Nourrir maintenant** : donne une portion par cette sortie ; les granulés tombent du côté correspondant.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

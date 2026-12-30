@@ -2,6 +2,12 @@
 
 ## MODIFICATIONS
 
+### VSON WP8615 dual-port fish feeder
+
+- New view for the WP8615 of ha-vson-component (v1.1.0 or later): its own
+  picture, and for each port the last feeding, the schedule and the "feed now"
+  button. It is also pictured in the aquarium view and on the RSPower sockets.
+
 ### Assisted dosing
 
 - A titration can be typed in as what is left in the 1 mL syringe, next to the

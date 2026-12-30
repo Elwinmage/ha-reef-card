@@ -65,3 +65,15 @@ De afbeelding volgt de sensoren:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Kan Home Assistant de controller niet bereiken, dan wordt de afbeelding grijs en staat in de titel _Unreachable_.
+
+# VSON-voederautomaten via de cloud (WP8621, WP8615)
+
+Een voederautomaat met de originele firmware wordt via de VSON-cloud aangestuurd met [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Zodra de integratie is geïnstalleerd, verschijnt hij in de apparaatkiezer van de kaart.
+
+De **WP8621** heeft de hierboven beschreven weergave, zonder de voedertijdvakken: een schakelaar voor het schema, een knop **Feed now** en de firmwareversie op de voorkant. De **WP8615** heeft twee uitgangen, elk met een eigen blok:
+
+- **Last feeding**: datum en tijd volgens de voederautomaat.
+- **Schedule**: schakelt het geplande voeren van deze uitgang in of uit. De tijden stelt u in de VSON-app in.
+- **Feed now**: geeft één portie uit deze uitgang; het voer valt aan de bijbehorende kant.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

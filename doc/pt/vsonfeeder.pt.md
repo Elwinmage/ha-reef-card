@@ -65,3 +65,15 @@ A imagem segue os sensores:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Quando o Home Assistant não consegue alcançar o controlador, a imagem fica cinzenta e o título indica _Inacessível_.
+
+# Alimentadores VSON pela nuvem (WP8621, WP8615)
+
+Um alimentador que mantém o firmware original é controlado pela nuvem VSON com o [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Depois de instalada a integração, aparece no seletor de dispositivos do cartão.
+
+O **WP8621** tem a vista descrita acima, sem os períodos: um interruptor para a programação, um botão **Alimentar agora** e a versão do firmware na frente. O **WP8615** tem duas saídas, cada uma com o seu bloco:
+
+- **Última refeição**: data e hora indicadas pelo alimentador.
+- **Programação**: ativa ou desativa a alimentação programada desta saída. As horas definem-se na app VSON.
+- **Alimentar agora**: dá uma porção por esta saída; a comida cai do lado correspondente.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>

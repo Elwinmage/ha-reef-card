@@ -315,6 +315,22 @@ L'ensemble est documenté sur la [page du projet ReefTech](https://elwinmage.git
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>VSON</b> — via <a href="https://github.com/Elwinmage/ha-vson-component">ha-vson-component</a> (cloud)</td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="vsonfeeder.fr.md#distributeurs-vson-par-le-cloud-wp8621-wp8615">Distributeur de nourriture</a></td>
+    <td>WP8621</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/esphome/VSONFEEDER/closed_full.webp" width="100"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>WP8615 (double)</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/vson/WP8615/wp8615.webp" width="100"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ESPHome</b> — appareils hackés sous <a href="https://esphome.io">ESPHome</a></td>
   </tr>
   <tr>
@@ -394,6 +410,7 @@ L'ensemble est documenté sur la [page du projet ReefTech](https://elwinmage.git
 - [Maintenance](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/fr/maintenance.fr.md#maintenance)
 - [Batterie de secours](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/fr/energybackup.fr.md#batterie-de-secours)
 - [Distributeur de nourriture VSON (hacké)](vsonfeeder.fr.md#distributeur-de-nourriture-vson-hacké)
+- [Distributeurs VSON par le cloud (WP8621, WP8615)](vsonfeeder.fr.md#distributeurs-vson-par-le-cloud-wp8621-wp8615)
 - [Pompes doseuses Chihiros](chihiros.fr.md#pompes-doseuses-chihiros)
 - [Moniteurs Seneye](seneye.fr.md#moniteurs-seneye)
 - [Vue aquarium](aquarium.fr.md#vue-aquarium)

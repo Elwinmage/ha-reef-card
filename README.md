@@ -322,6 +322,22 @@ All of them are documented together on the [ReefTech project page](https://elwin
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>VSON</b> — through <a href="https://github.com/Elwinmage/ha-vson-component">ha-vson-component</a> (cloud)</td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="doc/en/vsonfeeder.md#vson-cloud-feeders-wp8621-wp8615">Fish feeder</a></td>
+    <td>WP8621</td><td>✅</td>
+    <td width="200px"><img src="src/img/esphome/VSONFEEDER/closed_full.webp" width="100"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>WP8615 (dual-port)</td><td>✅</td>
+    <td width="200px"><img src="src/img/vson/WP8615/wp8615.webp" width="100"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ESPHome</b> — hacked devices running <a href="https://esphome.io">ESPHome</a></td>
   </tr>
   <tr>
@@ -401,6 +417,7 @@ All of them are documented together on the [ReefTech project page](https://elwin
 - [Maintenance](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/maintenance.md#maintenance)
 - [Energy backup](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/en/energybackup.md#energy-backup)
 - [Fish feeder VSON (hacked)](doc/en/vsonfeeder.md#fish-feeder-vson-hacked)
+- [VSON cloud feeders (WP8621, WP8615)](doc/en/vsonfeeder.md#vson-cloud-feeders-wp8621-wp8615)
 - [Chihiros dosing pumps](doc/en/chihiros.md#chihiros-dosing-pumps)
 - [Seneye monitors](doc/en/seneye.md#seneye-monitors)
 - [Aquarium view](doc/en/aquarium.md#aquarium-view)

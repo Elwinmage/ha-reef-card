@@ -3,16 +3,28 @@
  *
  * Unlike the ESPHome feeder (found by entity-id suffix), the cloud
  * integration tags every entity with a stable `reef_role` attribute
- * (online, food_shortage, feed, refresh, firmware, schedule), the shared
+ * (online, food_shortage, feed, refresh, firmware, schedule, and one feed,
+ * schedule and last_feed_time per port on the dual-port WP8615), the shared
  * ReefTech contract. Entities are matched by that role, so a renamed entity
  * still resolves.
  */
 
 import type { HassConfig } from "../types/index";
 
+/** Ports of the dual-port feeder (WP8615), as the integration names them. */
+export type FeederPort = "left" | "right";
+
+export const FEEDER_PORTS: FeederPort[] = ["left", "right"];
+
 /** Roles the cloud feeder view reads, named by their `reef_role`. */
 export type CloudFeederRole =
-  "online" | "food_shortage" | "feed" | "refresh" | "firmware" | "schedule";
+  | "online"
+  | "food_shortage"
+  | "feed"
+  | "refresh"
+  | "firmware"
+  | "schedule"
+  | `${"feed" | "schedule" | "last_feed_time"}_${FeederPort}`;
 
 export const CLOUD_FEEDER_ROLES: CloudFeederRole[] = [
   "online",
@@ -21,6 +33,12 @@ export const CLOUD_FEEDER_ROLES: CloudFeederRole[] = [
   "refresh",
   "firmware",
   "schedule",
+  "feed_left",
+  "feed_right",
+  "schedule_left",
+  "schedule_right",
+  "last_feed_time_left",
+  "last_feed_time_right",
 ];
 
 export type CloudFeederEntities = Partial<Record<CloudFeederRole, string>>;

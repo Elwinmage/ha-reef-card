@@ -324,6 +324,22 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
     </td>
   </tr>
   <tr>
+    <td colspan="5"><b>VSON</b> — via <a href="https://github.com/Elwinmage/ha-vson-component">ha-vson-component</a> (cloud)</td>
+  </tr>
+  <tr>
+    <td rowspan="2"><a href="vsonfeeder.nl.md#vson-voederautomaten-via-de-cloud-wp8621-wp8615">Voederautomaat</a></td>
+    <td>WP8621</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/esphome/VSONFEEDER/closed_full.webp" width="100"/></td>
+    <td rowspan="2">
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:enhancement" style="text-decoration:none">📆</a>
+      <a href="https://github.com/Elwinmage/ha-reef-card/issues?q=is:issue state:open label:vsonfeeder,all label:bug" style="text-decoration:none">🐛</a>
+    </td>
+  </tr>
+  <tr>
+    <td>WP8615 (dubbel)</td><td>✅</td>
+    <td width="200px"><img src="../../src/img/vson/WP8615/wp8615.webp" width="100"/></td>
+  </tr>
+  <tr>
     <td colspan="5"><b>ESPHome</b> — gehackte apparaten met <a href="https://esphome.io">ESPHome</a></td>
   </tr>
   <tr>
@@ -403,6 +419,7 @@ Alles staat samen gedocumenteerd op de [ReefTech-projectpagina](https://elwinmag
 - [Onderhoud](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/maintenance.nl.md#onderhoud)
 - [Noodstroomvoorziening](https://github.com/Elwinmage/ha-reef-card/blob/main/doc/nl/energybackup.nl.md#noodstroomvoorziening)
 - [VSON-voederautomaat (gehackt)](vsonfeeder.nl.md#vson-voederautomaat-gehackt)
+- [VSON-voederautomaten via de cloud (WP8621, WP8615)](vsonfeeder.nl.md#vson-voederautomaten-via-de-cloud-wp8621-wp8615)
 - [Chihiros-doseerpompen](chihiros.nl.md#chihiros-doseerpompen)
 - [Seneye-monitors](seneye.nl.md#seneye-monitors)
 - [Aquariumweergave](aquarium.nl.md#aquariumweergave)

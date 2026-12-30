@@ -65,3 +65,15 @@ La imagen sigue a los sensores:
 <img src="../img/vsonfeeder/reserve_low.png" width="300"/>
 
 Cuando Home Assistant no puede alcanzar el controlador, la imagen se vuelve gris y el título indica _Inaccesible_.
+
+# Comederos VSON por la nube (WP8621, WP8615)
+
+Un comedero que conserva su firmware original se controla por la nube de VSON con [ha-vson-component](https://github.com/Elwinmage/ha-vson-component). Una vez instalada la integración, aparece en el selector de dispositivos de la tarjeta.
+
+El **WP8621** tiene la vista descrita arriba, sin las franjas: un interruptor para la programación, un botón **Alimentar ahora** y la versión del firmware en el frontal. El **WP8615** tiene dos salidas, cada una con su bloque:
+
+- **Última comida**: fecha y hora indicadas por el comedero.
+- **Programación**: activa o desactiva la alimentación programada de esta salida. Las horas se ajustan en la app VSON.
+- **Alimentar ahora**: da una porción por esta salida; el alimento cae por el lado correspondiente.
+
+<img src="../img/vsonfeeder/wp8615.png" width="500"/>
